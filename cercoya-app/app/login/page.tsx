@@ -3,10 +3,10 @@
 import { useState, type FormEvent } from "react";
 
 const messages = {
-  es: { title: "Inicia sesión", email: "Correo electrónico", password: "Contraseña", submit: "Entrar", back: "Volver a CERCOYA", missing: "Introduce tu correo y contraseña.", error: "No se pudo iniciar sesión.", success: "Sesión iniciada. Ya puedes solicitar un viaje." },
-  en: { title: "Sign in", email: "Email address", password: "Password", submit: "Sign in", back: "Back to CERCOYA", missing: "Enter your email and password.", error: "Could not sign in.", success: "Signed in. You can now request a ride." },
-  ru: { title: "Вход в аккаунт", email: "Электронная почта", password: "Пароль", submit: "Войти", back: "На главную CERCOYA", missing: "Введи почту и пароль.", error: "Не удалось войти.", success: "Вход выполнен. Теперь можно заказать поездку." },
-  fr: { title: "Connexion", email: "Adresse e-mail", password: "Mot de passe", submit: "Se connecter", back: "Retour à CERCOYA", missing: "Saisissez votre e-mail et votre mot de passe.", error: "Connexion impossible.", success: "Connexion réussie. Vous pouvez demander un trajet." },
+  es: { title: "Inicia sesión", email: "Correo electrónico", password: "Contraseña", submit: "Entrar", back: "Volver a TAXIYA", missing: "Introduce tu correo y contraseña.", error: "No se pudo iniciar sesión.", success: "Sesión iniciada. Ya puedes solicitar un viaje." },
+  en: { title: "Sign in", email: "Email address", password: "Password", submit: "Sign in", back: "Back to TAXIYA", missing: "Enter your email and password.", error: "Could not sign in.", success: "Signed in. You can now request a ride." },
+  ru: { title: "Вход в аккаунт", email: "Электронная почта", password: "Пароль", submit: "Войти", back: "На главную TAXIYA", missing: "Введи почту и пароль.", error: "Не удалось войти.", success: "Вход выполнен. Теперь можно заказать поездку." },
+  fr: { title: "Connexion", email: "Adresse e-mail", password: "Mot de passe", submit: "Se connecter", back: "Retour à TAXIYA", missing: "Saisissez votre e-mail et votre mot de passe.", error: "Connexion impossible.", success: "Connexion réussie. Vous pouvez demander un trajet." },
 } as const;
 
 export default function LoginPage() {
@@ -57,12 +57,12 @@ export default function LoginPage() {
     <main className="min-h-screen bg-[#f5f8f6] px-5 py-10 text-[#172a25] sm:py-16">
       <section className="mx-auto max-w-md rounded-[2rem] border border-[#e2ebe6] bg-white p-7 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
         <div className="mb-7 flex items-center justify-between">
-          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#087b67]">CERCOYA</a>
+          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#087b67]">TAXIYA</a>
           <div className="flex gap-1 rounded-full border border-[#dbe7e1] bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#087b67] text-white" : "text-[#64766f]"}`}>{code}</button>)}
           </div>
         </div>
-        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#087b67]">CERCOYA · España</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#087b67]">TAXIYA · España</p>
         <h1 className="mt-3 text-3xl font-black tracking-tight">{t.title}</h1>
         <form onSubmit={submit} className="mt-7 space-y-4">
           <label className="block text-sm font-bold">{t.email}<input className={field + " mt-2"} name="email" type="email" autoComplete="email" required /></label>
