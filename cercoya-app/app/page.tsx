@@ -4,88 +4,180 @@ import { useState, type FormEvent } from "react";
 
 type Service = "taxi" | "vtc";
 type Tab = "ride" | "driver";
+type Language = "es" | "en" | "ru" | "fr";
+
+const copy = {
+  es: {
+    navHow: "Cómo funciona", navDrivers: "Conductores", switchDriver: "Soy conductor", switchPassenger: "Soy pasajero",
+    eyebrow: "Movilidad inteligente en España", heroA: "Tu camino.", heroB: "A tu manera.",
+    intro: "Encuentra un taxi o un VTC cuando lo necesites. Conectamos pasajeros y conductores para que moverse por España sea más sencillo.",
+    rideTab: "Necesito un viaje", driverTab: "Quiero conducir", serviceLabel: "Selecciona el servicio",
+    taxiSub: "Servicio de taxi", vtcSub: "Vehículo con conductor", pickup: "Punto de recogida", pickupPh: "¿Dónde te recogemos?",
+    destination: "Destino", destinationPh: "¿A dónde vamos?", search: "Buscar vehículo",
+    fillFields: "Completa el punto de recogida y el destino.",
+    ready: "Tu solicitud está preparada. La conexión con conductores y los precios se activará al conectar el backend.",
+    driverTitle: "Conduce con CERCOYA", driverText: "Registra tu vehículo, indica cuándo estás disponible y recibe solicitudes de viaje. Taxi y VTC tendrán verificaciones de permisos separadas.",
+    driverCta: "Quiero información", driverNote: "El registro completo de conductores se activará en la siguiente fase.",
+    benefits: ["Taxi y VTC", "Conductores verificados", "Toda España"],
+    mapLabel: "CERCOYA · España", mapTitle: "Tu movilidad, conectada", mapSub: "Una plataforma. Dos servicios.", mapChoose: "Elige cómo quieres viajar.",
+    steps: ["PIDE", "ELIGE", "VIAJA"], twoServices: "Dos servicios",
+    sectionEyebrow: "Sencillo desde el primer momento", sectionTitle: "Así funciona CERCOYA",
+    stepsTitle: ["Indica tu destino", "Encuentra tu vehículo", "Disfruta del viaje"],
+    stepsText: ["Dinos dónde estás y a dónde quieres ir.", "Conectaremos tu solicitud con las opciones disponibles.", "Viaja con conductores y vehículos verificados."],
+    footer: "Movilidad conectada para toda España.", footerTag: "Taxi y VTC · Verificación de conductores",
+    noticeDriver: "Próximamente podrás crear tu cuenta de conductor y registrar tu vehículo directamente aquí.",
+  },
+  en: {
+    navHow: "How it works", navDrivers: "Drivers", switchDriver: "I'm a driver", switchPassenger: "I'm a passenger",
+    eyebrow: "Smart mobility in Spain", heroA: "Your journey.", heroB: "Your way.",
+    intro: "Find a taxi or VTC whenever you need one. We connect passengers and drivers to make getting around Spain easier.",
+    rideTab: "I need a ride", driverTab: "I want to drive", serviceLabel: "Choose your service",
+    taxiSub: "Taxi service", vtcSub: "Private hire vehicle", pickup: "Pickup location", pickupPh: "Where should we pick you up?",
+    destination: "Destination", destinationPh: "Where are you going?", search: "Find a vehicle",
+    fillFields: "Please enter your pickup location and destination.",
+    ready: "Your request is ready. Driver matching and pricing will go live when the backend is connected.",
+    driverTitle: "Drive with CERCOYA", driverText: "Register your vehicle, set your availability and receive ride requests. Taxi and VTC permits will be checked separately.",
+    driverCta: "I want to know more", driverNote: "Full driver registration will be available in the next phase.",
+    benefits: ["Taxi & VTC", "Verified drivers", "All across Spain"],
+    mapLabel: "CERCOYA · Spain", mapTitle: "Your mobility, connected", mapSub: "One platform. Two services.", mapChoose: "Choose how you want to travel.",
+    steps: ["REQUEST", "CHOOSE", "RIDE"], twoServices: "Two services",
+    sectionEyebrow: "Simple from the very start", sectionTitle: "How CERCOYA works",
+    stepsTitle: ["Enter your destination", "Find your vehicle", "Enjoy the ride"],
+    stepsText: ["Tell us where you are and where you want to go.", "We'll match your request with available options.", "Travel with verified drivers and vehicles."],
+    footer: "Connected mobility across Spain.", footerTag: "Taxi & VTC · Driver verification",
+    noticeDriver: "Soon you'll be able to create a driver account and register your vehicle right here.",
+  },
+  ru: {
+    navHow: "Как это работает", navDrivers: "Водителям", switchDriver: "Я водитель", switchPassenger: "Я пассажир",
+    eyebrow: "Умная мобильность в Испании", heroA: "Твой маршрут.", heroB: "Твои правила.",
+    intro: "Найди такси или VTC, когда это нужно. Мы соединяем пассажиров и водителей, чтобы поездки по Испании стали проще.",
+    rideTab: "Мне нужна поездка", driverTab: "Хочу водить", serviceLabel: "Выберите услугу",
+    taxiSub: "Такси", vtcSub: "Автомобиль с водителем", pickup: "Место подачи", pickupPh: "Откуда вас забрать?",
+    destination: "Куда едем", destinationPh: "Укажите пункт назначения", search: "Найти машину",
+    fillFields: "Укажите место подачи и пункт назначения.",
+    ready: "Заявка подготовлена. Поиск водителей и расчёт стоимости заработают после подключения серверной части.",
+    driverTitle: "Работай с CERCOYA", driverText: "Добавь автомобиль, укажи свободное время и получай заказы. Разрешения Taxi и VTC будут проверяться отдельно.",
+    driverCta: "Хочу узнать больше", driverNote: "Полная регистрация водителей появится на следующем этапе.",
+    benefits: ["Taxi и VTC", "Проверка водителей", "Вся Испания"],
+    mapLabel: "CERCOYA · Испания", mapTitle: "Твоя мобильность — на связи", mapSub: "Одна платформа. Две услуги.", mapChoose: "Выбери, как хочешь ехать.",
+    steps: ["ЗАКАЖИ", "ВЫБЕРИ", "ЕДЬ"], twoServices: "Две услуги",
+    sectionEyebrow: "Просто с самого начала", sectionTitle: "Как работает CERCOYA",
+    stepsTitle: ["Укажи маршрут", "Найди автомобиль", "Наслаждайся поездкой"],
+    stepsText: ["Укажи, где находишься и куда нужно приехать.", "Мы подберём доступные варианты.", "Поездка с проверенными водителями и автомобилями."],
+    footer: "Удобные поездки по всей Испании.", footerTag: "Taxi и VTC · Проверка водителей",
+    noticeDriver: "Скоро здесь можно будет создать аккаунт водителя и зарегистрировать автомобиль.",
+  },
+  fr: {
+    navHow: "Comment ça marche", navDrivers: "Chauffeurs", switchDriver: "Je suis chauffeur", switchPassenger: "Je suis passager",
+    eyebrow: "Mobilité intelligente en Espagne", heroA: "Votre trajet.", heroB: "À votre façon.",
+    intro: "Trouvez un taxi ou un VTC quand vous en avez besoin. Nous mettons en relation passagers et chauffeurs pour faciliter vos déplacements en Espagne.",
+    rideTab: "Je veux un trajet", driverTab: "Je veux conduire", serviceLabel: "Choisissez votre service",
+    taxiSub: "Service de taxi", vtcSub: "Voiture avec chauffeur", pickup: "Lieu de prise en charge", pickupPh: "Où venir vous chercher ?",
+    destination: "Destination", destinationPh: "Où souhaitez-vous aller ?", search: "Trouver un véhicule",
+    fillFields: "Veuillez indiquer le lieu de prise en charge et la destination.",
+    ready: "Votre demande est prête. La mise en relation avec les chauffeurs et les tarifs seront activés après la connexion du serveur.",
+    driverTitle: "Devenez chauffeur CERCOYA", driverText: "Enregistrez votre véhicule, indiquez vos disponibilités et recevez des demandes de trajet. Les autorisations Taxi et VTC seront vérifiées séparément.",
+    driverCta: "Je souhaite en savoir plus", driverNote: "L'inscription complète des chauffeurs sera disponible à la prochaine étape.",
+    benefits: ["Taxi et VTC", "Chauffeurs vérifiés", "Toute l'Espagne"],
+    mapLabel: "CERCOYA · Espagne", mapTitle: "Votre mobilité, connectée", mapSub: "Une plateforme. Deux services.", mapChoose: "Choisissez votre façon de voyager.",
+    steps: ["DEMANDEZ", "CHOISISSEZ", "VOYAGEZ"], twoServices: "Deux services",
+    sectionEyebrow: "Simple dès le premier instant", sectionTitle: "Comment fonctionne CERCOYA",
+    stepsTitle: ["Indiquez votre destination", "Trouvez votre véhicule", "Profitez du trajet"],
+    stepsText: ["Dites-nous où vous êtes et où vous souhaitez aller.", "Nous associerons votre demande aux véhicules disponibles.", "Voyagez avec des chauffeurs et des véhicules vérifiés."],
+    footer: "La mobilité connectée dans toute l'Espagne.", footerTag: "Taxi et VTC · Vérification des chauffeurs",
+    noticeDriver: "Bientôt, vous pourrez créer votre compte chauffeur et enregistrer votre véhicule ici.",
+  },
+} as const;
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("ride");
   const [service, setService] = useState<Service>("taxi");
+  const [language, setLanguage] = useState<Language>("es");
   const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
   const [notice, setNotice] = useState("");
+  const t = copy[language];
 
   function requestRide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!pickup.trim() || !destination.trim()) {
-      setNotice("Completa el punto de recogida y el destino.");
+      setNotice(t.fillFields);
       return;
     }
-    setNotice("¡Perfecto! Tu solicitud está preparada. La conexión con conductores y los precios se activará al conectar el backend.");
+    setNotice(t.ready);
   }
 
   return (
     <main className="min-h-screen bg-[#f5f8f6] text-[#172a25]">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-        <a href="#" className="flex items-center gap-3" aria-label="Inicio de CERCOYA">
+      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
+        <a href="#" className="flex items-center gap-3" aria-label="CERCOYA">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">C</span>
           <span className="text-xl font-black tracking-[0.17em]">CERCOYA</span>
         </a>
+        <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#dbe7e1] bg-white p-1 sm:order-none sm:w-auto">
+          {(["es", "en", "ru", "fr"] as const).map((code) => (
+            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#087b67] text-white" : "text-[#64766f] hover:bg-[#edf5f0]"}`}>
+              {code}
+            </button>
+          ))}
+        </div>
         <nav className="hidden gap-8 text-sm font-semibold text-[#61736c] md:flex">
-          <a href="#como-funciona" className="hover:text-[#087b67]">Cómo funciona</a>
-          <a href="#conductores" className="hover:text-[#087b67]">Conductores</a>
+          <a href="#como-funciona" className="hover:text-[#087b67]">{t.navHow}</a>
+          <a href="#conductores" className="hover:text-[#087b67]">{t.navDrivers}</a>
         </nav>
         <button onClick={() => { setTab(tab === "ride" ? "driver" : "ride"); setNotice(""); }} className="rounded-full border border-[#dbe7e1] bg-white px-4 py-2.5 text-sm font-bold hover:border-[#087b67]">
-          {tab === "ride" ? "Soy conductor" : "Soy pasajero"}
+          {tab === "ride" ? t.switchDriver : t.switchPassenger}
         </button>
       </header>
 
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-9 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:pb-28 lg:pt-16">
         <div>
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cce6dc] bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#087b67]">
-            <span className="h-2 w-2 rounded-full bg-[#21a77d]" /> Movilidad inteligente en España
+            <span className="h-2 w-2 rounded-full bg-[#21a77d]" /> {t.eyebrow}
           </div>
           <h1 className="max-w-2xl text-5xl font-black leading-[1.04] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
-            Tu camino.<br /><span className="text-[#087b67]">A tu manera.</span>
+            {t.heroA}<br /><span className="text-[#087b67]">{t.heroB}</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-[#64766f]">
-            Encuentra un taxi o un VTC cuando lo necesites. Conectamos pasajeros y conductores para que moverse por España sea más sencillo.
-          </p>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-[#64766f]">{t.intro}</p>
 
           <div className="mt-9 max-w-xl rounded-[2rem] border border-[#e2ebe6] bg-white p-5 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-7">
             <div className="mb-6 flex rounded-2xl bg-[#f0f5f2] p-1.5">
-              <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#087b67] text-white shadow" : "text-[#64766f]"}`}>Necesito un viaje</button>
-              <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#087b67] text-white shadow" : "text-[#64766f]"}`}>Quiero conducir</button>
+              <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#087b67] text-white shadow" : "text-[#64766f]"}`}>{t.rideTab}</button>
+              <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#087b67] text-white shadow" : "text-[#64766f]"}`}>{t.driverTab}</button>
             </div>
 
             {tab === "ride" ? (
               <form onSubmit={requestRide}>
-                <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.13em] text-[#82918a]">Selecciona el servicio</p>
+                <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.13em] text-[#82918a]">{t.serviceLabel}</p>
                 <div className="mb-5 grid grid-cols-2 gap-3">
                   <button type="button" onClick={() => { setService("taxi"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "taxi" ? "border-[#087b67] bg-[#edf8f3] ring-1 ring-[#087b67]" : "border-[#e2ebe6] hover:border-[#a7c8ba]"}`}>
-                    <span className="text-2xl">🚕</span><span className="mt-2 block font-extrabold">Taxi</span><span className="mt-1 block text-xs text-[#82918a]">Servicio de taxi</span>
+                    <span className="text-2xl">🚕</span><span className="mt-2 block font-extrabold">Taxi</span><span className="mt-1 block text-xs text-[#82918a]">{t.taxiSub}</span>
                   </button>
                   <button type="button" onClick={() => { setService("vtc"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "vtc" ? "border-[#087b67] bg-[#edf8f3] ring-1 ring-[#087b67]" : "border-[#e2ebe6] hover:border-[#a7c8ba]"}`}>
-                    <span className="text-2xl">🚘</span><span className="mt-2 block font-extrabold">VTC</span><span className="mt-1 block text-xs text-[#82918a]">Vehículo con conductor</span>
+                    <span className="text-2xl">🚘</span><span className="mt-2 block font-extrabold">VTC</span><span className="mt-1 block text-xs text-[#82918a]">{t.vtcSub}</span>
                   </button>
                 </div>
-                <label htmlFor="pickup" className="mb-2 block text-sm font-bold">Punto de recogida</label>
-                <input id="pickup" value={pickup} onChange={(e) => { setPickup(e.target.value); setNotice(""); }} placeholder="¿Dónde te recogemos?" className="mb-4 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
-                <label htmlFor="destination" className="mb-2 block text-sm font-bold">Destino</label>
-                <input id="destination" value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder="¿A dónde vamos?" className="w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
-                <button type="submit" className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#066653]">Buscar vehículo <span aria-hidden="true">→</span></button>
+                <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
+                <input id="pickup" value={pickup} onChange={(e) => { setPickup(e.target.value); setNotice(""); }} placeholder={t.pickupPh} className="mb-4 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
+                <input id="destination" value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <button type="submit" className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#066653]">{t.search} <span aria-hidden="true">→</span></button>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
               </form>
             ) : (
               <div>
                 <div className="rounded-2xl bg-[#f0f7f3] p-5">
-                  <p className="text-lg font-extrabold">Conduce con CERCOYA</p>
-                  <p className="mt-2 text-sm leading-6 text-[#64766f]">Registra tu vehículo, indica cuándo estás disponible y recibe solicitudes de viaje. Taxi y VTC tendrán verificaciones de permisos separadas.</p>
+                  <p className="text-lg font-extrabold">{t.driverTitle}</p>
+                  <p className="mt-2 text-sm leading-6 text-[#64766f]">{t.driverText}</p>
                 </div>
-                <a href="mailto:conductores@cercoya.es?subject=Quiero%20conducir%20con%20CERCOYA" className="mt-5 block rounded-xl bg-[#087b67] px-5 py-4 text-center font-extrabold text-white hover:bg-[#066653]">Quiero información →</a>
-                <p className="mt-3 text-center text-xs text-[#82918a]">El registro completo de conductores se activará en la siguiente fase.</p>
+                <button type="button" onClick={() => setNotice(t.noticeDriver)} className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 text-center font-extrabold text-white hover:bg-[#066653]">{t.driverCta} →</button>
+                <p className="mt-3 text-center text-xs text-[#82918a]">{t.driverNote}</p>
+                {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
               </div>
             )}
           </div>
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-[#64766f]">
-            <span>✓ Taxi y VTC</span><span>✓ Conductores verificados</span><span>✓ Toda España</span>
+            {t.benefits.map((benefit) => <span key={benefit}>✓ {benefit}</span>)}
           </div>
         </div>
 
@@ -104,40 +196,34 @@ export default function Home() {
                 <div className="absolute bottom-28 left-10 h-16 w-24 rounded-[1.5rem] bg-[#c0ddcd]" />
               </div>
               <div className="absolute left-5 top-5 rounded-2xl bg-white/95 px-4 py-3 shadow-lg sm:left-7 sm:top-7">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#82918a]">CERCOYA · España</p>
-                <p className="mt-1 text-sm font-extrabold">Tu movilidad, conectada</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#82918a]">{t.mapLabel}</p>
+                <p className="mt-1 text-sm font-extrabold">{t.mapTitle}</p>
               </div>
               <div className="absolute left-[18%] top-[39%] grid h-14 w-14 place-items-center rounded-2xl bg-[#087b67] text-2xl shadow-xl ring-4 ring-white">🚕</div>
               <div className="absolute right-[17%] top-[57%] grid h-14 w-14 place-items-center rounded-2xl bg-white text-2xl shadow-xl ring-4 ring-white">🚘</div>
               <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/95 p-4 shadow-xl sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
-                <p className="text-xs font-semibold text-[#82918a]">Una plataforma. Dos servicios.</p>
-                <p className="mt-1 text-lg font-extrabold">Elige cómo quieres viajar.</p>
+                <p className="text-xs font-semibold text-[#82918a]">{t.mapSub}</p>
+                <p className="mt-1 text-lg font-extrabold">{t.mapChoose}</p>
                 <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#edf1ef] pt-4 text-center">
-                  <div><p className="text-lg font-black text-[#087b67]">01</p><p className="text-[10px] font-bold text-[#82918a]">PIDE</p></div>
-                  <div><p className="text-lg font-black text-[#087b67]">02</p><p className="text-[10px] font-bold text-[#82918a]">ELIGE</p></div>
-                  <div><p className="text-lg font-black text-[#087b67]">03</p><p className="text-[10px] font-bold text-[#82918a]">VIAJA</p></div>
+                  {t.steps.map((step, index) => <div key={step}><p className="text-lg font-black text-[#087b67]">0{index + 1}</p><p className="text-[10px] font-bold text-[#82918a]">{step}</p></div>)}
                 </div>
               </div>
             </div>
           </div>
-          <div className="absolute -right-2 top-[24%] hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block"><p className="text-xs font-bold text-[#82918a]">Dos servicios</p><p className="mt-1 text-sm font-extrabold">Taxi + VTC</p></div>
+          <div className="absolute -right-2 top-[24%] hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block"><p className="text-xs font-bold text-[#82918a]">{t.twoServices}</p><p className="mt-1 text-sm font-extrabold">Taxi + VTC</p></div>
         </div>
       </section>
 
       <section id="como-funciona" className="border-t border-[#e4ece7] bg-white px-5 py-16 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#087b67]">Sencillo desde el primer momento</p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Así funciona CERCOYA</h2>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#087b67]">{t.sectionEyebrow}</p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{t.sectionTitle}</h2>
           <div className="mt-9 grid gap-5 md:grid-cols-3">
-            {[
-              ["01", "Indica tu destino", "Dinos dónde estás y a dónde quieres ir."],
-              ["02", "Encuentra tu vehículo", "Conectaremos tu solicitud con las opciones disponibles."],
-              ["03", "Disfruta del viaje", "Viaja con conductores y vehículos verificados."],
-            ].map(([number, title, description]) => (
-              <article key={number} className="rounded-3xl border border-[#e7eeeb] bg-[#fbfdfc] p-6">
-                <span className="text-sm font-black text-[#087b67]">{number}</span>
+            {t.stepsTitle.map((title, index) => (
+              <article key={title} className="rounded-3xl border border-[#e7eeeb] bg-[#fbfdfc] p-6">
+                <span className="text-sm font-black text-[#087b67]">0{index + 1}</span>
                 <h3 className="mt-5 text-lg font-extrabold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#718078]">{description}</p>
+                <p className="mt-2 text-sm leading-6 text-[#718078]">{t.stepsText[index]}</p>
               </article>
             ))}
           </div>
@@ -146,8 +232,8 @@ export default function Home() {
 
       <footer id="conductores" className="bg-[#102c27] px-5 py-10 text-white sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 sm:flex-row sm:items-center">
-          <div><p className="text-lg font-black tracking-[0.16em]">CERCOYA</p><p className="mt-1 text-sm text-white/55">Movilidad conectada para toda España.</p></div>
-          <p className="text-sm text-white/60">Taxi y VTC · Verificación de conductores</p>
+          <div><p className="text-lg font-black tracking-[0.16em]">CERCOYA</p><p className="mt-1 text-sm text-white/55">{t.footer}</p></div>
+          <p className="text-sm text-white/60">{t.footerTag}</p>
           <p className="text-xs text-white/40">© {new Date().getFullYear()} CERCOYA</p>
         </div>
       </footer>
