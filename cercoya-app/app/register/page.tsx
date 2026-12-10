@@ -83,7 +83,6 @@ export default function RegisterPage() {
       } else {
         setMessage(t.success);
       }
-      event.currentTarget.reset();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.error);
     } finally {
