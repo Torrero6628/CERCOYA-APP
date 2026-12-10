@@ -34,7 +34,7 @@ export default function RegisterPage() {
     const plate = String(data.get("plate") || "").trim().toUpperCase();
     const permit = String(data.get("permit") || "").trim();
 
-    if (!fullName || !email || password.length < 8 || !city || (role === "driver" && (!make || !model || !plate))) {
+    if (!fullName || !email || password.length < 8 || !city || (role === "driver" && (!make || !model || !plate || !permit))) {
       setMessage(t.missing);
       return;
     }
@@ -104,7 +104,7 @@ export default function RegisterPage() {
               <label className="block text-sm font-bold">{t.make}<input className={field + " mt-2"} name="make" required /></label>
               <label className="block text-sm font-bold">{t.model}<input className={field + " mt-2"} name="model" required /></label>
               <label className="block text-sm font-bold">{t.plate}<input className={field + " mt-2 uppercase"} name="plate" required /></label>
-              <label className="block text-sm font-bold">{t.permit}<input className={field + " mt-2"} name="permit" /></label>
+              <label className="block text-sm font-bold">{t.permit}<input className={field + " mt-2"} name="permit" required /></label>
             </>}
             <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white transition hover:bg-[#066653] disabled:cursor-wait disabled:opacity-60">{busy ? "…" : t.submit} →</button>
             {message && <p role="status" className="rounded-xl bg-[#edf8f3] p-4 text-sm leading-6 text-[#176b59]">{message}</p>}
