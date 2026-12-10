@@ -73,7 +73,9 @@ export default function DriverPage() {
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || result !== true) throw new Error(t.saveError);
-      setVehicles((current) => current.map((item) => item.id === vehicle.id ? { ...item, is_available: !item.is_available } : item));
+      // Dispatch may assign a waiting trip immediately and turn availability
+      // back off in the database. Reload the authoritative vehicle state.
+      await loadVehicles();
       setMessage(t.saved);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.saveError);
