@@ -112,7 +112,7 @@ export default function DriverPage() {
     <main className="min-h-screen bg-[#f5f8f6] px-5 py-8 text-[#172a25] sm:py-14">
       <div className="mx-auto max-w-3xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#087b67]">CERCOYA</a>
+          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#087b67]">TAXIYA</a>
           <div className="flex items-center gap-1 rounded-full border border-[#dbe7e1] bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#087b67] text-white" : "text-[#64766f]"}`}>{code}</button>)}
           </div>
