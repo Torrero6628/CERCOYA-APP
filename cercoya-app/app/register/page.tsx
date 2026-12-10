@@ -52,36 +52,13 @@ export default function RegisterPage() {
         headers: { "Content-Type": "application/json", apikey: key },
         body: JSON.stringify({
           email, password,
-          data: { role, full_name: fullName, phone, city },
+          data: { role, full_name: fullName, phone, city, service_type: role === "driver" ? service : null, vehicle_make: role === "driver" ? make : null, vehicle_model: role === "driver" ? model : null, plate_number: role === "driver" ? plate : null, permit_reference: role === "driver" ? permit : null },
         }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.msg || result.message || result.error_description || t.error);
 
-      const token = result.access_token;
-      if (role === "driver" && token) {
-        const vehicleResponse = await fetch(url + "/rest/v1/vehicles", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: key,
-            Authorization: "Bearer " + token,
-            Prefer: "return=minimal",
-          },
-          body: JSON.stringify({
-            driver_id: result.user.id,
-            service_type: service,
-            make, model, plate_number: plate,
-            permit_reference: permit || null,
-          }),
-        });
-        if (!vehicleResponse.ok) {
-          const vehicleError = await vehicleResponse.json();
-          throw new Error(vehicleError.message || t.error);
-        }
-        setMessage(t.signed);
-      } else {
-        setMessage(t.success);
+      setMessage(role === "driver" ? t.signed : t.success);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.error);
