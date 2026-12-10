@@ -13,7 +13,7 @@ TAXIYA.ES es un proyecto español de movilidad para conectar pasajeros con condu
 
 ## Estado técnico
 
-La aplicación web utiliza Next.js, React y Tailwind CSS. La pantalla principal y el formulario de registro están implementados. Existe una migración inicial de Supabase en `supabase/migrations/`; debe aplicarse al proyecto Supabase antes de considerar activa la base de datos. El flujo de pagos, la verificación documental operativa y la asignación real de viajes todavía requieren implementación e integración.
+La aplicación web utiliza Next.js, React y Tailwind CSS. La pantalla principal, el registro, el inicio de sesión, la lista de viajes y el panel del conductor están implementados en el código. Las acciones del panel del conductor dependen de las funciones SQL de la tercera migración. La asignación automática de conductores, la verificación documental operativa y el cobro real todavía no están integrados. La tabla de pagos y el cálculo de la comisión del 5 % son únicamente la base de datos contable; no procesan dinero.
 
 ## Requisitos
 
@@ -50,4 +50,10 @@ npm run build
 
 ## Base de datos
 
-La migración inicial está en `supabase/migrations/202612100001_initial_schema.sql`. Revísala y aplícala en el proyecto Supabase correspondiente antes de utilizar el registro en producción.
+Aplica las migraciones en orden, una sola vez cada una, desde el SQL Editor del proyecto Supabase:
+
+1. `supabase/migrations/202612100001_initial_schema.sql` — perfiles, vehículos y creación de cuentas.
+2. `supabase/migrations/202612100002_trips_and_payments.sql` — solicitudes de viaje y registro contable de pagos con comisión del 5 %.
+3. `supabase/migrations/202612100003_driver_workflows.sql` — funciones seguras para activar/desactivar disponibilidad y actualizar el estado de viajes asignados.
+
+No habilites el servicio en producción hasta comprobar las migraciones, las políticas RLS y las variables de entorno en el proyecto Supabase real.
