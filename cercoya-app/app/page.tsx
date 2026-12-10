@@ -15,7 +15,7 @@ const copy = {
     taxiSub: "Servicio de taxi", vtcSub: "Vehículo con conductor", pickup: "Punto de recogida", pickupPh: "¿Dónde te recogemos?",
     destination: "Destino", destinationPh: "¿A dónde vamos?", search: "Buscar vehículo",
     fillFields: "Completa el punto de recogida y el destino.",
-    ready: "Tu solicitud está preparada. La conexión con conductores y los precios se activará al conectar el backend.",
+    ready: "Solicitud enviada. Estamos buscando un vehículo disponible.", loginRequired: "Inicia sesión para solicitar un viaje.", sending: "Enviando solicitud…", requestError: "No se pudo enviar la solicitud. Inténtalo de nuevo.", login: "Iniciar sesión",
     driverTitle: "Conduce con TAXIYA.ES", driverText: "Registra tu vehículo, indica cuándo estás disponible y recibe solicitudes de viaje. Taxi y VTC tendrán verificaciones de permisos separadas.",
     driverCta: "Quiero información", driverNote: "El registro completo de conductores se activará en la siguiente fase.",
     benefits: ["Taxi y VTC", "Conductores verificados", "Toda España"],
@@ -35,7 +35,7 @@ const copy = {
     taxiSub: "Taxi service", vtcSub: "Private hire vehicle", pickup: "Pickup location", pickupPh: "Where should we pick you up?",
     destination: "Destination", destinationPh: "Where are you going?", search: "Find a vehicle",
     fillFields: "Please enter your pickup location and destination.",
-    ready: "Your request is ready. Driver matching and pricing will go live when the backend is connected.",
+    ready: "Request sent. We are looking for an available vehicle.", loginRequired: "Sign in to request a ride.", sending: "Sending request…", requestError: "Could not send your request. Please try again.", login: "Sign in",
     driverTitle: "Drive with TAXIYA.ES", driverText: "Register your vehicle, set your availability and receive ride requests. Taxi and VTC permits will be checked separately.",
     driverCta: "I want to know more", driverNote: "Full driver registration will be available in the next phase.",
     benefits: ["Taxi & VTC", "Verified drivers", "All across Spain"],
@@ -55,7 +55,7 @@ const copy = {
     taxiSub: "Такси", vtcSub: "Автомобиль с водителем", pickup: "Место подачи", pickupPh: "Откуда вас забрать?",
     destination: "Куда едем", destinationPh: "Укажите пункт назначения", search: "Найти машину",
     fillFields: "Укажите место подачи и пункт назначения.",
-    ready: "Заявка подготовлена. Поиск водителей и расчёт стоимости заработают после подключения серверной части.",
+    ready: "Заявка отправлена. Ищем свободный автомобиль.", loginRequired: "Войди в аккаунт, чтобы заказать поездку.", sending: "Отправляем заявку…", requestError: "Не удалось отправить заявку. Попробуй ещё раз.", login: "Войти",
     driverTitle: "Работай с TAXIYA.ES", driverText: "Добавь автомобиль, укажи свободное время и получай заказы. Разрешения Taxi и VTC будут проверяться отдельно.",
     driverCta: "Хочу узнать больше", driverNote: "Полная регистрация водителей появится на следующем этапе.",
     benefits: ["Taxi и VTC", "Проверка водителей", "Вся Испания"],
@@ -75,7 +75,7 @@ const copy = {
     taxiSub: "Service de taxi", vtcSub: "Voiture avec chauffeur", pickup: "Lieu de prise en charge", pickupPh: "Où venir vous chercher ?",
     destination: "Destination", destinationPh: "Où souhaitez-vous aller ?", search: "Trouver un véhicule",
     fillFields: "Veuillez indiquer le lieu de prise en charge et la destination.",
-    ready: "Votre demande est prête. La mise en relation avec les chauffeurs et les tarifs seront activés après la connexion du serveur.",
+    ready: "Demande envoyée. Nous recherchons un véhicule disponible.", loginRequired: "Connectez-vous pour demander un trajet.", sending: "Envoi de la demande…", requestError: "Impossible d’envoyer la demande. Réessayez.", login: "Se connecter",
     driverTitle: "Devenez chauffeur TAXIYA.ES", driverText: "Enregistrez votre véhicule, indiquez vos disponibilités et recevez des demandes de trajet. Les autorisations Taxi et VTC seront vérifiées séparément.",
     driverCta: "Je souhaite en savoir plus", driverNote: "L'inscription complète des chauffeurs sera disponible à la prochaine étape.",
     benefits: ["Taxi et VTC", "Chauffeurs vérifiés", "Toute l'Espagne"],
@@ -96,15 +96,39 @@ export default function Home() {
   const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
   const t = copy[language];
 
-  function requestRide(event: FormEvent<HTMLFormElement>) {
+  async function requestRide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!pickup.trim() || !destination.trim()) {
       setNotice(t.fillFields);
       return;
     }
-    setNotice(t.ready);
+    const rawSession = localStorage.getItem("taxiya_session");
+    if (!rawSession) { setNotice(t.loginRequired); return; }
+    let session: { access_token?: string; user_id?: string };
+    try { session = JSON.parse(rawSession); } catch { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
+    if (!session.access_token || !session.user_id) { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !key) { setNotice(t.requestError); return; }
+    setBusy(true);
+    try {
+      const response = await fetch(url + "/rest/v1/trips", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + session.access_token, Prefer: "return=representation" },
+        body: JSON.stringify({ passenger_id: session.user_id, service_type: service, pickup_address: pickup.trim(), destination_address: destination.trim() }),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.message || result.details || t.requestError);
+      }
+      setNotice(t.ready);
+      setPickup(""); setDestination("");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : t.requestError);
+    } finally { setBusy(false); }
   }
 
   return (
@@ -161,7 +185,8 @@ export default function Home() {
                 <input id="pickup" value={pickup} onChange={(e) => { setPickup(e.target.value); setNotice(""); }} placeholder={t.pickupPh} className="mb-4 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
                 <input id="destination" value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
-                <button type="submit" className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#066653]">{t.search} <span aria-hidden="true">→</span></button>
+                <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#066653] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
+                <a href="/login" className="mt-3 block text-center text-sm font-bold text-[#087b67] hover:underline">{t.login}</a>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
               </form>
             ) : (
