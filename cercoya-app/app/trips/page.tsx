@@ -1,0 +1,97 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+type Trip = {
+  id: string;
+  service_type: "taxi" | "vtc";
+  pickup_address: string;
+  destination_address: string;
+  status: string;
+  requested_at: string;
+};
+
+const words = {
+  es: { title: "Mis viajes", subtitle: "Consulta tus solicitudes y su estado.", back: "Volver", refresh: "Actualizar", loading: "Cargando viajes…", empty: "Todavía no tienes viajes solicitados.", login: "Inicia sesión para consultar tus viajes.", error: "No se pudieron cargar los viajes. Comprueba tu conexión e inténtalo de nuevo.", requested: "Buscando conductor", accepted: "Viaje aceptado", driver_arriving: "Conductor en camino", in_progress: "En curso", completed: "Completado", cancelled: "Cancelado", taxi: "Taxi", vtc: "VTC" },
+  en: { title: "My rides", subtitle: "View your ride requests and their status.", back: "Back", refresh: "Refresh", loading: "Loading rides…", empty: "You haven't requested any rides yet.", login: "Sign in to view your rides.", error: "Could not load rides. Check your connection and try again.", requested: "Finding a driver", accepted: "Ride accepted", driver_arriving: "Driver on the way", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled", taxi: "Taxi", vtc: "VTC" },
+  ru: { title: "Мои поездки", subtitle: "Здесь отображаются ваши заявки и их статус.", back: "На главную", refresh: "Обновить", loading: "Загружаем поездки…", empty: "У вас пока нет заказанных поездок.", login: "Войдите, чтобы посмотреть свои поездки.", error: "Не удалось загрузить поездки. Проверьте соединение и попробуйте ещё раз.", requested: "Ищем водителя", accepted: "Поездка принята", driver_arriving: "Водитель едет к вам", in_progress: "В пути", completed: "Завершена", cancelled: "Отменена", taxi: "Такси", vtc: "VTC" },
+  fr: { title: "Mes trajets", subtitle: "Consultez vos demandes et leur statut.", back: "Retour", refresh: "Actualiser", loading: "Chargement…", empty: "Vous n'avez pas encore demandé de trajet.", login: "Connectez-vous pour consulter vos trajets.", error: "Impossible de charger les trajets. Vérifiez votre connexion et réessayez.", requested: "Recherche d'un chauffeur", accepted: "Trajet accepté", driver_arriving: "Chauffeur en route", in_progress: "En cours", completed: "Terminé", cancelled: "Annulé", taxi: "Taxi", vtc: "VTC" },
+} as const;
+
+type Language = keyof typeof words;
+
+export default function TripsPage() {
+  const [language, setLanguage] = useState<Language>("es");
+  const [trips, setTrips] = useState<Trip[]>([]);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const t = words[language];
+
+  const loadTrips = useCallback(async () => {
+    setLoading(true);
+    setMessage("");
+    try {
+      const raw = localStorage.getItem("taxiya_session");
+      if (!raw) { setMessage(t.login); setTrips([]); return; }
+      const session = JSON.parse(raw) as { access_token?: string; user_id?: string };
+      if (!session.access_token || !session.user_id) { setMessage(t.login); setTrips([]); return; }
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!url || !key) throw new Error(t.error);
+      const query = new URLSearchParams({
+        select: "id,service_type,pickup_address,destination_address,status,requested_at",
+        passenger_id: "eq." + session.user_id,
+        order: "requested_at.desc",
+        limit: "50",
+      });
+      const response = await fetch(url + "/rest/v1/trips?" + query.toString(), {
+        headers: { apikey: key, Authorization: "Bearer " + session.access_token },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error(t.error);
+      setTrips(await response.json() as Trip[]);
+    } catch {
+      setMessage(t.error);
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => { void loadTrips(); }, [loadTrips]);
+
+  return (
+    <main className="min-h-screen bg-[#f5f8f6] px-5 py-8 text-[#172a25] sm:py-14">
+      <div className="mx-auto max-w-3xl">
+        <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
+          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#087b67]">TAXIYA.ES</a>
+          <div className="flex items-center gap-1 rounded-full border border-[#dbe7e1] bg-white p-1">
+            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#087b67] text-white" : "text-[#64766f]"}`}>{code}</button>)}
+          </div>
+        </header>
+        <section className="rounded-[2rem] border border-[#e2ebe6] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div><h1 className="text-3xl font-black tracking-tight">{t.title}</h1><p className="mt-2 text-sm text-[#64766f]">{t.subtitle}</p></div>
+            <button type="button" onClick={() => void loadTrips()} disabled={loading} className="rounded-xl border border-[#dce7e1] px-4 py-2.5 text-sm font-bold text-[#087b67] disabled:opacity-50">{t.refresh}</button>
+          </div>
+          {loading && <p className="mt-8 text-sm text-[#64766f]">{t.loading}</p>}
+          {!loading && message && <p role="status" className="mt-8 rounded-xl bg-[#fff4e5] p-4 text-sm leading-6 text-[#80551b]">{message}</p>}
+          {!loading && !message && trips.length === 0 && <p className="mt-8 rounded-xl bg-[#f0f7f3] p-5 text-sm text-[#64766f]">{t.empty}</p>}
+          {!loading && !message && trips.length > 0 && <div className="mt-7 space-y-4">
+            {trips.map((trip) => <article key={trip.id} className="rounded-2xl border border-[#e5ede8] p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="rounded-full bg-[#edf8f3] px-3 py-1 text-xs font-extrabold uppercase text-[#087b67]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
+                <span className="text-xs font-bold text-[#64766f]">{t[trip.status as keyof typeof t] || trip.status}</span>
+              </div>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div><p className="text-xs font-bold uppercase tracking-wide text-[#82918a]">{language === "ru" ? "Откуда" : language === "fr" ? "Départ" : language === "en" ? "Pickup" : "Recogida"}</p><p className="mt-1 text-sm font-semibold">{trip.pickup_address}</p></div>
+                <div><p className="text-xs font-bold uppercase tracking-wide text-[#82918a]">{language === "ru" ? "Куда" : language === "fr" ? "Destination" : language === "en" ? "Destination" : "Destino"}</p><p className="mt-1 text-sm font-semibold">{trip.destination_address}</p></div>
+              </div>
+              <p className="mt-4 text-xs text-[#82918a]">{new Date(trip.requested_at).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>
+            </article>)}
+          </div>}
+          <a href="/" className="mt-8 inline-block text-sm font-bold text-[#087b67] hover:underline">← {t.back}</a>
+        </section>
+      </div>
+    </main>
+  );
+}
