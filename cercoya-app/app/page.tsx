@@ -170,7 +170,7 @@ export default function Home() {
                   <p className="text-lg font-extrabold">{t.driverTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-[#64766f]">{t.driverText}</p>
                 </div>
-                <button type="button" onClick={() => setNotice(t.noticeDriver)} className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 text-center font-extrabold text-white hover:bg-[#066653]">{t.driverCta} →</button>
+                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#087b67] px-5 py-4 text-center font-extrabold text-white transition hover:bg-[#066653]">{t.driverCta} →</a>
                 <p className="mt-3 text-center text-xs text-[#82918a]">{t.driverNote}</p>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
               </div>
