@@ -1,8 +1,8 @@
-# TAXIYA.ES
+# CERCOYA.es
 
-**TAXIYA.ES** es una plataforma española de movilidad que conecta pasajeros con profesionales del taxi y VTC en España.
+**CERCOYA.es** es una plataforma española de movilidad que conecta pasajeros con profesionales del taxi y VTC en España.
 
-El producto se desarrolla con una identidad única: TAXIYA.ES. Taxi y VTC son categorías de servicio diferenciadas, con validación documental independiente.
+El producto se desarrolla con una identidad única: CERCOYA.es. Taxi y VTC son categorías de servicio diferenciadas, con validación documental independiente.
 
 La aplicación está planteada para operar en español, inglés, ruso y francés.
 
