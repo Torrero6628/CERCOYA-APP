@@ -23,7 +23,7 @@ La aplicación web utiliza Next.js, React y Tailwind CSS. La pantalla principal 
 
 ## Configuración
 
-Crea ` .env.local` en esta carpeta y define:
+Crea `.env.local` en esta carpeta y define:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=tu_url_de_supabase
