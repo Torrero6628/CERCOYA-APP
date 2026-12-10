@@ -20,12 +20,13 @@ type Trip = {
   status: "accepted" | "driver_arriving" | "in_progress";
   requested_at: string;
 };
+type OpenTrip = { id: string; service_type: "taxi" | "vtc"; pickup_address: string; destination_address: string; requested_at: string; };
 
 const words = {
-  es: { title: "Panel del conductor", subtitle: "Gestiona tu vehículo y tus viajes.", login: "Inicia sesión para acceder al panel del conductor.", loading: "Cargando tus datos…", empty: "No hay vehículos asociados a esta cuenta. Registra tu vehículo primero.", error: "No se pudieron cargar los datos.", refresh: "Actualizar", available: "Disponible para recibir viajes", unavailable: "No disponible", pending: "Pendiente de verificación", approved: "Verificado", rejected: "Verificación rechazada", suspended: "Suspendido", enable: "Activar disponibilidad", disable: "Dejar de recibir viajes", saving: "Guardando…", saved: "Disponibilidad actualizada.", saveError: "No se pudo cambiar la disponibilidad.", permit: "Permiso", back: "Volver al inicio", taxi: "Taxi", vtc: "VTC", register: "Registrar vehículo", trips: "Viajes asignados", noTrips: "No tienes viajes activos.", from: "Recogida", to: "Destino", accepted: "Viaje aceptado", driver_arriving: "En camino al pasajero", in_progress: "Viaje en curso", go: "Ir al pasajero", start: "Iniciar viaje", complete: "Completar viaje", tripSaved: "Estado del viaje actualizado.", tripError: "No se pudo actualizar el viaje." },
-  en: { title: "Driver dashboard", subtitle: "Manage your vehicle and trips.", login: "Sign in to access the driver dashboard.", loading: "Loading your information…", empty: "No vehicles are linked to this account. Register a vehicle first.", error: "Could not load your information.", refresh: "Refresh", available: "Available for ride requests", unavailable: "Unavailable", pending: "Verification pending", approved: "Verified", rejected: "Verification rejected", suspended: "Suspended", enable: "Go available", disable: "Stop receiving rides", saving: "Saving…", saved: "Availability updated.", saveError: "Could not change availability.", permit: "Permit", back: "Back to home", taxi: "Taxi", vtc: "VTC", register: "Register vehicle", trips: "Assigned trips", noTrips: "You have no active trips.", from: "Pickup", to: "Destination", accepted: "Ride accepted", driver_arriving: "On the way to passenger", in_progress: "Ride in progress", go: "Head to passenger", start: "Start ride", complete: "Complete ride", tripSaved: "Trip status updated.", tripError: "Could not update the trip." },
-  ru: { title: "Кабинет водителя", subtitle: "Управление автомобилем и заказами.", login: "Войдите в аккаунт, чтобы открыть кабинет водителя.", loading: "Загружаем ваши данные…", empty: "К этому аккаунту пока не привязаны автомобили. Сначала зарегистрируйте автомобиль.", error: "Не удалось загрузить данные.", refresh: "Обновить", available: "Доступен для заказов", unavailable: "Не доступен", pending: "Ожидает проверки", approved: "Проверен", rejected: "Проверка отклонена", suspended: "Приостановлен", enable: "Выйти на линию", disable: "Приостановить приём заказов", saving: "Сохраняем…", saved: "Доступность обновлена.", saveError: "Не удалось изменить доступность.", permit: "Разрешение", back: "На главную", taxi: "Такси", vtc: "VTC", register: "Зарегистрировать автомобиль", trips: "Назначенные поездки", noTrips: "Активных поездок пока нет.", from: "Откуда", to: "Куда", accepted: "Заказ принят", driver_arriving: "Еду к пассажиру", in_progress: "Поездка началась", go: "Еду к пассажиру", start: "Начать поездку", complete: "Завершить поездку", tripSaved: "Статус поездки обновлён.", tripError: "Не удалось обновить поездку." },
-  fr: { title: "Espace chauffeur", subtitle: "Gérez votre véhicule et vos trajets.", login: "Connectez-vous pour accéder à votre espace chauffeur.", loading: "Chargement…", empty: "Aucun véhicule n'est associé à ce compte. Enregistrez d'abord un véhicule.", error: "Impossible de charger vos informations.", refresh: "Actualiser", available: "Disponible pour les demandes", unavailable: "Indisponible", pending: "Vérification en attente", approved: "Vérifié", rejected: "Vérification refusée", suspended: "Suspendu", enable: "Activer la disponibilité", disable: "Ne plus recevoir de trajets", saving: "Enregistrement…", saved: "Disponibilité mise à jour.", saveError: "Impossible de modifier la disponibilité.", permit: "Autorisation", back: "Accueil", taxi: "Taxi", vtc: "VTC", register: "Enregistrer un véhicule", trips: "Trajets attribués", noTrips: "Aucun trajet actif.", from: "Départ", to: "Destination", accepted: "Trajet accepté", driver_arriving: "En route vers le passager", in_progress: "Trajet en cours", go: "Aller au passager", start: "Démarrer le trajet", complete: "Terminer le trajet", tripSaved: "Statut du trajet mis à jour.", tripError: "Impossible de mettre à jour le trajet." },
+  es: { title: "Panel del conductor", subtitle: "Gestiona tu vehículo y tus viajes.", login: "Inicia sesión para acceder al panel del conductor.", loading: "Cargando tus datos…", empty: "No hay vehículos asociados a esta cuenta. Registra tu vehículo primero.", error: "No se pudieron cargar los datos.", refresh: "Actualizar", available: "Disponible para recibir viajes", unavailable: "No disponible", pending: "Pendiente de verificación", approved: "Verificado", rejected: "Verificación rechazada", suspended: "Suspendido", enable: "Activar disponibilidad", disable: "Dejar de recibir viajes", saving: "Guardando…", saved: "Disponibilidad actualizada.", saveError: "No se pudo cambiar la disponibilidad.", permit: "Permiso", back: "Volver al inicio", taxi: "Taxi", vtc: "VTC", register: "Registrar vehículo", trips: "Viajes asignados", openRequests: "Solicitudes disponibles", noOpenRequests: "No hay solicitudes compatibles en este momento.", accept: "Aceptar viaje", accepting: "Aceptando…", acceptedRequest: "Viaje asignado correctamente.", acceptError: "No se pudo aceptar la solicitud.", noTrips: "No tienes viajes activos.", from: "Recogida", to: "Destino", accepted: "Viaje aceptado", driver_arriving: "En camino al pasajero", in_progress: "Viaje en curso", go: "Ir al pasajero", start: "Iniciar viaje", complete: "Completar viaje", tripSaved: "Estado del viaje actualizado.", tripError: "No se pudo actualizar el viaje." },
+  en: { title: "Driver dashboard", subtitle: "Manage your vehicle and trips.", login: "Sign in to access the driver dashboard.", loading: "Loading your information…", empty: "No vehicles are linked to this account. Register a vehicle first.", error: "Could not load your information.", refresh: "Refresh", available: "Available for ride requests", unavailable: "Unavailable", pending: "Verification pending", approved: "Verified", rejected: "Verification rejected", suspended: "Suspended", enable: "Go available", disable: "Stop receiving rides", saving: "Saving…", saved: "Availability updated.", saveError: "Could not change availability.", permit: "Permit", back: "Back to home", taxi: "Taxi", vtc: "VTC", register: "Register vehicle", trips: "Assigned trips", openRequests: "Available requests", noOpenRequests: "There are no matching requests right now.", accept: "Accept ride", accepting: "Accepting…", acceptedRequest: "Ride assigned successfully.", acceptError: "Could not accept this request.", noTrips: "You have no active trips.", from: "Pickup", to: "Destination", accepted: "Ride accepted", driver_arriving: "On the way to passenger", in_progress: "Ride in progress", go: "Head to passenger", start: "Start ride", complete: "Complete ride", tripSaved: "Trip status updated.", tripError: "Could not update the trip." },
+  ru: { title: "Кабинет водителя", subtitle: "Управление автомобилем и заказами.", login: "Войдите в аккаунт, чтобы открыть кабинет водителя.", loading: "Загружаем ваши данные…", empty: "К этому аккаунту пока не привязаны автомобили. Сначала зарегистрируйте автомобиль.", error: "Не удалось загрузить данные.", refresh: "Обновить", available: "Доступен для заказов", unavailable: "Не доступен", pending: "Ожидает проверки", approved: "Проверен", rejected: "Проверка отклонена", suspended: "Приостановлен", enable: "Выйти на линию", disable: "Приостановить приём заказов", saving: "Сохраняем…", saved: "Доступность обновлена.", saveError: "Не удалось изменить доступность.", permit: "Разрешение", back: "На главную", taxi: "Такси", vtc: "VTC", register: "Зарегистрировать автомобиль", trips: "Назначенные поездки", openRequests: "Доступные заказы", noOpenRequests: "Подходящих заказов сейчас нет.", accept: "Принять заказ", accepting: "Принимаем…", acceptedRequest: "Заказ успешно назначен вам.", acceptError: "Не удалось принять заказ.", noTrips: "Активных поездок пока нет.", from: "Откуда", to: "Куда", accepted: "Заказ принят", driver_arriving: "Еду к пассажиру", in_progress: "Поездка началась", go: "Еду к пассажиру", start: "Начать поездку", complete: "Завершить поездку", tripSaved: "Статус поездки обновлён.", tripError: "Не удалось обновить поездку." },
+  fr: { title: "Espace chauffeur", subtitle: "Gérez votre véhicule et vos trajets.", login: "Connectez-vous pour accéder à votre espace chauffeur.", loading: "Chargement…", empty: "Aucun véhicule n'est associé à ce compte. Enregistrez d'abord un véhicule.", error: "Impossible de charger vos informations.", refresh: "Actualiser", available: "Disponible pour les demandes", unavailable: "Indisponible", pending: "Vérification en attente", approved: "Vérifié", rejected: "Vérification refusée", suspended: "Suspendu", enable: "Activer la disponibilité", disable: "Ne plus recevoir de trajets", saving: "Enregistrement…", saved: "Disponibilité mise à jour.", saveError: "Impossible de modifier la disponibilité.", permit: "Autorisation", back: "Accueil", taxi: "Taxi", vtc: "VTC", register: "Enregistrer un véhicule", trips: "Trajets attribués", openRequests: "Demandes disponibles", noOpenRequests: "Aucune demande compatible pour le moment.", accept: "Accepter le trajet", accepting: "Acceptation…", acceptedRequest: "Trajet attribué avec succès.", acceptError: "Impossible d’accepter cette demande.", noTrips: "Aucun trajet actif.", from: "Départ", to: "Destination", accepted: "Trajet accepté", driver_arriving: "En route vers le passager", in_progress: "Trajet en cours", go: "Aller au passager", start: "Démarrer le trajet", complete: "Terminer le trajet", tripSaved: "Statut du trajet mis à jour.", tripError: "Impossible de mettre à jour le trajet." },
 } as const;
 type Language = keyof typeof words;
 
@@ -33,6 +34,7 @@ export default function DriverPage() {
   const [language, setLanguage] = useState<Language>("es");
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [trips, setTrips] = useState<Trip[]>([]);
+  const [openTrips, setOpenTrips] = useState<OpenTrip[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -43,20 +45,22 @@ export default function DriverPage() {
     setMessage("");
     try {
       const raw = localStorage.getItem("taxiya_session");
-      if (!raw) { setMessage(t.login); setVehicles([]); setTrips([]); return; }
+      if (!raw) { setMessage(t.login); setVehicles([]); setTrips([]); setOpenTrips([]); return; }
       const session = JSON.parse(raw) as { access_token?: string; user_id?: string };
-      if (!session.access_token || !session.user_id) { setMessage(t.login); setVehicles([]); setTrips([]); return; }
+      if (!session.access_token || !session.user_id) { setMessage(t.login); setVehicles([]); setTrips([]); setOpenTrips([]); return; }
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!url || !key) throw new Error(t.error);
       const headers = { apikey: key, Authorization: "Bearer " + session.access_token };
-      const [vehicleResponse, tripResponse] = await Promise.all([
+      const [vehicleResponse, tripResponse, openTripResponse] = await Promise.all([
         fetch(url + "/rest/v1/vehicles?select=id,service_type,make,model,plate_number,permit_reference,verification_status,is_available&order=created_at.desc", { headers, cache: "no-store" }),
         fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,status,requested_at&assigned_driver_id=eq." + encodeURIComponent(session.user_id) + "&status=in.(accepted,driver_arriving,in_progress)&order=requested_at.asc", { headers, cache: "no-store" }),
+        fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,requested_at&status=eq.requested&assigned_driver_id=is.null&order=requested_at.asc&limit=30", { headers, cache: "no-store" }),
       ]);
-      if (!vehicleResponse.ok || !tripResponse.ok) throw new Error(t.error);
+      if (!vehicleResponse.ok || !tripResponse.ok || !openTripResponse.ok) throw new Error(t.error);
       setVehicles(await vehicleResponse.json() as Vehicle[]);
       setTrips(await tripResponse.json() as Trip[]);
+      setOpenTrips(await openTripResponse.json() as OpenTrip[]);
     } catch { setMessage(t.error); }
     finally { setLoading(false); }
   }, [t]);
@@ -84,6 +88,26 @@ export default function DriverPage() {
     finally { setSaving(null); }
   }
 
+  async function acceptTrip(trip: OpenTrip, vehicle: Vehicle) {
+    const raw = localStorage.getItem("taxiya_session");
+    if (!raw) { setMessage(t.login); return; }
+    const session = JSON.parse(raw) as { access_token?: string };
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!session.access_token || !url || !key) { setMessage(t.error); return; }
+    setSaving(trip.id); setMessage("");
+    try {
+      const response = await fetch(url + "/rest/v1/rpc/accept_trip_request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({ p_trip_id: trip.id, p_vehicle_id: vehicle.id }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result !== true) throw new Error(t.acceptError);
+      await loadData(); setMessage(t.acceptedRequest);
+    } catch (error) { setMessage(error instanceof Error ? error.message : t.acceptError); }
+    finally { setSaving(null); }
+  }
   async function advanceTrip(trip: Trip) {
     const next = trip.status === "accepted" ? "driver_arriving" : trip.status === "driver_arriving" ? "in_progress" : "completed";
     const raw = localStorage.getItem("taxiya_session");
@@ -140,6 +164,26 @@ export default function DriverPage() {
               </> : <p className="mt-4 text-sm text-[#80551b]">{statusLabel(vehicle.verification_status)}</p>}
             </article>)}
           </div>}
+          <div className="mt-10 border-t border-[#e5ede8] pt-7">
+            <h2 className="text-xl font-black">{t.openRequests}</h2>
+            {!loading && openTrips.length === 0 && <p className="mt-4 rounded-xl bg-[#f0f7f3] p-5 text-sm text-[#64766f]">{t.noOpenRequests}</p>}
+            <div className="mt-4 space-y-4">
+              {openTrips.map((trip) => {
+                const matchingVehicle = vehicles.find((vehicle) => vehicle.service_type === trip.service_type && vehicle.verification_status === "approved" && vehicle.is_available);
+                return <article key={trip.id} className="rounded-2xl border border-[#dce9e2] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="rounded-full bg-[#edf8f3] px-3 py-1 text-xs font-extrabold uppercase text-[#087b67]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
+                    <span className="text-xs font-semibold text-[#82918a]">{new Date(trip.requested_at).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</span>
+                  </div>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div><p className="text-xs font-bold uppercase text-[#82918a]">{t.from}</p><p className="mt-1 text-sm font-semibold">{trip.pickup_address}</p></div>
+                    <div><p className="text-xs font-bold uppercase text-[#82918a]">{t.to}</p><p className="mt-1 text-sm font-semibold">{trip.destination_address}</p></div>
+                  </div>
+                  {matchingVehicle ? <button type="button" disabled={saving === trip.id || trips.length > 0} onClick={() => void acceptTrip(trip, matchingVehicle)} className="mt-5 rounded-xl bg-[#087b67] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{saving === trip.id ? t.accepting : t.accept}</button> : <p className="mt-4 text-xs text-[#82918a]">{t.unavailable}</p>}
+                </article>;
+              })}
+            </div>
+          </div>
           <div className="mt-10 border-t border-[#e5ede8] pt-7">
             <h2 className="text-xl font-black">{t.trips}</h2>
             {!loading && trips.length === 0 && <p className="mt-4 rounded-xl bg-[#f0f7f3] p-5 text-sm text-[#64766f]">{t.noTrips}</p>}
