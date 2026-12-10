@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CERCOYA app
 
-## Getting Started
+## Registration
 
-First, run the development server:
+The registration page is available at `/register` in Spanish, English, Russian, and French. People can create passenger or driver accounts. Drivers select Taxi or VTC and submit their vehicle details for manual permit review.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Connect the existing CERCOYA Supabase database
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This project already has a database foundation with `profiles`, `vehicles`, `documents`, `rides`, and `payments`. Do not run a second full schema that recreates those tables.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. In Supabase **SQL Editor**, run `supabase/schema.sql`. This is an additive migration for the existing CERCOYA schema: it adds the profile city field and updates the existing Auth signup trigger to create driver profiles and pending vehicles.
+2. Copy `.env.example` to `.env.local`.
+3. In Supabase **Project Settings → API**, copy the Project URL and the publishable (or legacy anon) key into `.env.local`.
+4. Restart the dev server after changing environment variables: stop it with Ctrl+C, then run `npm run dev`.
+5. Open `/register` or use the **Create account** link on the home page.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Driver vehicles are saved in the same Auth signup transaction, including when email confirmation is enabled. Every new driver vehicle starts with permit status `pending`, unavailable and inactive; it must be reviewed and activated by an administrator before it can be offered to passengers.
 
-## Learn More
+**Security:** never put a Supabase `service_role` or secret key in a `NEXT_PUBLIC_*` variable or browser code. The browser uses only the publishable/anon key.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Current scope:** registration foundation only. Permit review is manual. Driver availability controls, live matching, trip dispatch, payments, and the 5% commission processing still need implementation.
