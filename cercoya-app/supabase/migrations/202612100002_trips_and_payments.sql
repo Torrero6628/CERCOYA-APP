@@ -82,7 +82,17 @@ alter table public.trip_payments enable row level security;
 drop policy if exists "Passengers can create their own trips" on public.trips;
 create policy "Passengers can create their own trips"
   on public.trips for insert to authenticated
-  with check (auth.uid() = passenger_id);
+  with check (
+    auth.uid() = passenger_id
+    and assigned_driver_id is null
+    and status = 'requested'
+    and accepted_at is null
+    and completed_at is null
+    and cancelled_at is null
+    and final_fare_cents is null
+    and platform_fee_cents is null
+    and driver_payout_cents is null
+  );
 
 drop policy if exists "Trip participants can read their trips" on public.trips;
 create policy "Trip participants can read their trips"
