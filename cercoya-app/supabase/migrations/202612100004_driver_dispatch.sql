@@ -34,6 +34,14 @@ begin
     raise exception 'Authentication required';
   end if;
 
+  -- Serialize accepts per driver so simultaneous requests cannot assign two rides.
+  perform 1 from public.profiles p
+  where p.id = auth.uid() and p.role = 'driver'
+  for update;
+  if not found then
+    raise exception 'Driver profile required';
+  end if;
+
   select v.* into selected_vehicle
   from public.vehicles v
   join public.profiles p on p.id = v.driver_id
