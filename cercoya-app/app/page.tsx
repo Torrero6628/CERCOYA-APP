@@ -111,7 +111,7 @@ export default function Home() {
     <main className="min-h-screen bg-[#f5f8f6] text-[#172a25]">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <a href="#" className="flex items-center gap-3" aria-label="TAXIYA.ES">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">C</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">T</span>
           <span className="text-xl font-black tracking-[0.17em]">TAXIYA.ES</span>
         </a>
         <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#dbe7e1] bg-white p-1 sm:order-none sm:w-auto">
