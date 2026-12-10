@@ -59,7 +59,6 @@ export default function RegisterPage() {
       if (!response.ok) throw new Error(result.msg || result.message || result.error_description || t.error);
 
       setMessage(role === "driver" ? t.signed : t.success);
-      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.error);
     } finally {
