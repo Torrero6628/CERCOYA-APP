@@ -110,7 +110,7 @@ export default function Home() {
     let session: { access_token?: string; user_id?: string };
     try { session = JSON.parse(rawSession); } catch { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
     if (!session.access_token || !session.user_id) { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) { setNotice(t.requestError); return; }
     setBusy(true);
