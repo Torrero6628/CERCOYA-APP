@@ -1,0 +1,14 @@
+{
+  "name": "CERCOYA",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bullseye",
+  "forwardPorts": [3000],
+  "containerUser": "vscode",
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "HOME": "/home/vscode"
+  },
+  "remoteEnv": {
+    "HOME": "/home/vscode"
+  },
+  "postCreateCommand": "cd cercoya-app && npm install"
+}

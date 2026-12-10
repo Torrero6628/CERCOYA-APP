@@ -1,0 +1,21 @@
+{
+  "name": "cercoya-app",
+  "version": "1.0.0",
+  "description": "CERCOYA Taxi and VTC Spain",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Torrero6628/CERCOYA-APP.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Torrero6628/CERCOYA-APP/issues"
+  },
+  "homepage": "https://github.com/Torrero6628/CERCOYA-APP#readme"
+}
