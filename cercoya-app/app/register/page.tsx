@@ -58,6 +58,11 @@ export default function RegisterPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.msg || result.message || result.error_description || t.error);
 
+      if (result.access_token && result.user?.id) {
+        localStorage.setItem("taxiya_session", JSON.stringify({ access_token: result.access_token, refresh_token: result.refresh_token, user_id: result.user.id, expires_at: result.expires_at }));
+        window.location.assign("/");
+        return;
+      }
       setMessage(role === "driver" ? t.signed : t.success);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.error);
@@ -104,7 +109,7 @@ export default function RegisterPage() {
             <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white transition hover:bg-[#066653] disabled:cursor-wait disabled:opacity-60">{busy ? "…" : t.submit} →</button>
             {message && <p role="status" className="rounded-xl bg-[#edf8f3] p-4 text-sm leading-6 text-[#176b59]">{message}</p>}
           </form>
-          <a href="/" className="mt-6 inline-block text-sm font-bold text-[#087b67] hover:underline">← {t.back}</a>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><a href="/" className="text-sm font-bold text-[#087b67] hover:underline">← {t.back}</a><a href="/login" className="text-sm font-bold text-[#087b67] hover:underline">Sign in / Войти</a></div>
         </section>
       </div>
     </main>
