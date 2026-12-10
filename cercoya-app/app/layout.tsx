@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CERCOYA | Taxi y VTC en España",
-  description: "Encuentra taxi o VTC y conecta con conductores en toda España.",
+  title: "TAXIYA.ES | Taxi y VTC en España",
+  description: "TAXIYA.ES: encuentra taxi o VTC y conecta con conductores en toda España.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
