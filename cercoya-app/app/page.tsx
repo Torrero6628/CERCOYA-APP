@@ -8,7 +8,7 @@ type Language = "es" | "en" | "ru" | "fr";
 
 const copy = {
   es: {
-    navHow: "Cómo funciona", navDrivers: "Conductores", switchDriver: "Soy conductor", switchPassenger: "Soy pasajero",
+    navHow: "Cómo funciona", navDrivers: "Conductores", switchDriver: "Soy conductor", switchPassenger: "Soy pasajero", register: "Crear cuenta",
     eyebrow: "Movilidad inteligente en España", heroA: "Tu camino.", heroB: "A tu manera.",
     intro: "Encuentra un taxi o un VTC cuando lo necesites. Conectamos pasajeros y conductores para que moverse por España sea más sencillo.",
     rideTab: "Necesito un viaje", driverTab: "Quiero conducir", serviceLabel: "Selecciona el servicio",
@@ -28,7 +28,7 @@ const copy = {
     noticeDriver: "Próximamente podrás crear tu cuenta de conductor y registrar tu vehículo directamente aquí.",
   },
   en: {
-    navHow: "How it works", navDrivers: "Drivers", switchDriver: "I'm a driver", switchPassenger: "I'm a passenger",
+    navHow: "How it works", navDrivers: "Drivers", switchDriver: "I'm a driver", switchPassenger: "I'm a passenger", register: "Create account",
     eyebrow: "Smart mobility in Spain", heroA: "Your journey.", heroB: "Your way.",
     intro: "Find a taxi or VTC whenever you need one. We connect passengers and drivers to make getting around Spain easier.",
     rideTab: "I need a ride", driverTab: "I want to drive", serviceLabel: "Choose your service",
@@ -48,7 +48,7 @@ const copy = {
     noticeDriver: "Soon you'll be able to create a driver account and register your vehicle right here.",
   },
   ru: {
-    navHow: "Как это работает", navDrivers: "Водителям", switchDriver: "Я водитель", switchPassenger: "Я пассажир",
+    navHow: "Как это работает", navDrivers: "Водителям", switchDriver: "Я водитель", switchPassenger: "Я пассажир", register: "Регистрация",
     eyebrow: "Умная мобильность в Испании", heroA: "Твой маршрут.", heroB: "Твои правила.",
     intro: "Найди такси или VTC, когда это нужно. Мы соединяем пассажиров и водителей, чтобы поездки по Испании стали проще.",
     rideTab: "Мне нужна поездка", driverTab: "Хочу водить", serviceLabel: "Выберите услугу",
@@ -68,7 +68,7 @@ const copy = {
     noticeDriver: "Скоро здесь можно будет создать аккаунт водителя и зарегистрировать автомобиль.",
   },
   fr: {
-    navHow: "Comment ça marche", navDrivers: "Chauffeurs", switchDriver: "Je suis chauffeur", switchPassenger: "Je suis passager",
+    navHow: "Comment ça marche", navDrivers: "Chauffeurs", switchDriver: "Je suis chauffeur", switchPassenger: "Je suis passager", register: "Créer un compte",
     eyebrow: "Mobilité intelligente en Espagne", heroA: "Votre trajet.", heroB: "À votre façon.",
     intro: "Trouvez un taxi ou un VTC quand vous en avez besoin. Nous mettons en relation passagers et chauffeurs pour faciliter vos déplacements en Espagne.",
     rideTab: "Je veux un trajet", driverTab: "Je veux conduire", serviceLabel: "Choisissez votre service",
@@ -125,6 +125,7 @@ export default function Home() {
           <a href="#como-funciona" className="hover:text-[#087b67]">{t.navHow}</a>
           <a href="#conductores" className="hover:text-[#087b67]">{t.navDrivers}</a>
         </nav>
+        <a href="/register" className="rounded-full bg-[#087b67] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#066653]">{t.register}</a>
         <button onClick={() => { setTab(tab === "ride" ? "driver" : "ride"); setNotice(""); }} className="rounded-full border border-[#dbe7e1] bg-white px-4 py-2.5 text-sm font-bold hover:border-[#087b67]">
           {tab === "ride" ? t.switchDriver : t.switchPassenger}
         </button>
@@ -170,7 +171,7 @@ export default function Home() {
                   <p className="text-lg font-extrabold">{t.driverTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-[#64766f]">{t.driverText}</p>
                 </div>
-                <button type="button" onClick={() => setNotice(t.noticeDriver)} className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 text-center font-extrabold text-white hover:bg-[#066653]">{t.driverCta} →</button>
+                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#087b67] px-5 py-4 text-center font-extrabold text-white hover:bg-[#066653]">{t.driverCta} →</a>
                 <p className="mt-3 text-center text-xs text-[#82918a]">{t.driverNote}</p>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
               </div>
