@@ -9,6 +9,7 @@ create table public.profiles (
   role public.account_role not null,
   full_name text not null,
   phone text,
+  city text,
   created_at timestamptz not null default now()
 );
 
@@ -72,13 +73,31 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, role, full_name, phone)
+  insert into public.profiles (id, role, full_name, phone, city)
   values (
     new.id,
     (new.raw_user_meta_data ->> 'role')::public.account_role,
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    new.raw_user_meta_data ->> 'phone'
+    new.raw_user_meta_data ->> 'phone',
+    new.raw_user_meta_data ->> 'city'
   );
+
+  if new.raw_user_meta_data ->> 'role' = 'driver'
+     and nullif(new.raw_user_meta_data ->> 'vehicle_make', '') is not null
+     and nullif(new.raw_user_meta_data ->> 'vehicle_model', '') is not null
+     and nullif(new.raw_user_meta_data ->> 'plate_number', '') is not null then
+    insert into public.vehicles (
+      driver_id, service_type, make, model, plate_number, permit_reference
+    ) values (
+      new.id,
+      (new.raw_user_meta_data ->> 'service_type')::public.service_type,
+      new.raw_user_meta_data ->> 'vehicle_make',
+      new.raw_user_meta_data ->> 'vehicle_model',
+      upper(new.raw_user_meta_data ->> 'plate_number'),
+      nullif(new.raw_user_meta_data ->> 'permit_reference', '')
+    );
+  end if;
+
   return new;
 end;
 $$;
