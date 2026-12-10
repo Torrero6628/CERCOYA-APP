@@ -16,12 +16,12 @@ const copy = {
     destination: "Destino", destinationPh: "¿A dónde vamos?", search: "Buscar vehículo",
     fillFields: "Completa el punto de recogida y el destino.",
     ready: "Solicitud enviada. Estamos buscando un vehículo disponible.", loginRequired: "Inicia sesión para solicitar un viaje.", sending: "Enviando solicitud…", requestError: "No se pudo enviar la solicitud. Inténtalo de nuevo.", login: "Iniciar sesión", myTrips: "Mis viajes",
-    driverTitle: "Conduce con TAXIYA.ES", driverText: "Registra tu vehículo, indica cuándo estás disponible y recibe solicitudes de viaje. Taxi y VTC tendrán verificaciones de permisos separadas.",
+    driverTitle: "Conduce con CERCOYA", driverText: "Registra tu vehículo, indica cuándo estás disponible y recibe solicitudes de viaje. Taxi y VTC tendrán verificaciones de permisos separadas.",
     driverCta: "Quiero información", driverNote: "El registro completo de conductores se activará en la siguiente fase.",
     benefits: ["Taxi y VTC", "Conductores verificados", "Toda España"],
-    mapLabel: "TAXIYA.ES · España", mapTitle: "Tu movilidad, conectada", mapSub: "Una plataforma. Dos servicios.", mapChoose: "Elige cómo quieres viajar.",
+    mapLabel: "CERCOYA · España", mapTitle: "Tu movilidad, conectada", mapSub: "Una plataforma. Dos servicios.", mapChoose: "Elige cómo quieres viajar.",
     steps: ["PIDE", "ELIGE", "VIAJA"], twoServices: "Dos servicios",
-    sectionEyebrow: "Sencillo desde el primer momento", sectionTitle: "Así funciona TAXIYA.ES",
+    sectionEyebrow: "Sencillo desde el primer momento", sectionTitle: "Así funciona CERCOYA",
     stepsTitle: ["Indica tu destino", "Encuentra tu vehículo", "Disfruta del viaje"],
     stepsText: ["Dinos dónde estás y a dónde quieres ir.", "Conectaremos tu solicitud con las opciones disponibles.", "Viaja con conductores y vehículos verificados."],
     footer: "Movilidad conectada para toda España.", footerTag: "Taxi y VTC · Verificación de conductores",
@@ -36,12 +36,12 @@ const copy = {
     destination: "Destination", destinationPh: "Where are you going?", search: "Find a vehicle",
     fillFields: "Please enter your pickup location and destination.",
     ready: "Request sent. We are looking for an available vehicle.", loginRequired: "Sign in to request a ride.", sending: "Sending request…", requestError: "Could not send your request. Please try again.", login: "Sign in", myTrips: "My rides",
-    driverTitle: "Drive with TAXIYA.ES", driverText: "Register your vehicle, set your availability and receive ride requests. Taxi and VTC permits will be checked separately.",
+    driverTitle: "Drive with CERCOYA", driverText: "Register your vehicle, set your availability and receive ride requests. Taxi and VTC permits will be checked separately.",
     driverCta: "I want to know more", driverNote: "Full driver registration will be available in the next phase.",
     benefits: ["Taxi & VTC", "Verified drivers", "All across Spain"],
-    mapLabel: "TAXIYA.ES · Spain", mapTitle: "Your mobility, connected", mapSub: "One platform. Two services.", mapChoose: "Choose how you want to travel.",
+    mapLabel: "CERCOYA · Spain", mapTitle: "Your mobility, connected", mapSub: "One platform. Two services.", mapChoose: "Choose how you want to travel.",
     steps: ["REQUEST", "CHOOSE", "RIDE"], twoServices: "Two services",
-    sectionEyebrow: "Simple from the very start", sectionTitle: "How TAXIYA.ES works",
+    sectionEyebrow: "Simple from the very start", sectionTitle: "How CERCOYA works",
     stepsTitle: ["Enter your destination", "Find your vehicle", "Enjoy the ride"],
     stepsText: ["Tell us where you are and where you want to go.", "We'll match your request with available options.", "Travel with verified drivers and vehicles."],
     footer: "Connected mobility across Spain.", footerTag: "Taxi & VTC · Driver verification",
@@ -56,12 +56,12 @@ const copy = {
     destination: "Куда едем", destinationPh: "Укажите пункт назначения", search: "Найти машину",
     fillFields: "Укажите место подачи и пункт назначения.",
     ready: "Заявка отправлена. Ищем свободный автомобиль.", loginRequired: "Войди в аккаунт, чтобы заказать поездку.", sending: "Отправляем заявку…", requestError: "Не удалось отправить заявку. Попробуй ещё раз.", login: "Войти", myTrips: "Мои поездки",
-    driverTitle: "Работай с TAXIYA.ES", driverText: "Добавь автомобиль, укажи свободное время и получай заказы. Разрешения Taxi и VTC будут проверяться отдельно.",
+    driverTitle: "Работай с CERCOYA", driverText: "Добавь автомобиль, укажи свободное время и получай заказы. Разрешения Taxi и VTC будут проверяться отдельно.",
     driverCta: "Хочу узнать больше", driverNote: "Полная регистрация водителей появится на следующем этапе.",
     benefits: ["Taxi и VTC", "Проверка водителей", "Вся Испания"],
-    mapLabel: "TAXIYA.ES · Испания", mapTitle: "Твоя мобильность — на связи", mapSub: "Одна платформа. Две услуги.", mapChoose: "Выбери, как хочешь ехать.",
+    mapLabel: "CERCOYA · Испания", mapTitle: "Твоя мобильность — на связи", mapSub: "Одна платформа. Две услуги.", mapChoose: "Выбери, как хочешь ехать.",
     steps: ["ЗАКАЖИ", "ВЫБЕРИ", "ЕДЬ"], twoServices: "Две услуги",
-    sectionEyebrow: "Просто с самого начала", sectionTitle: "Как работает TAXIYA.ES",
+    sectionEyebrow: "Просто с самого начала", sectionTitle: "Как работает CERCOYA",
     stepsTitle: ["Укажи маршрут", "Найди автомобиль", "Наслаждайся поездкой"],
     stepsText: ["Укажи, где находишься и куда нужно приехать.", "Мы подберём доступные варианты.", "Поездка с проверенными водителями и автомобилями."],
     footer: "Удобные поездки по всей Испании.", footerTag: "Taxi и VTC · Проверка водителей",
@@ -76,12 +76,12 @@ const copy = {
     destination: "Destination", destinationPh: "Où souhaitez-vous aller ?", search: "Trouver un véhicule",
     fillFields: "Veuillez indiquer le lieu de prise en charge et la destination.",
     ready: "Demande envoyée. Nous recherchons un véhicule disponible.", loginRequired: "Connectez-vous pour demander un trajet.", sending: "Envoi de la demande…", requestError: "Impossible d’envoyer la demande. Réessayez.", login: "Se connecter", myTrips: "Mes trajets",
-    driverTitle: "Devenez chauffeur TAXIYA.ES", driverText: "Enregistrez votre véhicule, indiquez vos disponibilités et recevez des demandes de trajet. Les autorisations Taxi et VTC seront vérifiées séparément.",
+    driverTitle: "Devenez chauffeur CERCOYA", driverText: "Enregistrez votre véhicule, indiquez vos disponibilités et recevez des demandes de trajet. Les autorisations Taxi et VTC seront vérifiées séparément.",
     driverCta: "Je souhaite en savoir plus", driverNote: "L'inscription complète des chauffeurs sera disponible à la prochaine étape.",
     benefits: ["Taxi et VTC", "Chauffeurs vérifiés", "Toute l'Espagne"],
-    mapLabel: "TAXIYA.ES · Espagne", mapTitle: "Votre mobilité, connectée", mapSub: "Une plateforme. Deux services.", mapChoose: "Choisissez votre façon de voyager.",
+    mapLabel: "CERCOYA · Espagne", mapTitle: "Votre mobilité, connectée", mapSub: "Une plateforme. Deux services.", mapChoose: "Choisissez votre façon de voyager.",
     steps: ["DEMANDEZ", "CHOISISSEZ", "VOYAGEZ"], twoServices: "Deux services",
-    sectionEyebrow: "Simple dès le premier instant", sectionTitle: "Comment fonctionne TAXIYA.ES",
+    sectionEyebrow: "Simple dès le premier instant", sectionTitle: "Comment fonctionne CERCOYA",
     stepsTitle: ["Indiquez votre destination", "Trouvez votre véhicule", "Profitez du trajet"],
     stepsText: ["Dites-nous où vous êtes et où vous souhaitez aller.", "Nous associerons votre demande aux véhicules disponibles.", "Voyagez avec des chauffeurs et des véhicules vérifiés."],
     footer: "La mobilité connectée dans toute l'Espagne.", footerTag: "Taxi et VTC · Vérification des chauffeurs",
@@ -134,9 +134,9 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#f5f8f6] text-[#172a25]">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <a href="#" className="flex items-center gap-3" aria-label="TAXIYA.ES">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">T</span>
-          <span className="text-xl font-black tracking-[0.17em]">TAXIYA.ES</span>
+        <a href="#" className="flex items-center gap-3" aria-label="CERCOYA">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">C</span>
+          <span className="text-xl font-black tracking-[0.17em]">CERCOYA</span>
         </a>
         <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#dbe7e1] bg-white p-1 sm:order-none sm:w-auto">
           {(["es", "en", "ru", "fr"] as const).map((code) => (
@@ -257,9 +257,9 @@ export default function Home() {
 
       <footer id="conductores" className="bg-[#102c27] px-5 py-10 text-white sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 sm:flex-row sm:items-center">
-          <div><p className="text-lg font-black tracking-[0.16em]">TAXIYA.ES</p><p className="mt-1 text-sm text-white/55">{t.footer}</p></div>
+          <div><p className="text-lg font-black tracking-[0.16em]">CERCOYA</p><p className="mt-1 text-sm text-white/55">{t.footer}</p></div>
           <p className="text-sm text-white/60">{t.footerTag}</p>
-          <p className="text-xs text-white/40">© {new Date().getFullYear()} TAXIYA.ES</p>
+          <p className="text-xs text-white/40">© {new Date().getFullYear()} CERCOYA</p>
         </div>
       </footer>
     </main>
