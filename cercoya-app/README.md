@@ -55,5 +55,6 @@ Aplica las migraciones en orden, una sola vez cada una, desde el SQL Editor del 
 1. `supabase/migrations/202612100001_initial_schema.sql` — perfiles, vehículos y creación de cuentas.
 2. `supabase/migrations/202612100002_trips_and_payments.sql` — solicitudes de viaje y registro contable de pagos con comisión del 5 %.
 3. `supabase/migrations/202612100003_driver_workflows.sql` — funciones seguras para activar/desactivar disponibilidad y actualizar el estado de viajes asignados.
+4. `supabase/migrations/202612100004_driver_dispatch.sql` — solicitudes visibles solo para conductores compatibles y aceptación atómica del viaje (un viaje activo por conductor).
 
 No habilites el servicio en producción hasta comprobar las migraciones, las políticas RLS y las variables de entorno en el proyecto Supabase real.
