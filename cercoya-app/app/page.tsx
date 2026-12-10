@@ -25,7 +25,7 @@ const copy = {
     stepsTitle: ["Indica tu destino", "Encuentra tu vehículo", "Disfruta del viaje"],
     stepsText: ["Dinos dónde estás y a dónde quieres ir.", "Conectaremos tu solicitud con las opciones disponibles.", "Viaja con conductores y vehículos verificados."],
     footer: "Movilidad conectada para toda España.", footerTag: "Taxi y VTC · Verificación de conductores",
-    noticeDriver: "Próximamente podrás crear tu cuenta de conductor y registrar tu vehículo directamente aquí.",
+    noticeDriver: "Ya puedes crear tu cuenta de conductor y registrar tu vehículo aquí.",
   },
   en: {
     navHow: "How it works", navDrivers: "Drivers", switchDriver: "I'm a driver", switchPassenger: "I'm a passenger",
@@ -45,7 +45,7 @@ const copy = {
     stepsTitle: ["Enter your destination", "Find your vehicle", "Enjoy the ride"],
     stepsText: ["Tell us where you are and where you want to go.", "We'll match your request with available options.", "Travel with verified drivers and vehicles."],
     footer: "Connected mobility across Spain.", footerTag: "Taxi & VTC · Driver verification",
-    noticeDriver: "Soon you'll be able to create a driver account and register your vehicle right here.",
+    noticeDriver: "You can create your driver account and register your vehicle here now.",
   },
   ru: {
     navHow: "Как это работает", navDrivers: "Водителям", switchDriver: "Я водитель", switchPassenger: "Я пассажир",
@@ -65,7 +65,7 @@ const copy = {
     stepsTitle: ["Укажи маршрут", "Найди автомобиль", "Наслаждайся поездкой"],
     stepsText: ["Укажи, где находишься и куда нужно приехать.", "Мы подберём доступные варианты.", "Поездка с проверенными водителями и автомобилями."],
     footer: "Удобные поездки по всей Испании.", footerTag: "Taxi и VTC · Проверка водителей",
-    noticeDriver: "Скоро здесь можно будет создать аккаунт водителя и зарегистрировать автомобиль.",
+    noticeDriver: "Уже можно создать аккаунт водителя и зарегистрировать автомобиль здесь.",
   },
   fr: {
     navHow: "Comment ça marche", navDrivers: "Chauffeurs", switchDriver: "Je suis chauffeur", switchPassenger: "Je suis passager",
@@ -85,7 +85,7 @@ const copy = {
     stepsTitle: ["Indiquez votre destination", "Trouvez votre véhicule", "Profitez du trajet"],
     stepsText: ["Dites-nous où vous êtes et où vous souhaitez aller.", "Nous associerons votre demande aux véhicules disponibles.", "Voyagez avec des chauffeurs et des véhicules vérifiés."],
     footer: "La mobilité connectée dans toute l'Espagne.", footerTag: "Taxi et VTC · Vérification des chauffeurs",
-    noticeDriver: "Bientôt, vous pourrez créer votre compte chauffeur et enregistrer votre véhicule ici.",
+    noticeDriver: "Vous pouvez dès maintenant créer votre compte chauffeur et enregistrer votre véhicule ici.",
   },
 } as const;
 
@@ -135,7 +135,7 @@ export default function Home() {
     <main className="min-h-screen bg-[#f5f8f6] text-[#172a25]">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <a href="#" className="flex items-center gap-3" aria-label="TAXIYA">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">C</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">T</span>
           <span className="text-xl font-black tracking-[0.17em]">TAXIYA</span>
         </a>
         <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#dbe7e1] bg-white p-1 sm:order-none sm:w-auto">
