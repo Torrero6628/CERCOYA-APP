@@ -77,7 +77,7 @@ export default function RegisterPage() {
           </div>
         </div>
         <section className="rounded-[2rem] border border-[#e2ebe6] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#087b67]">TAXIYA.ES.ES · España</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#087b67]">TAXIYA.ES · España</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight">{t.title}</h1>
           <p className="mt-2 text-sm leading-6 text-[#64766f]">{t.subtitle}</p>
           <div className="mt-7 grid grid-cols-2 gap-2 rounded-2xl bg-[#f0f5f2] p-1.5">
