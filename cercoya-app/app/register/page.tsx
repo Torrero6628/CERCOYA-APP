@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 type Role = "passenger" | "driver";
 type Service = "taxi" | "vtc";
@@ -14,6 +14,13 @@ const words = {
 
 export default function RegisterPage() {
   const [language, setLanguage] = useState<keyof typeof words>("es");
+
+  useEffect(() => {
+    const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
+    if (requestedLanguage && Object.prototype.hasOwnProperty.call(words, requestedLanguage)) {
+      setLanguage(requestedLanguage as keyof typeof words);
+    }
+  }, []);
   const [role, setRole] = useState<Role>("passenger");
   const [service, setService] = useState<Service>("taxi");
   const [message, setMessage] = useState("");
