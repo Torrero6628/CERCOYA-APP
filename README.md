@@ -1,9 +1,9 @@
-# CERCOYA.es
+# TAXIYA APP — TAXIYA.ES
 
-**CERCOYA.es** es una plataforma española de movilidad que conecta pasajeros con profesionales del taxi y VTC en España.
+**TAXIYA APP** es la aplicación de movilidad de **TAXIYA.ES** para conectar pasajeros con profesionales del taxi y VTC en España.
 
-El producto se desarrolla con una identidad única: CERCOYA.es. Taxi y VTC son categorías de servicio diferenciadas, con validación documental independiente.
+La identidad del producto es TAXIYA APP / TAXIYA.ES. No utilizar CERCOYA ni Cerkoya como nombre del producto.
 
-La aplicación está planteada para operar en español, inglés, ruso y francés.
+Taxi y VTC son categorías de servicio diferenciadas, con validación documental independiente. La aplicación está planteada para operar en español, inglés, ruso y francés.
 
-El código de la aplicación se encuentra en `cercoya-app/` (ruta pendiente de renombrar para completar la limpieza de marca). Consulta `cercoya-app/README.md` para instrucciones técnicas.
+El código de la aplicación se encuentra actualmente en `cercoya-app/`. Consulta `cercoya-app/README.md` para las instrucciones técnicas.
