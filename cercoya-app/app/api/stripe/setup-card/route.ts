@@ -20,13 +20,14 @@ export async function POST(request: Request) {
     const user = await auth.json() as { id?: string; email?: string };
     if (!user.id || !user.email) return fail("A verified email is required.", 400);
 
-    const profileResponse = await fetch(supabaseUrl + "/rest/v1/profiles?select=id,role,stripe_customer_id&id=eq." + encodeURIComponent(user.id), {
+    const profileResponse = await fetch(supabaseUrl + "/rest/v1/profiles?select=id,role,stripe_customer_id,stripe_default_payment_method_id&id=eq." + encodeURIComponent(user.id), {
       headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey }, cache: "no-store",
     });
     if (!profileResponse.ok) return fail("Could not load your profile.", 502);
-    const profiles = await profileResponse.json() as Array<{ id: string; role: string; stripe_customer_id: string | null }>;
+    const profiles = await profileResponse.json() as Array<{ id: string; role: string; stripe_customer_id: string | null; stripe_default_payment_method_id: string | null }>;
     const profile = profiles[0];
     if (!profile || profile.role !== "passenger") return fail("Only passenger accounts can add a passenger payment card.", 403);
+    if (profile.stripe_default_payment_method_id) return NextResponse.json({ card_ready: true });
 
     let customerId = profile.stripe_customer_id;
     if (!customerId) {
