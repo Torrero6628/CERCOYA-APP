@@ -45,6 +45,7 @@ export default function DriverPage() {
   const [gpsMessage, setGpsMessage] = useState("");
   const lastGpsSentAt = useRef(0);
   const lastVehicleGpsSentAt = useRef(0);
+  const seenOpenTripIds = useRef<Set<string> | null>(null);
   const t = words[language];
 
   const loadData = useCallback(async (showLoading = true) => {
@@ -75,7 +76,7 @@ export default function DriverPage() {
   useEffect(() => { void loadData(); }, [loadData]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => { void loadData(false); }, 10000);
+    const timer = window.setInterval(() => { void loadData(false); }, 4000);
     return () => window.clearInterval(timer);
   }, [loadData]);
 
@@ -156,7 +157,28 @@ export default function DriverPage() {
     return () => navigator.geolocation.clearWatch(watchId);
   }, [trips[0]?.id, t]);
 
+  useEffect(() => {
+    const currentIds = new Set(openTrips.map((trip) => trip.id));
+    if (seenOpenTripIds.current === null) {
+      seenOpenTripIds.current = currentIds;
+      return;
+    }
+    const newlyOffered = openTrips.filter((trip) => !seenOpenTripIds.current?.has(trip.id));
+    seenOpenTripIds.current = currentIds;
+    const online = vehicles.some((vehicle) => vehicle.verification_status === "approved" && vehicle.is_online && vehicle.is_available);
+    if (!online || !("Notification" in window) || Notification.permission !== "granted") return;
+    for (const trip of newlyOffered) {
+      new Notification("TAXIYA · " + t.openRequests, {
+        body: trip.pickup_address + " → " + trip.destination_address,
+        tag: "taxiya-trip-" + trip.id,
+      });
+    }
+  }, [openTrips, vehicles, t]);
+
   async function toggleAvailability(vehicle: Vehicle) {
+    if (!vehicle.is_online && "Notification" in window && Notification.permission === "default") {
+      void Notification.requestPermission();
+    }
     const raw = localStorage.getItem("taxiya_session");
     if (!raw) { setMessage(t.login); return; }
     const session = JSON.parse(raw) as { access_token?: string };
