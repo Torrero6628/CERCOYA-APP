@@ -115,6 +115,7 @@ update public.vehicles
        is_online = coalesce(is_online, is_available, false);
 
 alter table public.vehicles alter column make set not null;
+alter table public.vehicles alter column plate_number set not null;
 alter table public.vehicles alter column model set not null;
 alter table public.vehicles alter column verification_status set default 'pending';
 alter table public.vehicles alter column verification_status set not null;
@@ -125,10 +126,12 @@ alter table public.vehicles drop constraint if exists vehicles_permit_status_che
 alter table public.vehicles drop constraint if exists vehicles_license_plate_key;
 alter table public.vehicles drop constraint if exists vehicles_service_type_check;
 alter table public.vehicles drop constraint if exists vehicles_verification_status_check;
+alter table public.vehicles drop constraint if exists vehicles_owner_id_fkey;
 
 alter table public.vehicles
   add constraint vehicles_service_type_check check (service_type in ('taxi','vtc')),
   add constraint vehicles_verification_status_check check (verification_status in ('pending','approved','rejected','suspended'));
+alter table public.vehicles add constraint vehicles_driver_id_fkey foreign key (driver_id) references public.profiles(id) on delete cascade;
 
 create unique index if not exists vehicles_plate_number_unique
   on public.vehicles (upper(plate_number));
@@ -164,10 +167,22 @@ alter table public.trips drop constraint if exists rides_status_check;
 alter table public.trips drop constraint if exists trips_service_type_check;
 alter table public.trips drop constraint if exists trips_currency_check;
 alter table public.trips drop constraint if exists trips_final_fare_split_check;
+alter table public.trips drop constraint if exists trips_status_check;
+alter table public.trips drop constraint if exists trips_pickup_latitude_check;
+alter table public.trips drop constraint if exists trips_pickup_longitude_check;
+alter table public.trips drop constraint if exists trips_destination_latitude_check;
+alter table public.trips drop constraint if exists trips_destination_longitude_check;
+alter table public.trips drop constraint if exists trips_fare_nonnegative_check;
 
 alter table public.trips
   add constraint trips_service_type_check check (service_type in ('taxi','vtc')),
   add constraint trips_currency_check check (currency = 'EUR'),
+  add constraint trips_status_check check (status in ('requested','accepted','driver_arriving','in_progress','completed','cancelled')),
+  add constraint trips_pickup_latitude_check check (pickup_latitude is null or pickup_latitude between -90 and 90),
+  add constraint trips_pickup_longitude_check check (pickup_longitude is null or pickup_longitude between -180 and 180),
+  add constraint trips_destination_latitude_check check (destination_latitude is null or destination_latitude between -90 and 90),
+  add constraint trips_destination_longitude_check check (destination_longitude is null or destination_longitude between -180 and 180),
+  add constraint trips_fare_nonnegative_check check ((quoted_fare_cents is null or quoted_fare_cents >= 0) and (final_fare_cents is null or final_fare_cents >= 0) and (platform_fee_cents is null or platform_fee_cents >= 0) and (driver_payout_cents is null or driver_payout_cents >= 0)),
   add constraint trips_final_fare_split_check check (
     final_fare_cents is null or
     (platform_fee_cents is not null and driver_payout_cents is not null
@@ -228,6 +243,7 @@ alter table public.trip_payments
   );
 
 alter table public.trip_payments drop constraint if exists payments_ride_id_fkey;
+alter table public.trip_payments drop constraint if exists payments_ride_id_key;
 alter table public.trip_payments drop constraint if exists payments_passenger_id_fkey;
 alter table public.trip_payments drop constraint if exists payments_driver_id_fkey;
 alter table public.trip_payments
@@ -251,6 +267,8 @@ revoke all on all tables in schema public from anon, authenticated;
 
 -- Existing ad-hoc tables are not part of the application. Keep their contents,
 -- but ensure they remain inaccessible while they await a deliberate migration.
+alter table public."Profiles" alter column id set not null;
+alter table public."Profiles" add constraint "Profiles_pkey" primary key (id);
 drop policy if exists taxiya_legacy_deny_all on public."Profiles";
 create policy taxiya_legacy_deny_all on public."Profiles" for all to anon, authenticated using (false) with check (false);
 drop policy if exists taxiya_legacy_deny_all on public."Profiles 1";
