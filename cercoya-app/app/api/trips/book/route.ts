@@ -69,7 +69,11 @@ function validCoordinates(lat: unknown, lng: unknown) {
     typeof lng === "number" && Number.isFinite(lng) && lng >= -180 && lng <= 180;
 }
 
-async function getPassenger(request: Request) {
+type PassengerAccess =
+  | { error: string; status: number }
+  | { userId: string; supabaseUrl: string; serviceKey: string };
+
+async function getPassenger(request: Request): Promise<PassengerAccess> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
