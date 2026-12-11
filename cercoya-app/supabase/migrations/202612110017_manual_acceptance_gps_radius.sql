@@ -40,6 +40,21 @@ begin
     raise exception 'Driver already has an active trip';
   end if;
 
+  -- Match the dispatcher lock order: trip first, then vehicle.
+  -- This avoids a trip/vehicle row-lock inversion during concurrent dispatch.
+  select t.*
+    into selected_trip
+    from public.trips t
+   where t.id = p_trip_id
+     and t.status = 'requested'
+     and t.assigned_driver_id is null
+     and t.assigned_vehicle_id is null
+   for update;
+
+  if not found then
+    raise exception 'Trip request is no longer available';
+  end if;
+
   select v.*
     into selected_vehicle
     from public.vehicles v
@@ -48,24 +63,11 @@ begin
      and v.verification_status = 'approved'
      and v.is_online = true
      and v.is_available = true
+     and v.service_type = selected_trip.service_type
    for update;
 
   if not found then
-    raise exception 'Vehicle is not approved, online and available';
-  end if;
-
-  select t.*
-    into selected_trip
-    from public.trips t
-   where t.id = p_trip_id
-     and t.status = 'requested'
-     and t.assigned_driver_id is null
-     and t.assigned_vehicle_id is null
-     and t.service_type = selected_vehicle.service_type
-   for update;
-
-  if not found then
-    raise exception 'Trip request is no longer available for this vehicle';
+    raise exception 'Vehicle is not approved, online, available or compatible with this trip';
   end if;
 
   if selected_vehicle.service_province is null
