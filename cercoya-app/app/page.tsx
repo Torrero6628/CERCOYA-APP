@@ -141,24 +141,73 @@ export default function Home() {
     let session: { access_token?: string; user_id?: string };
     try { session = JSON.parse(rawSession); } catch { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
     if (!session.access_token || !session.user_id) { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) { setNotice(t.requestError); return; }
     setBusy(true);
     try {
-      const response = await fetch(url + "/rest/v1/trips", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + session.access_token, Prefer: "return=representation" },
-        body: JSON.stringify({ passenger_id: session.user_id, service_type: service, pickup_address: pickup.trim(), destination_address: destination.trim(), pickup_province: pickupProvince.trim() || null, ...(pickupCoordinates ? { pickup_latitude: pickupCoordinates.latitude, pickup_longitude: pickupCoordinates.longitude } : {}) }),
-      });
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + session.access_token,
+      };
+      let response: Response;
+      if (service === "vtc") {
+        const quoteResponse = await fetch("/api/trips/book", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            action: "quote",
+            service_type: "vtc",
+            pickup_address: pickup.trim(),
+            destination_address: destination.trim(),
+            pickup_province: pickupProvince,
+            pickup_latitude: pickupCoordinates.latitude,
+            pickup_longitude: pickupCoordinates.longitude,
+          }),
+        });
+        const quote = await quoteResponse.json().catch(() => ({})) as {
+          quote_token?: string;
+          amount_cents?: number;
+          error?: string;
+        };
+        if (!quoteResponse.ok || !quote.quote_token || typeof quote.amount_cents !== "number") {
+          throw new Error(quote.error || t.requestError);
+        }
+        const amount = (quote.amount_cents / 100).toLocaleString(
+          language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES",
+          { style: "currency", currency: "EUR" },
+        );
+        const confirmation = language === "ru"
+          ? "Цена VTC по рассчитанному маршруту: " + amount + ".\nЦена зафиксирована на 5 минут. Подтверждаешь заказ?"
+          : language === "fr"
+            ? "Prix VTC pour cet itinéraire : " + amount + ".\nLe prix est valable 5 minutes. Confirmer la réservation ?"
+            : language === "en"
+              ? "VTC price for this route: " + amount + ".\nThe quote is valid for 5 minutes. Confirm the booking?"
+              : "Precio VTC para esta ruta: " + amount + ".\nEl precio es válido durante 5 minutos. ¿Confirmas la reserva?";
+        if (!window.confirm(confirmation)) return;
+        response = await fetch("/api/trips/book", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ action: "create", quote_token: quote.quote_token }),
+        });
+      } else {
+        response = await fetch("/api/trips/book", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            action: "taxi_create",
+            service_type: "taxi",
+            pickup_address: pickup.trim(),
+            destination_address: destination.trim(),
+            pickup_province: pickupProvince,
+            pickup_latitude: pickupCoordinates.latitude,
+            pickup_longitude: pickupCoordinates.longitude,
+          }),
+        });
+      }
       if (!response.ok) {
-        const result = await response.json().catch(() => ({}));
-        throw new Error(result.message || result.details || t.requestError);
+        const result = await response.json().catch(() => ({})) as { error?: string };
+        throw new Error(result.error || t.requestError);
       }
-      const created = await response.json().catch(() => []);
-      if (!Array.isArray(created) || !created[0]?.id) {
-        throw new Error(t.requestError);
-      }
+      const created = await response.json().catch(() => ({})) as { trip_id?: string };
+      if (!created.trip_id) throw new Error(t.requestError);
       setNotice(t.ready);
       setPickup(""); setDestination(""); setPickupCoordinates(null);
       window.location.assign("/trips");
