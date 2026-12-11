@@ -65,7 +65,7 @@ Las migraciones actualmente presentes en el repositorio, en orden de nombre:
 7. `202612110004_driver_trip_lifecycle.sql` — estado online, disponibilidad y ciclo de viaje con liberación del vehículo.
 8. `202612110005_live_location_matching.sql` — almacenamiento privado de GPS y búsqueda de proximidad para backend confiable.
 9. `202612110006_secure_trip_vehicle_assignment.sql` — aceptación manual segura que asigna conductor y vehículo de forma atómica.
-10. `202612110007_stripe_connect_accounts.sql` — columna para vincязать аккаунт Stripe Connect водителя.
+10. `202612110007_stripe_connect_accounts.sql` — columna para vincular la cuenta Stripe Connect del conductor.
 
 **Важно перед применением:** некоторые миграции с первоначальными номерами были переименованы при устранении совпадающих версий. Если какая-либо из прежних миграций уже применялась в Supabase, нельзя просто запускать переименованные файлы повторно: сначала нужно сверить таблицу истории миграций Supabase и фактическую схему. Применение миграций к реальному проекту здесь не подтверждено.
 
