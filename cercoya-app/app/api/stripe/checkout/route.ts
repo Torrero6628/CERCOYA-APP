@@ -120,9 +120,34 @@ export async function POST(request: Request) {
       const oldSessionResponse = await fetch(stripeApi + "/checkout/sessions/" + encodeURIComponent(payment.stripe_checkout_session_id), {
         headers: { Authorization: "Bearer " + stripeKey }, cache: "no-store",
       });
-      const oldSession = await oldSessionResponse.json() as { url?: string; status?: string };
+      const oldSession = await oldSessionResponse.json() as {
+        url?: string; status?: string; payment_status?: string; amount_total?: number;
+        currency?: string; payment_intent?: string | { id?: string } | null;
+      };
       if (oldSessionResponse.ok && oldSession.status === "open" && oldSession.url) {
         return NextResponse.json({ url: oldSession.url });
+      }
+      // Never create a second checkout if Stripe has already completed or is processing
+      // the previous session but its webhook has not reached our database yet.
+      if (oldSessionResponse.ok && oldSession.status === "complete") {
+        if (oldSession.payment_status === "paid") {
+          const intentId = typeof oldSession.payment_intent === "string"
+            ? oldSession.payment_intent
+            : oldSession.payment_intent?.id;
+          if (oldSession.amount_total !== amount || oldSession.currency?.toLowerCase() !== "eur" || !intentId) {
+            return jsonError("Stripe's completed payment does not match the stored fare. Contact support.", 409);
+          }
+          await supabaseRequest(
+            supabaseUrl, serviceKey,
+            "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&stripe_checkout_session_id=eq." + encodeURIComponent(payment.stripe_checkout_session_id),
+            { method: "PATCH", body: JSON.stringify({
+              payment_status: "paid", provider_payment_id: intentId,
+              paid_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+            }) },
+          );
+          return jsonError("Payment is already completed. Refresh your trips.", 409);
+        }
+        return jsonError("Your payment is still being processed. Refresh your trips in a moment.", 409);
       }
     }
 
