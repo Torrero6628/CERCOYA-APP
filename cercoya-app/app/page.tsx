@@ -101,6 +101,7 @@ export default function Home() {
 
   async function requestRide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     if (!pickup.trim() || !destination.trim()) {
       setNotice(t.fillFields);
       return;
@@ -182,9 +183,9 @@ export default function Home() {
                   </button>
                 </div>
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
-                <input id="pickup" value={pickup} onChange={(e) => { setPickup(e.target.value); setNotice(""); }} placeholder={t.pickupPh} className="mb-4 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setNotice(""); }} placeholder={t.pickupPh} className="mb-4 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
-                <input id="destination" value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <input id="destination" required maxLength={300} value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
                 <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#066653] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
                 <div className="mt-3 flex items-center justify-center gap-4 text-sm font-bold"><a href="/login" className="text-[#087b67] hover:underline">{t.login}</a><a href="/register" className="text-[#087b67] hover:underline">Crear cuenta / Register</a><a href="/trips" className="text-[#087b67] hover:underline">{t.myTrips}</a><a href="/driver" className="text-[#087b67] hover:underline">{language === "ru" ? "Кабинет водителя" : language === "fr" ? "Espace chauffeur" : language === "en" ? "Driver dashboard" : "Panel conductor"}</a></div>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
