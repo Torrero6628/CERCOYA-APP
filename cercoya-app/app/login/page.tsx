@@ -66,25 +66,25 @@ export default function LoginPage() {
     }
   }
 
-  const field = "w-full rounded-xl border border-[#dce7e1] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10";
+  const field = "w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10";
   return (
-    <main className="min-h-screen bg-[#f5f8f6] px-5 py-10 text-[#172a25] sm:py-16">
-      <section className="mx-auto max-w-md rounded-[2rem] border border-[#e2ebe6] bg-white p-7 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
+    <main className="min-h-screen bg-[#FFFBF2] px-5 py-10 text-[#28191A] sm:py-16">
+      <section className="mx-auto max-w-md rounded-[2rem] border border-[#F2E7E3] bg-white p-7 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
         <div className="mb-7 flex items-center justify-between">
-          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#087b67]">TAXIYA</a>
-          <div className="flex gap-1 rounded-full border border-[#dbe7e1] bg-white p-1">
-            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#087b67] text-white" : "text-[#64766f]"}`}>{code}</button>)}
+          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</a>
+          <div className="flex gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
+            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#8B7774]"}`}>{code}</button>)}
           </div>
         </div>
-        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#087b67]">TAXIYA · España</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#AA151B]">TAXIYA · España</p>
         <h1 className="mt-3 text-3xl font-black tracking-tight">{t.title}</h1>
         <form onSubmit={submit} className="mt-7 space-y-4">
           <label className="block text-sm font-bold">{t.email}<input className={field + " mt-2"} name="email" type="email" autoComplete="email" required /></label>
           <label className="block text-sm font-bold">{t.password}<input className={field + " mt-2"} name="password" type="password" autoComplete="current-password" required /></label>
-          <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white transition hover:bg-[#066653] disabled:opacity-60">{busy ? "…" : t.submit} →</button>
-          {message && <p role="status" className="rounded-xl bg-[#edf8f3] p-4 text-sm leading-6 text-[#176b59]">{message}</p>}
+          <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white transition hover:bg-[#870F16] disabled:opacity-60">{busy ? "…" : t.submit} →</button>
+          {message && <p role="status" className="rounded-xl bg-[#FFF4C2] p-4 text-sm leading-6 text-[#870F16]">{message}</p>}
         </form>
-        <a href="/" className="mt-6 inline-block text-sm font-bold text-[#087b67] hover:underline">← {t.back}</a>
+        <a href="/" className="mt-6 inline-block text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</a>
       </section>
     </main>
   );
