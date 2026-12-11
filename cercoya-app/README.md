@@ -39,7 +39,7 @@ No publiques claves secretas en el repositorio ni en el navegador.
 ```bash
 npm install
 npm run dev
-``
+```
 
 Abre http://localhost:3000.
 
@@ -58,12 +58,13 @@ Aplica las migraciones en orden, una sola vez cada una, desde el SQL Editor del 
 2. `supabase/migrations/202612100002_trips_and_payments.sql` — solicitudes de viaje y registro contable de pagos con comisión del 5 %.
 3. `supabase/migrations/202612100003_driver_controls.sql` — control seguro de disponibilidad y requisito de permisos.
 4. `supabase/migrations/202612100004_driver_workflows.sql` — funciones seguras para disponibilidad y estados de viaje.
-5. `supabase/migrations/202612100005_driver_dispatch.sql` — solicitudes visibles para conductores compatibles y aceptación atómica.
+5. `supabase/migrations/202612100005_driver_dispatch.sql` — política inicial de solicitudes visibles para conductores compatibles y aceptación atómica; el acceso amplio a filas abiertas se elimina en la migración 11.
 6. `supabase/migrations/202612100006_trip_dispatch.sql` — asignación automática inicial y restricciones de viajes activos.
 7. `supabase/migrations/202612100007_driver_trip_lifecycle.sql` — ciclo completo del viaje y liberación del vehículo al terminar.
 8. `supabase/migrations/202612100008_live_location_matching.sql` — actualización protegida de ubicación GPS y búsqueda privada de vehículos cercanos.
 9. `supabase/migrations/202612110001_dispatch_integrity.sql` — conserva el vehículo asignado al aceptar manualmente un viaje y sincroniza la aceptación con la asignación automática.
-10. `supabase/migrations/202612110002_driver_open_requests.sql` — permite a conductores ver únicamente solicitudes compatibles mediante una función protegida que respeta el aislamiento RLS.
+10. `supabase/migrations/202612110002_driver_open_requests.sql` — permite a conductores ver únicamente solicitudes compatibles mediante una función protegida.
+11. `supabase/migrations/202612110003_restrict_open_trip_rows.sql` — elimina el acceso RLS a filas completas de solicitudes abiertas; los conductores reciben solo los campos limitados mediante la función protegida.
 
 **Importante:** si alguna migración anterior ya se aplicó en un proyecto Supabase, no vuelvas a ejecutarla ni cambies su historial manualmente. Antes de desplegar, compara `supabase_migrations.schema_migrations` con los archivos del repositorio y aplica únicamente las migraciones pendientes en un entorno de prueba.
 
