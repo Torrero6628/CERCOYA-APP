@@ -103,8 +103,8 @@ export default function TripsPage() {
       });
       const result = await response.json() as { cancelled?: boolean; fee_charged?: boolean; error?: string };
       if (!response.ok || !result.cancelled) throw new Error(result.error || t.cancelError);
-      if (result.fee_charged) setMessage(t.feeCharged);
       await loadTrips(false);
+      if (result.fee_charged) setMessage(t.feeCharged);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.cancelError);
     } finally {
@@ -170,7 +170,7 @@ export default function TripsPage() {
                 <div><p className="text-xs font-bold uppercase tracking-wide text-[#82918a]">{language === "ru" ? "Куда" : language === "fr" ? "Destination" : language === "en" ? "Destination" : "Destino"}</p><p className="mt-1 text-sm font-semibold">{trip.destination_address}</p></div>
               </div>
               <p className="mt-4 text-xs text-[#82918a]">{new Date(trip.requested_at).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>
-              {trip.status === "requested" && <div className="mt-4 flex justify-end"><button type="button" disabled={cancelBusy === trip.id} onClick={() => void cancelTrip(trip)} className="rounded-xl border border-[#d9e4de] px-4 py-2.5 text-sm font-bold text-[#9b3d36] disabled:opacity-50">{cancelBusy === trip.id ? t.cancelling : t.cancel}</button></div>}
+              {["requested", "accepted", "driver_arriving"].includes(trip.status) && <div className="mt-4"><p className="mb-2 text-xs leading-5 text-[#80551b]">{t.cancelFee}</p><div className="flex justify-end"><button type="button" disabled={cancelBusy === trip.id} onClick={() => void cancelTrip(trip)} className="rounded-xl border border-[#d9e4de] px-4 py-2.5 text-sm font-bold text-[#9b3d36] disabled:opacity-50">{cancelBusy === trip.id ? t.cancelling : t.cancel}</button></div></div>}
               {trip.status === "completed" && trip.final_fare_cents !== null && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f0f7f3] p-4">
                 <div><p className="text-xs font-bold uppercase text-[#82918a]">{t.fare}</p><p className="mt-1 text-lg font-black">{(trip.final_fare_cents / 100).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES", { style: "currency", currency: "EUR" })}</p></div>
                 {trip.payment_status === "paid"
