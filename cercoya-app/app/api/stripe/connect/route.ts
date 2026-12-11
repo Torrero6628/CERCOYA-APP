@@ -76,20 +76,32 @@ export async function POST(request: Request) {
       accountId = account.id;
 
       const saveResponse = await fetch(
-        supabaseUrl + "/rest/v1/profiles?id=eq." + encodeURIComponent(authUser.id),
+        supabaseUrl + "/rest/v1/profiles?id=eq." + encodeURIComponent(authUser.id) + "&stripe_account_id=is.null",
         {
           method: "PATCH",
           headers: {
             apikey: serviceKey,
             Authorization: "Bearer " + serviceKey,
             "Content-Type": "application/json",
-            Prefer: "return=minimal",
+            Prefer: "return=representation",
           },
           body: JSON.stringify({ stripe_account_id: accountId }),
           cache: "no-store",
         },
       );
       if (!saveResponse.ok) return jsonError("The payout account was created but could not be linked. Contact support before retrying.", 502);
+      const savedProfiles = await saveResponse.json() as Array<{ id: string; stripe_account_id: string }>;
+      if (!savedProfiles.some((saved) => saved.id === authUser.id && saved.stripe_account_id === accountId)) {
+        const verifyResponse = await fetch(
+          supabaseUrl + "/rest/v1/profiles?select=stripe_account_id&id=eq." + encodeURIComponent(authUser.id),
+          { headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey }, cache: "no-store" },
+        );
+        if (!verifyResponse.ok) return jsonError("Could not confirm the linked payout account. Contact support before retrying.", 502);
+        const verifiedProfiles = await verifyResponse.json() as Array<{ stripe_account_id: string | null }>;
+        if (verifiedProfiles[0]?.stripe_account_id !== accountId) {
+          return jsonError("A different payout account is already linked. Contact TAXIYA support.", 409);
+        }
+      }
     }
 
     const linkForm = new URLSearchParams();
