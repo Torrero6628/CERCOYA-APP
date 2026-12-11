@@ -19,6 +19,8 @@ create table if not exists public.trip_driver_offers (
 
 create unique index if not exists trip_driver_offers_one_pending_per_trip
   on public.trip_driver_offers (trip_id) where status = 'pending';
+create unique index if not exists trip_driver_offers_one_pending_per_driver
+  on public.trip_driver_offers (driver_id) where status = 'pending';
 create index if not exists trip_driver_offers_driver_pending_idx
   on public.trip_driver_offers (driver_id, expires_at) where status = 'pending';
 create index if not exists trip_driver_offers_trip_history_idx
@@ -95,10 +97,19 @@ begin
        select 1 from public.trip_driver_offers prior
         where prior.trip_id = p_trip_id and prior.driver_id = v.driver_id
      )
+     and not exists (
+       select 1 from public.trip_driver_offers other_pending
+        where other_pending.driver_id = v.driver_id
+          and other_pending.status = 'pending'
+          and other_pending.expires_at > now()
+     )
    order by distance_meters asc, v.driver_id, v.id
    limit 1;
 
-  if not found or candidate.distance_meters > 25000 then
+  if not found then
+    return false;
+  end if;
+  if candidate.distance_meters > 25000 then
     return false;
   end if;
 
@@ -230,8 +241,7 @@ begin
 
   select o.trip_id into selected_trip_id
     from public.trip_driver_offers o
-   where o.id = p_offer_id and o.driver_id = current_driver
-   for update;
+   where o.id = p_offer_id and o.driver_id = current_driver;
 
   if not found then
     return false;
@@ -244,6 +254,13 @@ begin
      and t.assigned_vehicle_id is null
    for update;
 
+  if not found then
+    return false;
+  end if;
+
+  perform 1 from public.trip_driver_offers o
+   where o.id = p_offer_id and o.driver_id = current_driver
+   for update;
   if not found then
     return false;
   end if;
