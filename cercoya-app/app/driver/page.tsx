@@ -224,7 +224,7 @@ export default function DriverPage() {
     const raw = localStorage.getItem("taxiya_session");
     if (!raw) { setMessage(t.login); return; }
     const session = JSON.parse(raw) as { access_token?: string };
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!session.access_token || !url || !key) { setMessage(t.error); return; }
     setSaving(trip.id); setMessage("");
