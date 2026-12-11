@@ -263,7 +263,9 @@ create unique index if not exists profiles_stripe_account_id_unique on public.pr
 
 -- Revoke all client table privileges on the pre-existing schema. Canonical
 -- migrations below grant only the exact SELECT/INSERT permissions they need.
-revoke all on all tables in schema public from anon, authenticated;
+revoke all on public.profiles, public.vehicles, public.trips, public.trip_payments,
+  public.documents, public."Profiles", public."Profiles 1"
+from anon, authenticated;
 
 -- Existing ad-hoc tables are not part of the application. Keep their contents,
 -- but ensure they remain inaccessible while they await a deliberate migration.
