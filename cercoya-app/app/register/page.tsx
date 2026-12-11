@@ -64,6 +64,16 @@ export default function RegisterPage() {
 
       if (result.access_token && result.user?.id) {
         localStorage.setItem("taxiya_session", JSON.stringify({ access_token: result.access_token, refresh_token: result.refresh_token, user_id: result.user.id, expires_at: result.expires_at }));
+        if (role === "passenger") {
+          const card = await fetch("/api/stripe/setup-card", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + result.access_token },
+          });
+          const cardResult = await card.json() as { url?: string; error?: string };
+          if (!card.ok || !cardResult.url) throw new Error(cardResult.error || t.error);
+          window.location.assign(cardResult.url);
+          return;
+        }
         window.location.assign("/");
         return;
       }
