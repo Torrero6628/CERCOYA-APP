@@ -21,6 +21,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Fetch the branch ref instead of the event SHA; GitHub's API commit
+          # creation can briefly expose the commit before the raw Git ref is fetchable.
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
