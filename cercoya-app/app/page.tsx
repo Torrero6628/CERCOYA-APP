@@ -6,6 +6,8 @@ import SpainMap from "./components/SpainMap";
 type Service = "taxi" | "vtc";
 type Tab = "ride" | "driver";
 type Language = "es" | "en" | "ru" | "fr";
+const spanishProvinces = ["A Coruña","Álava","Albacete","Alicante","Almería","Asturias","Ávila","Badajoz","Barcelona","Bizkaia","Burgos","Cáceres","Cádiz","Cantabria","Castellón","Ciudad Real","Córdoba","Cuenca","Girona","Granada","Guadalajara","Gipuzkoa","Huelva","Huesca","Illes Balears","Jaén","La Rioja","Las Palmas","León","Lleida","Lugo","Madrid","Málaga","Murcia","Navarra","Ourense","Palencia","Pontevedra","Salamanca","Santa Cruz de Tenerife","Segovia","Sevilla","Soria","Tarragona","Teruel","Toledo","Valencia","Valladolid","Zamora","Zaragoza","Ceuta","Melilla"];
+
 
 const copy = {
   es: {
@@ -209,7 +211,7 @@ export default function Home() {
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
                 <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
                 <label htmlFor="pickupProvince" className="mb-2 block text-sm font-bold">{t.pickupProvince}</label>
-                <input id="pickupProvince" maxLength={80} value={pickupProvince} onChange={(e) => setPickupProvince(e.target.value)} placeholder={t.pickupProvincePh} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <select id="pickupProvince" required value={pickupProvince} onChange={(e) => setPickupProvince(e.target.value)} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10"><option value="">{t.pickupProvincePh}</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select>
                 <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#b8d9cb] px-3 py-2 text-xs font-bold text-[#087b67] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
                 {pickupCoordinates && <p className="mb-4 text-xs text-[#64766f]">GPS: {pickupCoordinates.latitude.toFixed(5)}, {pickupCoordinates.longitude.toFixed(5)}</p>}
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
