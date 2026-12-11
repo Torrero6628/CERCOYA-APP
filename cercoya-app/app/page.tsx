@@ -95,9 +95,31 @@ export default function Home() {
   const [language, setLanguage] = useState<Language>("es");
   const [pickup, setPickup] = useState("");
   const [destination, setDestination] = useState("");
+  const [pickupCoordinates, setPickupCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationBusy, setLocationBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const t = copy[language];
+
+  function capturePickupLocation() {
+    if (!navigator.geolocation) {
+      setNotice(language === "ru" ? "Геолокация не поддерживается этим браузером." : language === "fr" ? "La géolocalisation n’est pas prise en charge." : language === "en" ? "Geolocation is not supported by this browser." : "Este navegador no admite la geolocalización.");
+      return;
+    }
+    setLocationBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setPickupCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        setLocationBusy(false);
+        setNotice(language === "ru" ? "Координаты подачи получены. Проверь, что адрес указан правильно." : language === "fr" ? "Position obtenue. Vérifiez que l’adresse de prise en charge est correcte." : language === "en" ? "Pickup coordinates captured. Make sure the pickup address is correct." : "Ubicación obtenida. Comprueba que la dirección de recogida sea correcta.");
+      },
+      () => {
+        setLocationBusy(false);
+        setNotice(language === "ru" ? "Не удалось получить геопозицию. Разреши доступ к местоположению и попробуй снова." : language === "fr" ? "Position indisponible. Autorisez l’accès à la localisation et réessayez." : language === "en" ? "Could not get your location. Allow location access and try again." : "No se pudo obtener tu ubicación. Permite el acceso a la ubicación e inténtalo de nuevo.");
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 },
+    );
+  }
 
   async function requestRide(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,14 +141,14 @@ export default function Home() {
       const response = await fetch(url + "/rest/v1/trips", {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + session.access_token, Prefer: "return=representation" },
-        body: JSON.stringify({ passenger_id: session.user_id, service_type: service, pickup_address: pickup.trim(), destination_address: destination.trim() }),
+        body: JSON.stringify({ passenger_id: session.user_id, service_type: service, pickup_address: pickup.trim(), destination_address: destination.trim(), ...(pickupCoordinates ? { pickup_latitude: pickupCoordinates.latitude, pickup_longitude: pickupCoordinates.longitude } : {}) }),
       });
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.message || result.details || t.requestError);
       }
       setNotice(t.ready);
-      setPickup(""); setDestination("");
+      setPickup(""); setDestination(""); setPickupCoordinates(null);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : t.requestError);
     } finally { setBusy(false); }
@@ -183,7 +205,9 @@ export default function Home() {
                   </button>
                 </div>
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
-                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setNotice(""); }} placeholder={t.pickupPh} className="mb-4 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#b8d9cb] px-3 py-2 text-xs font-bold text-[#087b67] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
+                {pickupCoordinates && <p className="mb-4 text-xs text-[#64766f]">GPS: {pickupCoordinates.latitude.toFixed(5)}, {pickupCoordinates.longitude.toFixed(5)}</p>}
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
                 <input id="destination" required maxLength={300} value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
                 <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#066653] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
