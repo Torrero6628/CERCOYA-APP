@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import SpainMap from "./components/SpainMap";
 
 type Service = "taxi" | "vtc";
 type Tab = "ride" | "driver";
@@ -232,35 +233,7 @@ export default function Home() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[590px]">
-          <div className="absolute -right-8 -top-8 h-64 w-64 rounded-full bg-[#cceadd] blur-3xl" />
-          <div className="absolute -bottom-8 -left-8 h-64 w-64 rounded-full bg-[#dce9f5] blur-3xl" />
-          <div className="relative rounded-[2.5rem] border border-white bg-[#e2eee7] p-3 shadow-[0_35px_90px_-35px_rgba(13,54,46,0.35)] sm:p-5">
-            <div className="relative min-h-[440px] overflow-hidden rounded-[2rem] bg-[#d8e8df] sm:min-h-[520px]">
-              <div aria-hidden="true" className="absolute inset-0 opacity-80">
-                <div className="absolute -left-12 top-20 h-24 w-[130%] rotate-[23deg] rounded-full border-[17px] border-white/90" />
-                <div className="absolute -left-10 top-64 h-24 w-[130%] -rotate-[22deg] rounded-full border-[14px] border-white/90" />
-                <div className="absolute left-[28%] -top-16 h-[125%] w-20 rotate-[28deg] rounded-full border-[12px] border-white/90" />
-                <div className="absolute right-[15%] -top-16 h-[125%] w-16 -rotate-[18deg] rounded-full border-[10px] border-white/90" />
-                <div className="absolute left-8 top-8 h-20 w-24 rounded-[2rem] bg-[#c0ddcd]" />
-                <div className="absolute bottom-10 right-5 h-28 w-32 rounded-[2rem] bg-[#c0ddcd]" />
-                <div className="absolute bottom-28 left-10 h-16 w-24 rounded-[1.5rem] bg-[#c0ddcd]" />
-              </div>
-              <div className="absolute left-5 top-5 rounded-2xl bg-white/95 px-4 py-3 shadow-lg sm:left-7 sm:top-7">
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#82918a]">{t.mapLabel}</p>
-                <p className="mt-1 text-sm font-extrabold">{t.mapTitle}</p>
-              </div>
-              <div className="absolute left-[18%] top-[39%] grid h-14 w-14 place-items-center rounded-2xl bg-[#087b67] text-2xl shadow-xl ring-4 ring-white">🚕</div>
-              <div className="absolute right-[17%] top-[57%] grid h-14 w-14 place-items-center rounded-2xl bg-white text-2xl shadow-xl ring-4 ring-white">🚘</div>
-              <div className="absolute bottom-5 left-5 right-5 rounded-2xl bg-white/95 p-4 shadow-xl sm:bottom-7 sm:left-7 sm:right-7 sm:p-5">
-                <p className="text-xs font-semibold text-[#82918a]">{t.mapSub}</p>
-                <p className="mt-1 text-lg font-extrabold">{t.mapChoose}</p>
-                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#edf1ef] pt-4 text-center">
-                  {t.steps.map((step, index) => <div key={step}><p className="text-lg font-black text-[#087b67]">0{index + 1}</p><p className="text-[10px] font-bold text-[#82918a]">{step}</p></div>)}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="absolute -right-2 top-[24%] hidden rounded-2xl bg-white px-4 py-3 shadow-xl sm:block"><p className="text-xs font-bold text-[#82918a]">{t.twoServices}</p><p className="mt-1 text-sm font-extrabold">Taxi + VTC</p></div>
+          <SpainMap />
         </div>
       </section>
 
