@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       const setupIntentId = typeof session.setup_intent === "string" ? session.setup_intent : session.setup_intent?.id;
       const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
       if (!setupIntentId || !customerId) return NextResponse.json({ error: "Missing setup checkout details." }, { status: 400 });
-      const setupResponse = await fetch(stripeApiUrl + "/setup_intents/" + encodeURIComponent(setupIntentId), {
+      const setupResponse = await fetch("https://api.stripe.com/v1/setup_intents/" + encodeURIComponent(setupIntentId), {
         headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, cache: "no-store",
       });
       if (!setupResponse.ok) return NextResponse.json({ error: "Could not verify card setup." }, { status: 502 });
