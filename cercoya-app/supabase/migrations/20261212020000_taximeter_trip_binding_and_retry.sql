@@ -1,6 +1,6 @@
 -- Bind each registered physical meter to the taxi trip when the driver starts it.
 alter table public.taximeter_devices add column if not exists active_trip_id uuid references public.trips(id) on delete restrict;
-create unique index if not exists taximeter_devices_one_per_vehicle_idx on public.taximeter_devices(vehicle_id);
+create unique index if not exists taximeter_devices_one_per_vehicle_idx on public.taximeter_devices(vehicle_id) where is_active = true;
 create or replace function public.bind_active_taximeter_trip() returns trigger language plpgsql security definer set search_path = '' as $
 begin
   if new.service_type = 'taxi' and new.status = 'in_progress' then
@@ -20,6 +20,7 @@ create or replace function public.record_verified_taximeter_reading(p_provider t
 declare device_row record; trip_row record; existing_row record;
 begin
   if p_provider not in ('spartan_titan','taxitronic','hale','other') or nullif(btrim(p_device_id),'') is null or nullif(btrim(p_provider_event_id),'') is null or p_trip_id is null or p_fare_cents is null or p_fare_cents < 1 or p_fare_cents > 10000000 or p_currency <> 'EUR' or p_meter_ended_at is null or (p_meter_started_at is not null and p_meter_started_at > p_meter_ended_at) or (p_distance_meters is not null and p_distance_meters < 0) then raise exception 'Invalid taximeter reading'; end if;
+  perform pg_advisory_xact_lock(hashtext(p_provider), hashtext(p_provider_event_id));
   select r.device_id,r.fare_cents,r.meter_ended_at into existing_row from public.taximeter_readings r where r.provider=p_provider and r.provider_event_id=p_provider_event_id;
   if found then if existing_row.device_id=p_device_id and existing_row.fare_cents=p_fare_cents and existing_row.meter_ended_at=p_meter_ended_at then return 'duplicate'; end if; raise exception 'Taximeter event identifier was already used'; end if;
   select d.id,d.vehicle_id,d.provider,d.active_trip_id into device_row from public.taximeter_devices d where d.device_id=p_device_id and d.provider=p_provider and d.is_active=true for update;
