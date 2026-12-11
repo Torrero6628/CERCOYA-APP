@@ -206,12 +206,15 @@ export async function POST(request: Request) {
     form.set("metadata[passenger_id]", authUser.id);
     form.set("metadata[driver_id]", trip.assigned_driver_id);
 
+    // Keep retries in the same 15-minute window idempotent, but allow a
+    // fresh Checkout Session after Stripe expires an older session.
+    const checkoutAttemptWindow = Math.floor(Date.now() / (15 * 60 * 1000));
     const sessionResponse = await fetch(stripeApi + "/checkout/sessions", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + stripeKey,
         "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": "taxiya-trip-checkout-" + tripId + "-" + (payment.stripe_checkout_session_id || "first"),
+        "Idempotency-Key": "taxiya-trip-checkout-" + tripId + "-" + (payment.stripe_checkout_session_id || "first") + "-" + checkoutAttemptWindow,
       },
       body: form,
       cache: "no-store",
