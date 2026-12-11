@@ -11,6 +11,7 @@ type Vehicle = {
   permit_reference: string | null;
   verification_status: "pending" | "approved" | "rejected" | "suspended";
   is_available: boolean;
+  is_online: boolean;
 };
 type Trip = {
   id: string;
@@ -57,7 +58,7 @@ export default function DriverPage() {
       if (!url || !key) throw new Error(t.error);
       const headers = { apikey: key, Authorization: "Bearer " + session.access_token };
       const [vehicleResponse, tripResponse, openTripResponse] = await Promise.all([
-        fetch(url + "/rest/v1/vehicles?select=id,service_type,make,model,plate_number,permit_reference,verification_status,is_available&order=created_at.desc", { headers, cache: "no-store" }),
+        fetch(url + "/rest/v1/vehicles?select=id,service_type,make,model,plate_number,permit_reference,verification_status,is_available,is_online&order=created_at.desc", { headers, cache: "no-store" }),
         fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,status,requested_at&assigned_driver_id=eq." + encodeURIComponent(session.user_id) + "&status=in.(accepted,driver_arriving,in_progress)&order=requested_at.asc", { headers, cache: "no-store" }),
         fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,requested_at&status=eq.requested&assigned_driver_id=is.null&order=requested_at.asc&limit=30", { headers, cache: "no-store" }),
       ]);
@@ -75,6 +76,34 @@ export default function DriverPage() {
     const timer = window.setInterval(() => { void loadData(false); }, 10000);
     return () => window.clearInterval(timer);
   }, [loadData]);
+
+  useEffect(() => {
+    const onlineVehicles = vehicles.filter((vehicle) => vehicle.verification_status === "approved" && vehicle.is_online);
+    if (onlineVehicles.length === 0 || !navigator.geolocation) return;
+    const watchId = navigator.geolocation.watchPosition(async (position) => {
+      const now = Date.now();
+      if (now - lastGpsSentAt.current < 15000) return;
+      const raw = localStorage.getItem("taxiya_session");
+      if (!raw) return;
+      let accessToken = "";
+      try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { return; }
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!accessToken || !url || !key) return;
+      lastGpsSentAt.current = now;
+      await Promise.all(onlineVehicles.map(async (vehicle) => {
+        try {
+          await fetch(url + "/rest/v1/rpc/update_my_vehicle_location", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + accessToken },
+            body: JSON.stringify({ p_vehicle_id: vehicle.id, p_latitude: position.coords.latitude, p_longitude: position.coords.longitude }),
+          });
+        } catch { /* next GPS update retries */ }
+      }));
+      setGpsMessage(t.gpsActive);
+    }, () => setGpsMessage(t.gpsDenied), { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [vehicles, t]);
 
   useEffect(() => {
     const activeTrip = trips[0];
@@ -135,7 +164,7 @@ export default function DriverPage() {
       const response = await fetch(url + "/rest/v1/rpc/set_vehicle_availability", {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + session.access_token },
-        body: JSON.stringify({ p_vehicle_id: vehicle.id, p_is_available: !vehicle.is_available }),
+        body: JSON.stringify({ p_vehicle_id: vehicle.id, p_is_available: !vehicle.is_online }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || result !== true) throw new Error(t.saveError);
@@ -245,8 +274,8 @@ export default function DriverPage() {
               <p className="mt-1 text-sm text-[#64766f]">{vehicle.plate_number}</p>
               <p className="mt-2 text-xs text-[#82918a]">{t.permit}: {vehicle.permit_reference || "—"}</p>
               {vehicle.verification_status === "approved" ? <>
-                <p className={`mt-4 text-sm font-bold ${vehicle.is_available ? "text-[#087b67]" : "text-[#64766f]"}`}>{vehicle.is_available ? t.available : t.unavailable}</p>
-                <button type="button" disabled={saving === vehicle.id} onClick={() => void toggleAvailability(vehicle)} className="mt-3 rounded-xl bg-[#087b67] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#066653] disabled:opacity-60">{saving === vehicle.id ? t.saving : vehicle.is_available ? t.disable : t.enable}</button>
+                <p className={`mt-4 text-sm font-bold ${vehicle.is_online ? "text-[#087b67]" : "text-[#64766f]"}`}>{vehicle.is_online ? t.available : t.unavailable}</p>
+                <button type="button" disabled={saving === vehicle.id} onClick={() => void toggleAvailability(vehicle)} className="mt-3 rounded-xl bg-[#087b67] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#066653] disabled:opacity-60">{saving === vehicle.id ? t.saving : vehicle.is_online ? t.disable : t.enable}</button>
               </> : <p className="mt-4 text-sm text-[#80551b]">{statusLabel(vehicle.verification_status)}</p>}
             </article>)}
           </div>}
