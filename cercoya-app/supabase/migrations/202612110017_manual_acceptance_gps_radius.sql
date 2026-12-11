@@ -85,8 +85,7 @@ begin
     from public.vehicle_locations l
    where l.vehicle_id = selected_vehicle.id
      and l.driver_id = auth.uid()
-     and l.updated_at >= now() - interval '120 seconds'
-   for update;
+     and l.updated_at >= now() - interval '120 seconds';
 
   if not found then
     raise exception 'A fresh driver GPS position is required to accept this trip';
