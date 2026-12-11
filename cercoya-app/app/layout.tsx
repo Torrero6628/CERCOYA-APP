@@ -14,8 +14,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  applicationName: "TAXIYA",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "TAXIYA" },
+  icons: { icon: "/taxiya-icon.svg" },
   title: "TAXIYA.ES | Taxi y VTC en España",
   description: "TAXIYA.ES: encuentra taxi o VTC y conecta con conductores en toda España.",
+};
+
+export const viewport = {
+  themeColor: "#087b67",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
