@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -242,7 +242,7 @@ export async function POST(request: Request) {
       if (!Number.isSafeInteger(fare) || fare > 10000000) return fail("The calculated fare is outside the permitted range.", 422);
 
       const payload: QuotePayload = {
-        quote_id: crypto.randomUUID(),
+        quote_id: randomUUID(),
         passenger_id: passenger.userId,
         service_type: "vtc",
         pickup_address: body.pickup_address.trim(),
