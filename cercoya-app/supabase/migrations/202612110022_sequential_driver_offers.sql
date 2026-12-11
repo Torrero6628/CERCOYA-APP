@@ -113,6 +113,14 @@ begin
     return false;
   end if;
 
+  -- A previous offer to this driver may have timed out on another request.
+  -- Expire it before the per-driver unique pending constraint is exercised.
+  update public.trip_driver_offers
+     set status = 'expired', responded_at = now()
+   where driver_id = candidate.driver_id
+     and status = 'pending'
+     and expires_at <= now();
+
   insert into public.trip_driver_offers
     (trip_id, driver_id, vehicle_id, status, offered_at, expires_at)
   values
