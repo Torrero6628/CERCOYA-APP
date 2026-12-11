@@ -12,6 +12,7 @@ type Vehicle = {
   verification_status: "pending" | "approved" | "rejected" | "suspended";
   is_available: boolean;
   is_online: boolean;
+  service_province: string | null;
 };
 type Trip = {
   id: string;
@@ -21,7 +22,7 @@ type Trip = {
   status: "accepted" | "driver_arriving" | "in_progress";
   requested_at: string;
 };
-type OpenTrip = { id: string; service_type: "taxi" | "vtc"; pickup_address: string; destination_address: string; requested_at: string; };
+type OpenTrip = { id: string; service_type: "taxi" | "vtc"; pickup_address: string; destination_address: string; pickup_province: string | null; requested_at: string; };
 
 const words = {
   es: { title: "Panel del conductor", subtitle: "Gestiona tu vehículo y tus viajes.", login: "Inicia sesión para acceder al panel del conductor.", loading: "Cargando tus datos…", empty: "No hay vehículos asociados a esta cuenta. Registra tu vehículo primero.", error: "No se pudieron cargar los datos.", refresh: "Actualizar", available: "Disponible para recibir viajes", unavailable: "No disponible", pending: "Pendiente de verificación", approved: "Verificado", rejected: "Verificación rechazada", suspended: "Suspendido", enable: "Activar disponibilidad", disable: "Dejar de recibir viajes", saving: "Guardando…", saved: "Disponibilidad actualizada.", saveError: "No se pudo cambiar la disponibilidad.", permit: "Permiso", back: "Volver al inicio", taxi: "Taxi", vtc: "VTC", register: "Registrar vehículo", trips: "Viajes asignados", openRequests: "Solicitudes disponibles", noOpenRequests: "No hay solicitudes compatibles en este momento.", accept: "Aceptar viaje", accepting: "Aceptando…", acceptedRequest: "Viaje asignado correctamente.", acceptError: "No se pudo aceptar la solicitud.", noTrips: "No tienes viajes activos.", from: "Recogida", to: "Destino", accepted: "Viaje aceptado", driver_arriving: "En camino al pasajero", in_progress: "Viaje en curso", go: "Ir al pasajero", start: "Iniciar viaje", complete: "Completar viaje", tripSaved: "Estado del viaje actualizado.", tripError: "No se pudo actualizar el viaje.", payouts: "Configurar cobros", payoutsText: "Conecta tu cuenta bancaria de forma segura para recibir tus pagos.", payoutsBusy: "Abriendo Stripe…", payoutsError: "No se pudo iniciar la configuración de cobros.", gpsActive: "GPS activo: compartiendo ubicación durante el viaje.", gpsWaiting: "El GPS se activa al aceptar un viaje.", gpsDenied: "Permite la ubicación en el teléfono para compartir tu posición." },
@@ -59,9 +60,9 @@ export default function DriverPage() {
       if (!url || !key) throw new Error(t.error);
       const headers = { apikey: key, Authorization: "Bearer " + session.access_token };
       const [vehicleResponse, tripResponse, openTripResponse] = await Promise.all([
-        fetch(url + "/rest/v1/vehicles?select=id,service_type,make,model,plate_number,permit_reference,verification_status,is_available,is_online&order=created_at.desc", { headers, cache: "no-store" }),
+        fetch(url + "/rest/v1/vehicles?select=id,service_type,make,model,plate_number,permit_reference,verification_status,is_available,is_online,service_province&order=created_at.desc", { headers, cache: "no-store" }),
         fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,status,requested_at&assigned_driver_id=eq." + encodeURIComponent(session.user_id) + "&status=in.(accepted,driver_arriving,in_progress)&order=requested_at.asc", { headers, cache: "no-store" }),
-        fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,requested_at&status=eq.requested&assigned_driver_id=is.null&order=requested_at.asc&limit=30", { headers, cache: "no-store" }),
+        fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,pickup_province,requested_at&status=eq.requested&assigned_driver_id=is.null&order=requested_at.asc&limit=30", { headers, cache: "no-store" }),
       ]);
       if (!vehicleResponse.ok || !tripResponse.ok || !openTripResponse.ok) throw new Error(t.error);
       setVehicles(await vehicleResponse.json() as Vehicle[]);
@@ -285,7 +286,7 @@ export default function DriverPage() {
             {!loading && openTrips.length === 0 && <p className="mt-4 rounded-xl bg-[#f0f7f3] p-5 text-sm text-[#64766f]">{t.noOpenRequests}</p>}
             <div className="mt-4 space-y-4">
               {openTrips.map((trip) => {
-                const matchingVehicle = vehicles.find((vehicle) => vehicle.service_type === trip.service_type && vehicle.verification_status === "approved" && vehicle.is_available);
+                const matchingVehicle = vehicles.find((vehicle) => vehicle.service_type === trip.service_type && vehicle.verification_status === "approved" && vehicle.is_online && vehicle.is_available && !!trip.pickup_province && vehicle.service_province?.trim().toLocaleLowerCase("es") === trip.pickup_province.trim().toLocaleLowerCase("es"));
                 return <article key={trip.id} className="rounded-2xl border border-[#dce9e2] p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="rounded-full bg-[#edf8f3] px-3 py-1 text-xs font-extrabold uppercase text-[#087b67]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
