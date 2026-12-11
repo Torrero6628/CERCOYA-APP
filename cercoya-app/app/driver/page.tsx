@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Vehicle = {
   id: string;
@@ -41,10 +41,11 @@ export default function DriverPage() {
   const [payoutBusy, setPayoutBusy] = useState(false);
   const [payoutMessage, setPayoutMessage] = useState("");
   const [gpsMessage, setGpsMessage] = useState("");
+  const lastGpsSentAt = useRef(0);
   const t = words[language];
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     setMessage("");
     try {
       const raw = localStorage.getItem("taxiya_session");
@@ -65,10 +66,15 @@ export default function DriverPage() {
       setTrips(await tripResponse.json() as Trip[]);
       setOpenTrips(await openTripResponse.json() as OpenTrip[]);
     } catch { setMessage(t.error); }
-    finally { setLoading(false); }
+    finally { if (showLoading) setLoading(false); }
   }, [t]);
 
   useEffect(() => { void loadData(); }, [loadData]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => { void loadData(false); }, 10000);
+    return () => window.clearInterval(timer);
+  }, [loadData]);
 
   useEffect(() => {
     const activeTrip = trips[0];
@@ -81,11 +87,10 @@ export default function DriverPage() {
       return;
     }
 
-    let lastSentAt = 0;
     const watchId = navigator.geolocation.watchPosition(
       async (position) => {
         const now = Date.now();
-        if (now - lastSentAt < 15000) return;
+        if (now - lastGpsSentAt.current < 15000) return;
         const raw = localStorage.getItem("taxiya_session");
         if (!raw) return;
         let accessToken = "";
@@ -93,7 +98,7 @@ export default function DriverPage() {
         const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
         const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
         if (!accessToken || !url || !key) return;
-        lastSentAt = now;
+        lastGpsSentAt.current = now;
         try {
           const response = await fetch(url + "/rest/v1/rpc/update_driver_trip_location", {
             method: "POST",
@@ -116,7 +121,7 @@ export default function DriverPage() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [trips, t]);
+  }, [trips[0]?.id, t]);
 
   async function toggleAvailability(vehicle: Vehicle) {
     const raw = localStorage.getItem("taxiya_session");
