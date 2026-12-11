@@ -11,6 +11,7 @@ type BookingInput = {
   pickup_latitude?: number;
   pickup_longitude?: number;
   quote_token?: string;
+  request_id?: string;
 };
 
 type QuotePayload = {
@@ -149,7 +150,8 @@ export async function POST(request: Request) {
     const body = await request.json() as BookingInput;
     const action = body.action;
     if (action === "taxi_create") {
-      if (body.service_type !== "taxi" ||
+      if (typeof body.request_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.request_id) ||
+          body.service_type !== "taxi" ||
           typeof body.pickup_address !== "string" || !body.pickup_address.trim() || body.pickup_address.length > 300 ||
           typeof body.destination_address !== "string" || !body.destination_address.trim() || body.destination_address.length > 300 ||
           typeof body.pickup_province !== "string" || !provinces.has(body.pickup_province) ||
@@ -157,6 +159,7 @@ export async function POST(request: Request) {
         return fail("Check the pickup, destination, province and GPS position.", 400);
       }
       const trip = await insertTrip(passenger.supabaseUrl, passenger.serviceKey, {
+        id: body.request_id,
         passenger_id: passenger.userId,
         service_type: "taxi",
         pickup_address: body.pickup_address.trim(),
@@ -164,7 +167,7 @@ export async function POST(request: Request) {
         pickup_province: body.pickup_province,
         pickup_latitude: body.pickup_latitude,
         pickup_longitude: body.pickup_longitude,
-      });
+      }, true);
       if (!trip?.id) return fail("Taxi request could not be created.", 502);
       return NextResponse.json({ trip_id: trip.id, created: true });
     }
