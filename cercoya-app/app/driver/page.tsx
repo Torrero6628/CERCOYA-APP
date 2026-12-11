@@ -104,7 +104,9 @@ export default function DriverPage() {
               p_longitude: position.coords.longitude,
             }),
           });
-          if (response.ok) setGpsMessage(t.gpsActive);
+          const updated = response.ok ? await response.json().catch(() => false) : false;
+          if (updated === true) setGpsMessage(t.gpsActive);
+          else setGpsMessage(t.gpsDenied);
         } catch {
           setGpsMessage(t.gpsDenied);
         }
