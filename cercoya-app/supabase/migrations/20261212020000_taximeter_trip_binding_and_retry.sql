@@ -1,13 +1,19 @@
 -- Bind each registered physical meter to the taxi trip when the driver starts it.
 alter table public.taximeter_devices add column if not exists active_trip_id uuid references public.trips(id) on delete restrict;
 create unique index if not exists taximeter_devices_one_per_vehicle_idx on public.taximeter_devices(vehicle_id);
-create or replace function public.bind_active_taximeter_trip() returns trigger language plpgsql security definer set search_path = '' as $$
+create or replace function public.bind_active_taximeter_trip() returns trigger language plpgsql security definer set search_path = '' as $
 begin
-  if new.service_type = 'taxi' and new.status = 'in_progress' and (tg_op = 'INSERT' or old.status is distinct from new.status or old.assigned_vehicle_id is distinct from new.assigned_vehicle_id) then
-    update public.taximeter_devices set active_trip_id = new.id, updated_at = now() where vehicle_id = new.assigned_vehicle_id and is_active = true;
+  if new.service_type = 'taxi' and new.status = 'in_progress' then
+    if tg_op = 'INSERT' then
+      update public.taximeter_devices set active_trip_id = new.id, updated_at = now()
+       where vehicle_id = new.assigned_vehicle_id and is_active = true;
+    elsif old.status is distinct from new.status or old.assigned_vehicle_id is distinct from new.assigned_vehicle_id then
+      update public.taximeter_devices set active_trip_id = new.id, updated_at = now()
+       where vehicle_id = new.assigned_vehicle_id and is_active = true;
+    end if;
   end if;
   return new;
-end; $$;
+end; $;
 drop trigger if exists trips_bind_taximeter_on_start on public.trips;
 create trigger trips_bind_taximeter_on_start after insert or update of status, assigned_vehicle_id on public.trips for each row execute function public.bind_active_taximeter_trip();
 create or replace function public.record_verified_taximeter_reading(p_provider text,p_device_id text,p_provider_event_id text,p_trip_id uuid,p_fare_cents integer,p_currency text,p_tariff_id text,p_distance_meters integer,p_meter_started_at timestamptz,p_meter_ended_at timestamptz) returns text language plpgsql security definer set search_path = '' as $$
