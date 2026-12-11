@@ -20,7 +20,8 @@ export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secret || !supabaseUrl || !serviceKey) {
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  if (!secret || !supabaseUrl || !serviceKey || !stripeKey) {
     return NextResponse.json({ error: "Stripe webhook is not configured." }, { status: 503 });
   }
 
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
       const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
       if (!setupIntentId || !customerId) return NextResponse.json({ error: "Missing setup checkout details." }, { status: 400 });
       const setupResponse = await fetch("https://api.stripe.com/v1/setup_intents/" + encodeURIComponent(setupIntentId), {
-        headers: { Authorization: "Bearer " + process.env.STRIPE_SECRET_KEY }, cache: "no-store",
+        headers: { Authorization: "Bearer " + stripeKey }, cache: "no-store",
       });
       if (!setupResponse.ok) return NextResponse.json({ error: "Could not verify card setup." }, { status: 502 });
       const setup = await setupResponse.json() as { status?: string; customer?: string; payment_method?: string; metadata?: { taxiya_passenger_id?: string } };
