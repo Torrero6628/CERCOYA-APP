@@ -25,6 +25,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Stripe webhook is not configured." }, { status: 503 });
   }
 
+  const headers = {
+    apikey: serviceKey,
+    Authorization: "Bearer " + serviceKey,
+    "Content-Type": "application/json",
+  };
+
   const rawBody = await request.text();
   const signature = request.headers.get("stripe-signature") || "";
   if (!verifyStripeSignature(rawBody, signature, secret)) {
@@ -109,11 +115,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing or invalid trip metadata." }, { status: 400 });
     }
 
-    const headers = {
-      apikey: serviceKey,
-      Authorization: "Bearer " + serviceKey,
-      "Content-Type": "application/json",
-    };
     const paymentResponse = await fetch(
       supabaseUrl + "/rest/v1/trip_payments?select=id,trip_id,passenger_id,driver_id,amount_cents,payment_status,stripe_checkout_session_id&trip_id=eq." + encodeURIComponent(tripId),
       { headers, cache: "no-store" },
