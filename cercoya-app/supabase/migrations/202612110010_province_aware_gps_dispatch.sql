@@ -118,3 +118,54 @@ comment on column public.trips.pickup_autonomous_community is
   'Autonomous community of pickup, retained for nationwide service-area validation and reporting.';
 comment on function public.dispatch_waiting_trips() is
   'Nationwide nearest-driver dispatch: requires fresh GPS, pickup coordinates, exact matching approved vehicle service province, compatible Taxi/VTC, and no active driver/vehicle trip. Radius 25 km.';
+
+
+-- Drivers publish their own live position while online. Each accepted position
+-- immediately retries the queue so a newly visible nearby car can be matched.
+create or replace function public.update_my_vehicle_location(
+  p_vehicle_id uuid,
+  p_latitude double precision,
+  p_longitude double precision
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_driver uuid := auth.uid();
+  location_saved boolean := false;
+begin
+  if current_driver is null then
+    raise exception 'Authentication required';
+  end if;
+  if p_latitude is null or p_latitude not between -90 and 90
+     or p_longitude is null or p_longitude not between -180 and 180 then
+    raise exception 'Invalid coordinates';
+  end if;
+
+  insert into public.vehicle_locations (vehicle_id, driver_id, latitude, longitude, updated_at)
+  select v.id, current_driver, p_latitude, p_longitude, now()
+    from public.vehicles v
+    join public.profiles p on p.id = v.driver_id
+   where v.id = p_vehicle_id
+     and v.driver_id = current_driver
+     and p.role = 'driver'
+     and v.verification_status = 'approved'
+     and v.is_online = true
+  on conflict (vehicle_id) do update
+    set driver_id = excluded.driver_id,
+        latitude = excluded.latitude,
+        longitude = excluded.longitude,
+        updated_at = now();
+
+  location_saved := found;
+  if location_saved then
+    perform public.dispatch_waiting_trips();
+  end if;
+  return location_saved;
+end;
+$$;
+
+revoke all on function public.update_my_vehicle_location(uuid, double precision, double precision) from public, anon;
+grant execute on function public.update_my_vehicle_location(uuid, double precision, double precision) to authenticated;
