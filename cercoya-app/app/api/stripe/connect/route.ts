@@ -107,8 +107,8 @@ export async function POST(request: Request) {
     const linkForm = new URLSearchParams();
     linkForm.set("account", accountId);
     linkForm.set("type", "account_onboarding");
-    linkForm.set("refresh_url", appUrl + "/driver/payouts/refresh");
-    linkForm.set("return_url", appUrl + "/driver/payouts/return");
+    linkForm.set("refresh_url", appUrl + "/driver?stripe=refresh");
+    linkForm.set("return_url", appUrl + "/driver?stripe=return");
 
     const linkResponse = await fetch(stripeApi + "/account_links", {
       method: "POST",
