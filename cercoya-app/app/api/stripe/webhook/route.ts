@@ -1,7 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";
 
 function verifyStripeSignature(payload: string, header: string, secret: string) {
   const parts = header.split(",").map((part) => part.trim().split("="));
