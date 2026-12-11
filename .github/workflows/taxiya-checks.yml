@@ -16,14 +16,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: cercoya-app
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download source archive
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/Torrero6628/CERCOYA-APP/archive/refs/heads/main.zip \
+            --output /tmp/taxiya-source.zip
+          unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
+          mkdir -p "$GITHUB_WORKSPACE"
+          cp -a /tmp/taxiya-source/CERCOYA-APP-main/. "$GITHUB_WORKSPACE/"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -31,8 +32,11 @@ jobs:
           cache: npm
           cache-dependency-path: cercoya-app/package-lock.json
       - name: Install dependencies
+        working-directory: cercoya-app
         run: npm ci
       - name: Check TypeScript
+        working-directory: cercoya-app
         run: npx tsc --noEmit
       - name: Build Next.js app
+        working-directory: cercoya-app
         run: npm run build
