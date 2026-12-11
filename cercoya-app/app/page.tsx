@@ -259,7 +259,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div><p className="text-lg font-black tracking-[0.16em]">TAXIYA</p><p className="mt-1 text-sm text-white/55">{t.footer}</p></div>
           <p className="text-sm text-white/60">{t.footerTag}</p>
-          <p className="text-xs text-white/40">© {new Date().getFullYear()} TAXIYA</p>
+          <p className="text-xs text-white/40">© TAXIYA</p>
         </div>
       </footer>
     </main>
