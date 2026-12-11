@@ -30,8 +30,8 @@ export default function TripsPage() {
   const [loading, setLoading] = useState(true);
   const t = words[language];
 
-  const loadTrips = useCallback(async () => {
-    setLoading(true);
+  const loadTrips = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     setMessage("");
     try {
       const raw = localStorage.getItem("taxiya_session");
@@ -56,7 +56,7 @@ export default function TripsPage() {
     } catch {
       setMessage(t.error);
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, [t]);
 
@@ -66,7 +66,7 @@ export default function TripsPage() {
   useEffect(() => {
     const hasActiveTrip = trips.some((trip) => ["accepted", "driver_arriving", "in_progress"].includes(trip.status));
     if (!hasActiveTrip) return;
-    const timer = window.setInterval(() => { void loadTrips(); }, 10000);
+    const timer = window.setInterval(() => { void loadTrips(false); }, 10000);
     return () => window.clearInterval(timer);
   }, [trips, loadTrips]);
 
