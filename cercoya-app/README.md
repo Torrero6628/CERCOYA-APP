@@ -63,6 +63,7 @@ Aplica las migraciones en orden, una sola vez cada una, desde el SQL Editor del 
 7. `supabase/migrations/202612100007_driver_trip_lifecycle.sql` — ciclo completo del viaje y liberación del vehículo al terminar.
 8. `supabase/migrations/202612100008_live_location_matching.sql` — actualización protegida de ubicación GPS y búsqueda privada de vehículos cercanos.
 9. `supabase/migrations/202612110001_dispatch_integrity.sql` — conserva el vehículo asignado al aceptar manualmente un viaje y sincroniza la aceptación con la asignación automática.
+10. `supabase/migrations/202612110002_driver_open_requests.sql` — permite a conductores ver únicamente solicitudes compatibles mediante una función protegida que respeta el aislamiento RLS.
 
 **Importante:** si alguna migración anterior ya se aplicó en un proyecto Supabase, no vuelvas a ejecutarla ni cambies su historial manualmente. Antes de desplegar, compara `supabase_migrations.schema_migrations` con los archivos del repositorio y aplica únicamente las migraciones pendientes en un entorno de prueba.
 

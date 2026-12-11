@@ -55,7 +55,7 @@ export default function DriverPage() {
       const [vehicleResponse, tripResponse, openTripResponse] = await Promise.all([
         fetch(url + "/rest/v1/vehicles?select=id,service_type,make,model,plate_number,permit_reference,verification_status,is_available&order=created_at.desc", { headers, cache: "no-store" }),
         fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,status,requested_at&assigned_driver_id=eq." + encodeURIComponent(session.user_id) + "&status=in.(accepted,driver_arriving,in_progress)&order=requested_at.asc", { headers, cache: "no-store" }),
-        fetch(url + "/rest/v1/rpc/list_open_trip_requests", { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({}), cache: "no-store" }),
+        fetch(url + "/rest/v1/trips?select=id,service_type,pickup_address,destination_address,requested_at&status=eq.requested&assigned_driver_id=is.null&order=requested_at.asc&limit=30", { headers, cache: "no-store" }),
       ]);
       if (!vehicleResponse.ok || !tripResponse.ok || !openTripResponse.ok) throw new Error(t.error);
       setVehicles(await vehicleResponse.json() as Vehicle[]);
