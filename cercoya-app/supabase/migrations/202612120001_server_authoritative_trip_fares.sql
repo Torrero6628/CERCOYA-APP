@@ -144,7 +144,9 @@ $$;
 
 -- Close the old client-controlled fare endpoint. Existing clients cannot
 -- bypass the new fare-source checks by continuing to send a price.
-create or replace function public.complete_driver_trip_with_fare(
+drop function if exists public.complete_driver_trip_with_fare(uuid, integer);
+
+create function public.complete_driver_trip_with_fare(
   p_trip_id uuid,
   p_final_fare_cents integer
 )
