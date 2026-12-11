@@ -20,13 +20,16 @@ jobs:
   deploy-migrations:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          # Fetch the branch ref instead of the event SHA; GitHub's API commit
-          # creation can briefly expose the commit before the raw Git ref is fetchable.
-          ref: ${{ github.ref_name }}
-          fetch-depth: 0
+      - name: Download repository source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+            | tar -xz --strip-components=1
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
