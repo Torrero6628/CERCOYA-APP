@@ -120,17 +120,21 @@ export async function POST(request: Request) {
       const oldSessionResponse = await fetch(stripeApi + "/checkout/sessions/" + encodeURIComponent(payment.stripe_checkout_session_id), {
         headers: { Authorization: "Bearer " + stripeKey }, cache: "no-store",
       });
+      if (!oldSessionResponse.ok) {
+        // Do not replace a session we could not inspect: it may still be payable.
+        return jsonError("Could not verify the previous Stripe checkout. Please retry shortly.", 502);
+      }
       const oldSession = await oldSessionResponse.json() as {
         url?: string; status?: string; payment_status?: string; amount_total?: number;
         currency?: string; payment_intent?: string | { id?: string } | null;
         metadata?: Record<string, string>;
       };
-      if (oldSessionResponse.ok && oldSession.status === "open" && oldSession.url) {
+      if (oldSession.status === "open" && oldSession.url) {
         return NextResponse.json({ url: oldSession.url });
       }
-      // Never create a second checkout if Stripe has already completed or is processing
-      // the previous session but its webhook has not reached our database yet.
-      if (oldSessionResponse.ok && oldSession.status === "complete") {
+      // Only a confirmed expired session may be replaced. A complete or unknown
+      // state must never create a second payable checkout.
+      if (oldSession.status === "complete") {
         if (oldSession.payment_status === "paid") {
           const intentId = typeof oldSession.payment_intent === "string"
             ? oldSession.payment_intent
@@ -159,6 +163,9 @@ export async function POST(request: Request) {
           return jsonError("Payment is already completed. Refresh your trips.", 409);
         }
         return jsonError("Your payment is still being processed. Refresh your trips in a moment.", 409);
+      }
+      if (oldSession.status !== "expired") {
+        return jsonError("The previous Stripe checkout has an unknown state. Contact support before trying again.", 409);
       }
     }
 
