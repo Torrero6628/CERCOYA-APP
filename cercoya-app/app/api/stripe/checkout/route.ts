@@ -182,11 +182,31 @@ export async function POST(request: Request) {
       const created = await createPayment.json() as Array<{ id: string }>;
       payment = { id: created[0]?.id || "", payment_status: "pending", stripe_checkout_session_id: null, provider_payment_id: null, amount_cents: amount };
     } else {
+      // Detach an expired/unknown previous session atomically before creating
+      // another one. This prevents its delayed webhook from marking a newer
+      // checkout as paid (or a paid webhook racing this reset).
+      let resetPath = "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&payment_status=eq.pending";
+      if (payment.stripe_checkout_session_id) {
+        resetPath += "&stripe_checkout_session_id=eq." + encodeURIComponent(payment.stripe_checkout_session_id);
+      } else {
+        resetPath += "&stripe_checkout_session_id=is.null";
+      }
       const reset = await supabaseRequest(
-        supabaseUrl, serviceKey, "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId),
-        { method: "PATCH", body: JSON.stringify({ payment_status: "pending", payment_provider: "stripe", driver_id: trip.assigned_driver_id }) },
+        supabaseUrl, serviceKey, resetPath,
+        {
+          method: "PATCH",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({
+            payment_status: "pending", payment_provider: "stripe",
+            driver_id: trip.assigned_driver_id, stripe_checkout_session_id: null,
+          }),
+        },
       );
       if (!reset.ok) return jsonError("Could not prepare the payment record.", 502);
+      const resetRows = await reset.json() as Array<{ id: string }>;
+      if (!resetRows.length) {
+        return jsonError("The payment status changed. Refresh your trips before trying again.", 409);
+      }
     }
 
     const form = new URLSearchParams();
