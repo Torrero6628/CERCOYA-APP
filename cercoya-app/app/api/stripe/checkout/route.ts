@@ -111,9 +111,13 @@ export async function POST(request: Request) {
     if (trip.platform_fee_cents === null || trip.driver_payout_cents === null) {
       const fareUpdate = await supabaseRequest(
         supabaseUrl, serviceKey, "/rest/v1/trips?id=eq." + encodeURIComponent(tripId),
-        { method: "PATCH", body: JSON.stringify({ platform_fee_cents: fee, driver_payout_cents: payout }) },
+        { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ platform_fee_cents: fee, driver_payout_cents: payout }) },
       );
       if (!fareUpdate.ok) return jsonError("Could not record the fare breakdown.", 502);
+      const updatedFareRows = await fareUpdate.json() as Array<{ id: string; platform_fee_cents: number; driver_payout_cents: number }>;
+      if (!updatedFareRows.some((row) => row.id === tripId && row.platform_fee_cents === fee && row.driver_payout_cents === payout)) {
+        return jsonError("The fare breakdown changed while payment was starting. Refresh and try again.", 409);
+      }
     }
 
     if (payment?.stripe_checkout_session_id) {
@@ -187,7 +191,10 @@ export async function POST(request: Request) {
         return jsonError("Could not create the payment record. Refresh and try again.", 409);
       }
       const created = await createPayment.json() as Array<{ id: string }>;
-      payment = { id: created[0]?.id || "", payment_status: "pending", stripe_checkout_session_id: null, provider_payment_id: null, amount_cents: amount };
+      if (!Array.isArray(created) || !created[0]?.id) {
+        return jsonError("The payment record was not confirmed. Refresh and try again.", 502);
+      }
+      payment = { id: created[0].id, payment_status: "pending", stripe_checkout_session_id: null, provider_payment_id: null, amount_cents: amount };
     } else {
       // Detach an expired/unknown previous session atomically before creating
       // another one. This prevents its delayed webhook from marking a newer
