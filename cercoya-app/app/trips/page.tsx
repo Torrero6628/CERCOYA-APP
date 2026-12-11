@@ -107,7 +107,7 @@ export default function TripsPage() {
   }
 
   useEffect(() => {
-    const hasActiveTrip = trips.some((trip) => ["accepted", "driver_arriving", "in_progress"].includes(trip.status) || (trip.status === "completed" && trip.payment_status !== "paid"));
+    const hasActiveTrip = trips.some((trip) => ["requested", "accepted", "driver_arriving", "in_progress"].includes(trip.status) || (trip.status === "completed" && trip.payment_status !== "paid"));
     if (!hasActiveTrip) return;
     const timer = window.setInterval(() => { void loadTrips(false); }, 10000);
     return () => window.clearInterval(timer);
