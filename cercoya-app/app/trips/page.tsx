@@ -9,13 +9,16 @@ type Trip = {
   destination_address: string;
   status: string;
   requested_at: string;
+  driver_latitude: number | null;
+  driver_longitude: number | null;
+  driver_location_updated_at: string | null;
 };
 
 const words = {
-  es: { title: "Mis viajes", subtitle: "Consulta tus solicitudes y su estado.", back: "Volver", refresh: "Actualizar", loading: "Cargando viajes…", empty: "Todavía no tienes viajes solicitados.", login: "Inicia sesión para consultar tus viajes.", error: "No se pudieron cargar los viajes. Comprueba tu conexión e inténtalo de nuevo.", requested: "Buscando conductor", accepted: "Viaje aceptado", driver_arriving: "Conductor en camino", in_progress: "En curso", completed: "Completado", cancelled: "Cancelado", taxi: "Taxi", vtc: "VTC" },
-  en: { title: "My rides", subtitle: "View your ride requests and their status.", back: "Back", refresh: "Refresh", loading: "Loading rides…", empty: "You haven't requested any rides yet.", login: "Sign in to view your rides.", error: "Could not load rides. Check your connection and try again.", requested: "Finding a driver", accepted: "Ride accepted", driver_arriving: "Driver on the way", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled", taxi: "Taxi", vtc: "VTC" },
-  ru: { title: "Мои поездки", subtitle: "Здесь отображаются ваши заявки и их статус.", back: "На главную", refresh: "Обновить", loading: "Загружаем поездки…", empty: "У вас пока нет заказанных поездок.", login: "Войдите, чтобы посмотреть свои поездки.", error: "Не удалось загрузить поездки. Проверьте соединение и попробуйте ещё раз.", requested: "Ищем водителя", accepted: "Поездка принята", driver_arriving: "Водитель едет к вам", in_progress: "В пути", completed: "Завершена", cancelled: "Отменена", taxi: "Такси", vtc: "VTC" },
-  fr: { title: "Mes trajets", subtitle: "Consultez vos demandes et leur statut.", back: "Retour", refresh: "Actualiser", loading: "Chargement…", empty: "Vous n'avez pas encore demandé de trajet.", login: "Connectez-vous pour consulter vos trajets.", error: "Impossible de charger les trajets. Vérifiez votre connexion et réessayez.", requested: "Recherche d'un chauffeur", accepted: "Trajet accepté", driver_arriving: "Chauffeur en route", in_progress: "En cours", completed: "Terminé", cancelled: "Annulé", taxi: "Taxi", vtc: "VTC" },
+  es: { title: "Mis viajes", subtitle: "Consulta tus solicitudes y su estado.", back: "Volver", refresh: "Actualizar", loading: "Cargando viajes…", empty: "Todavía no tienes viajes solicitados.", login: "Inicia sesión para consultar tus viajes.", error: "No se pudieron cargar los viajes. Comprueba tu conexión e inténtalo de nuevo.", requested: "Buscando conductor", accepted: "Viaje aceptado", driver_arriving: "Conductor en camino", in_progress: "En curso", completed: "Completado", cancelled: "Cancelado", taxi: "Taxi", vtc: "VTC", driverLocation: "Ubicación del conductor", openMap: "Ver en el mapa", gpsPending: "Esperando la ubicación GPS del conductor…" },
+  en: { title: "My rides", subtitle: "View your ride requests and their status.", back: "Back", refresh: "Refresh", loading: "Loading rides…", empty: "You haven't requested any rides yet.", login: "Sign in to view your rides.", error: "Could not load rides. Check your connection and try again.", requested: "Finding a driver", accepted: "Ride accepted", driver_arriving: "Driver on the way", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled", taxi: "Taxi", vtc: "VTC", driverLocation: "Driver location", openMap: "View on map", gpsPending: "Waiting for the driver GPS location…" },
+  ru: { title: "Мои поездки", subtitle: "Здесь отображаются ваши заявки и их статус.", back: "На главную", refresh: "Обновить", loading: "Загружаем поездки…", empty: "У вас пока нет заказанных поездок.", login: "Войдите, чтобы посмотреть свои поездки.", error: "Не удалось загрузить поездки. Проверьте соединение и попробуйте ещё раз.", requested: "Ищем водителя", accepted: "Поездка принята", driver_arriving: "Водитель едет к вам", in_progress: "В пути", completed: "Завершена", cancelled: "Отменена", taxi: "Такси", vtc: "VTC", driverLocation: "Местоположение водителя", openMap: "Открыть карту", gpsPending: "Ожидаем GPS-координаты водителя…" },
+  fr: { title: "Mes trajets", subtitle: "Consultez vos demandes et leur statut.", back: "Retour", refresh: "Actualiser", loading: "Chargement…", empty: "Vous n'avez pas encore demandé de trajet.", login: "Connectez-vous pour consulter vos trajets.", error: "Impossible de charger les trajets. Vérifiez votre connexion et réessayez.", requested: "Recherche d'un chauffeur", accepted: "Trajet accepté", driver_arriving: "Chauffeur en route", in_progress: "En cours", completed: "Terminé", cancelled: "Annulé", taxi: "Taxi", vtc: "VTC", driverLocation: "Position du chauffeur", openMap: "Voir sur la carte", gpsPending: "En attente de la position GPS du chauffeur…" },
 } as const;
 
 type Language = keyof typeof words;
@@ -39,7 +42,7 @@ export default function TripsPage() {
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!url || !key) throw new Error(t.error);
       const query = new URLSearchParams({
-        select: "id,service_type,pickup_address,destination_address,status,requested_at",
+        select: "id,service_type,pickup_address,destination_address,status,requested_at,driver_latitude,driver_longitude,driver_location_updated_at",
         passenger_id: "eq." + session.user_id,
         order: "requested_at.desc",
         limit: "50",
@@ -58,6 +61,14 @@ export default function TripsPage() {
   }, [t]);
 
   useEffect(() => { void loadTrips(); }, [loadTrips]);
+
+
+  useEffect(() => {
+    const hasActiveTrip = trips.some((trip) => ["accepted", "driver_arriving", "in_progress"].includes(trip.status));
+    if (!hasActiveTrip) return;
+    const timer = window.setInterval(() => { void loadTrips(); }, 10000);
+    return () => window.clearInterval(timer);
+  }, [trips, loadTrips]);
 
   return (
     <main className="min-h-screen bg-[#f5f8f6] px-5 py-8 text-[#172a25] sm:py-14">
@@ -87,6 +98,13 @@ export default function TripsPage() {
                 <div><p className="text-xs font-bold uppercase tracking-wide text-[#82918a]">{language === "ru" ? "Куда" : language === "fr" ? "Destination" : language === "en" ? "Destination" : "Destino"}</p><p className="mt-1 text-sm font-semibold">{trip.destination_address}</p></div>
               </div>
               <p className="mt-4 text-xs text-[#82918a]">{new Date(trip.requested_at).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>
+              {["accepted", "driver_arriving", "in_progress"].includes(trip.status) && <div className="mt-4 rounded-xl bg-[#f0f7f3] p-4">
+                <p className="text-xs font-extrabold uppercase tracking-wide text-[#176b59]">{t.driverLocation}</p>
+                {trip.driver_latitude !== null && trip.driver_longitude !== null ? <>
+                  <a className="mt-2 inline-flex text-sm font-bold text-[#087b67] underline" href={"https://www.openstreetmap.org/?mlat=" + trip.driver_latitude + "&mlon=" + trip.driver_longitude + "#map=16/" + trip.driver_latitude + "/" + trip.driver_longitude} target="_blank" rel="noreferrer">{t.openMap} ↗</a>
+                  {trip.driver_location_updated_at && <p className="mt-1 text-xs text-[#82918a]">{new Date(trip.driver_location_updated_at).toLocaleTimeString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>}
+                </> : <p className="mt-2 text-sm text-[#64766f]">{t.gpsPending}</p>}
+              </div>}
             </article>)}
           </div>}
           <a href="/" className="mt-8 inline-block text-sm font-bold text-[#087b67] hover:underline">← {t.back}</a>
