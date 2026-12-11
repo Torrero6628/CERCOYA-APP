@@ -155,8 +155,13 @@ export default function Home() {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.message || result.details || t.requestError);
       }
+      const created = await response.json().catch(() => []);
+      if (!Array.isArray(created) || !created[0]?.id) {
+        throw new Error(t.requestError);
+      }
       setNotice(t.ready);
       setPickup(""); setDestination(""); setPickupCoordinates(null);
+      window.location.assign("/trips");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : t.requestError);
     } finally { setBusy(false); }
