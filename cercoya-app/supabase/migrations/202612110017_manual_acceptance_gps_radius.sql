@@ -22,6 +22,21 @@ begin
     raise exception 'Authentication required';
   end if;
 
+  -- Match the dispatcher lock order: trip first, then vehicle.
+  -- This avoids a trip/vehicle row-lock inversion during concurrent dispatch.
+  select t.*
+    into selected_trip
+    from public.trips t
+   where t.id = p_trip_id
+     and t.status = 'requested'
+     and t.assigned_driver_id is null
+     and t.assigned_vehicle_id is null
+   for update;
+
+  if not found then
+    raise exception 'Trip request is no longer available';
+  end if;
+
   perform 1
     from public.profiles p
    where p.id = auth.uid()
@@ -38,21 +53,6 @@ begin
        and active.status in ('accepted', 'driver_arriving', 'in_progress')
   ) then
     raise exception 'Driver already has an active trip';
-  end if;
-
-  -- Match the dispatcher lock order: trip first, then vehicle.
-  -- This avoids a trip/vehicle row-lock inversion during concurrent dispatch.
-  select t.*
-    into selected_trip
-    from public.trips t
-   where t.id = p_trip_id
-     and t.status = 'requested'
-     and t.assigned_driver_id is null
-     and t.assigned_vehicle_id is null
-   for update;
-
-  if not found then
-    raise exception 'Trip request is no longer available';
   end if;
 
   select v.*
