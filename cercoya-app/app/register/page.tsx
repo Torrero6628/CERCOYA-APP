@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 
 type Role = "passenger" | "driver";
 type Service = "taxi" | "vtc";
+const spanishProvinces = ["A Coruña","Álava","Albacete","Alicante","Almería","Asturias","Ávila","Badajoz","Barcelona","Bizkaia","Burgos","Cáceres","Cádiz","Cantabria","Castellón","Ciudad Real","Córdoba","Cuenca","Girona","Granada","Guadalajara","Gipuzkoa","Huelva","Huesca","Illes Balears","Jaén","La Rioja","Las Palmas","León","Lleida","Lugo","Madrid","Málaga","Murcia","Navarra","Ourense","Palencia","Pontevedra","Salamanca","Santa Cruz de Tenerife","Segovia","Sevilla","Soria","Tarragona","Teruel","Toledo","Valencia","Valladolid","Zamora","Zaragoza","Ceuta","Melilla"];
+
 
 const words = {
   es: { title: "Únete a TAXIYA", subtitle: "Una cuenta para moverte o conducir por España.", passenger: "Pasajero", driver: "Conductor", name: "Nombre completo", phone: "Teléfono", email: "Correo electrónico", password: "Contraseña (mínimo 8 caracteres)", city: "Ciudad", service: "Tipo de servicio", taxi: "Taxi", vtc: "VTC", make: "Marca del vehículo", model: "Modelo", plate: "Matrícula", permit: "Referencia de licencia / autorización", serviceProvince: "Provincia donde está autorizada la licencia", submit: "Crear cuenta", back: "Volver al inicio", missing: "Completa todos los campos obligatorios.", config: "Falta configurar Supabase. Añade NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local.", success: "Cuenta creada. Revisa tu correo para confirmar el registro.", signed: "Cuenta creada y vehículo enviado para verificación.", error: "No se pudo completar el registro." },
@@ -106,7 +108,7 @@ export default function RegisterPage() {
               <label className="block text-sm font-bold">{t.model}<input className={field + " mt-2"} name="model" required /></label>
               <label className="block text-sm font-bold">{t.plate}<input className={field + " mt-2 uppercase"} name="plate" required /></label>
               <label className="block text-sm font-bold">{t.permit}<input className={field + " mt-2"} name="permit" required /></label>
-              <label className="block text-sm font-bold">{t.serviceProvince}<input className={field + " mt-2"} name="serviceProvince" autoComplete="address-level1" required /></label>
+              <label className="block text-sm font-bold">{t.serviceProvince}<select className={field + " mt-2"} name="serviceProvince" autoComplete="address-level1" required defaultValue=""><option value="" disabled>—</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select></label>
             </>}
             <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white transition hover:bg-[#066653] disabled:cursor-wait disabled:opacity-60">{busy ? "…" : t.submit} →</button>
             {message && <p role="status" className="rounded-xl bg-[#edf8f3] p-4 text-sm leading-6 text-[#176b59]">{message}</p>}
