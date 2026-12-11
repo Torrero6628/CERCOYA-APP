@@ -192,7 +192,7 @@ export async function POST(request: Request) {
       // Detach an expired/unknown previous session atomically before creating
       // another one. This prevents its delayed webhook from marking a newer
       // checkout as paid (or a paid webhook racing this reset).
-      let resetPath = "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&payment_status=eq.pending";
+      let resetPath = "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&payment_status=in.(pending,failed)";
       if (payment.stripe_checkout_session_id) {
         resetPath += "&stripe_checkout_session_id=eq." + encodeURIComponent(payment.stripe_checkout_session_id);
       } else {
