@@ -97,8 +97,8 @@ export async function POST(request: Request) {
       return jsonError("The stored driver payout does not match the fare. Contact support.", 409);
     }
 
-    const paymentQuery = "/rest/v1/trip_payments?select=id,payment_status,stripe_checkout_session_id,provider_payment_id,amount_cents&id=eq." + encodeURIComponent(tripId);
-    const existingResponse = await supabaseRequest(supabaseUrl, serviceKey, paymentQuery.replace("id=eq.", "trip_id=eq."));
+    const paymentQuery = "/rest/v1/trip_payments?select=id,payment_status,stripe_checkout_session_id,provider_payment_id,amount_cents&trip_id=eq." + encodeURIComponent(tripId);
+    const existingResponse = await supabaseRequest(supabaseUrl, serviceKey, paymentQuery);
     if (!existingResponse.ok) return jsonError("Could not check the payment record.", 502);
     const existingRows = await existingResponse.json() as Array<{
       id: string; payment_status: string; stripe_checkout_session_id: string | null;
@@ -249,17 +249,23 @@ export async function POST(request: Request) {
     const session = await sessionResponse.json() as { id?: string; url?: string; error?: { message?: string } };
     if (!sessionResponse.ok || !session.id || !session.url) {
       await supabaseRequest(
-        supabaseUrl, serviceKey, "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId),
+        supabaseUrl, serviceKey,
+        "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&payment_status=eq.pending&stripe_checkout_session_id=is.null",
         { method: "PATCH", body: JSON.stringify({ payment_status: "failed" }) },
       );
       return jsonError(session.error?.message || "Stripe could not start the payment.", 502);
     }
 
     const saveSession = await supabaseRequest(
-      supabaseUrl, serviceKey, "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId),
-      { method: "PATCH", body: JSON.stringify({ stripe_checkout_session_id: session.id, payment_provider: "stripe", payment_status: "pending" }) },
+      supabaseUrl, serviceKey,
+      "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&payment_status=eq.pending&stripe_checkout_session_id=is.null",
+      { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ stripe_checkout_session_id: session.id, payment_provider: "stripe", payment_status: "pending" }) },
     );
     if (!saveSession.ok) return jsonError("Checkout was created but could not be linked to the trip. Contact support before paying again.", 502);
+    const savedRows = await saveSession.json() as Array<{ id: string }>;
+    if (!savedRows.length) {
+      return jsonError("Another checkout attempt changed this payment. Refresh your trips before continuing.", 409);
+    }
 
     return NextResponse.json({ url: session.url });
   } catch {
