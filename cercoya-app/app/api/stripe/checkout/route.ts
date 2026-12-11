@@ -175,7 +175,7 @@ export async function POST(request: Request) {
       headers: {
         Authorization: "Bearer " + stripeKey,
         "Content-Type": "application/x-www-form-urlencoded",
-        "Idempotency-Key": "taxiya-trip-checkout-" + tripId,
+        "Idempotency-Key": "taxiya-trip-checkout-" + tripId + "-" + (payment.stripe_checkout_session_id || "first"),
       },
       body: form,
       cache: "no-store",
