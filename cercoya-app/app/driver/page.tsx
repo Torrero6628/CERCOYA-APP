@@ -225,7 +225,9 @@ export default function DriverPage() {
         headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + session.access_token },
         body: JSON.stringify(rpcBody),
       });
-      if (!response.ok) throw new Error(t.tripError);
+      const result = response.ok ? await response.json().catch(() => null) : null;
+      const expectedResult = next === "completed" ? true : next;
+      if (!response.ok || result !== expectedResult) throw new Error(t.tripError);
       await loadData(); setMessage(t.tripSaved);
     } catch (error) { setMessage(error instanceof Error ? error.message : t.tripError); }
     finally { setSaving(null); }
