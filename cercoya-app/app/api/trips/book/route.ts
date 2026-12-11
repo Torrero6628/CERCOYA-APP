@@ -1,7 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";
 
 type BookingInput = {
   action?: "quote" | "create" | "taxi_create";
