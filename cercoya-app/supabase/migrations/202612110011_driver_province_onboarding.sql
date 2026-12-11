@@ -14,6 +14,7 @@ declare
   vehicle_model text;
   vehicle_plate text;
   vehicle_province text;
+  vehicle_permit text;
 begin
   user_role := case
     when new.raw_user_meta_data ->> 'role' = 'driver' then 'driver'
@@ -36,11 +37,14 @@ begin
     vehicle_model := nullif(trim(new.raw_user_meta_data ->> 'vehicle_model'), '');
     vehicle_plate := nullif(upper(trim(new.raw_user_meta_data ->> 'plate_number')), '');
     vehicle_province := nullif(trim(new.raw_user_meta_data ->> 'service_province'), '');
+    vehicle_permit := nullif(trim(new.raw_user_meta_data ->> 'permit_reference'), '');
 
-    if vehicle_service not in ('taxi', 'vtc')
+    if vehicle_service is null
+       or vehicle_service not in ('taxi', 'vtc')
        or vehicle_make is null
        or vehicle_model is null
        or vehicle_plate is null
+       or vehicle_permit is null
        or vehicle_province is null then
       raise exception 'Driver registration requires service type, vehicle details and licensed operating province';
     end if;
@@ -51,7 +55,7 @@ begin
     )
     values (
       new.id, vehicle_service, vehicle_make, vehicle_model, vehicle_plate,
-      nullif(trim(new.raw_user_meta_data ->> 'permit_reference'), ''),
+      vehicle_permit,
       vehicle_province, 'pending', false
     );
   end if;
