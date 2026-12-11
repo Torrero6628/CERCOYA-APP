@@ -13,7 +13,7 @@ const copy = {
     eyebrow: "Movilidad inteligente en España", heroA: "Tu camino.", heroB: "A tu manera.",
     intro: "Encuentra un taxi o un VTC cuando lo necesites. Conectamos pasajeros y conductores para que moverse por España sea más sencillo.",
     rideTab: "Necesito un viaje", driverTab: "Quiero conducir", serviceLabel: "Selecciona el servicio",
-    taxiSub: "Servicio de taxi", vtcSub: "Vehículo con conductor", pickup: "Punto de recogida", pickupPh: "¿Dónde te recogemos?",
+    taxiSub: "Servicio de taxi", vtcSub: "Vehículo con conductor", pickup: "Punto de recogida", pickupPh: "¿Dónde te recogemos?", pickupProvince: "Provincia de recogida", pickupProvincePh: "Ej. Madrid, Alicante, Valencia",
     destination: "Destino", destinationPh: "¿A dónde vamos?", search: "Buscar vehículo",
     fillFields: "Completa el punto de recogida y el destino.",
     ready: "Solicitud enviada. Estamos buscando un vehículo disponible.", loginRequired: "Inicia sesión para solicitar un viaje.", sending: "Enviando solicitud…", requestError: "No se pudo enviar la solicitud. Inténtalo de nuevo.", login: "Iniciar sesión", myTrips: "Mis viajes",
@@ -33,7 +33,7 @@ const copy = {
     eyebrow: "Smart mobility in Spain", heroA: "Your journey.", heroB: "Your way.",
     intro: "Find a taxi or VTC whenever you need one. We connect passengers and drivers to make getting around Spain easier.",
     rideTab: "I need a ride", driverTab: "I want to drive", serviceLabel: "Choose your service",
-    taxiSub: "Taxi service", vtcSub: "Private hire vehicle", pickup: "Pickup location", pickupPh: "Where should we pick you up?",
+    taxiSub: "Taxi service", vtcSub: "Private hire vehicle", pickup: "Pickup location", pickupPh: "Where should we pick you up?", pickupProvince: "Pickup province", pickupProvincePh: "e.g. Madrid, Alicante, Valencia",
     destination: "Destination", destinationPh: "Where are you going?", search: "Find a vehicle",
     fillFields: "Please enter your pickup location and destination.",
     ready: "Request sent. We are looking for an available vehicle.", loginRequired: "Sign in to request a ride.", sending: "Sending request…", requestError: "Could not send your request. Please try again.", login: "Sign in", myTrips: "My rides",
@@ -53,7 +53,7 @@ const copy = {
     eyebrow: "Умная мобильность в Испании", heroA: "Твой маршрут.", heroB: "Твои правила.",
     intro: "Найди такси или VTC, когда это нужно. Мы соединяем пассажиров и водителей, чтобы поездки по Испании стали проще.",
     rideTab: "Мне нужна поездка", driverTab: "Хочу водить", serviceLabel: "Выберите услугу",
-    taxiSub: "Такси", vtcSub: "Автомобиль с водителем", pickup: "Место подачи", pickupPh: "Откуда вас забрать?",
+    taxiSub: "Такси", vtcSub: "Автомобиль с водителем", pickup: "Место подачи", pickupPh: "Откуда вас забрать?", pickupProvince: "Провинция подачи", pickupProvincePh: "Например: Madrid, Alicante, Valencia",
     destination: "Куда едем", destinationPh: "Укажите пункт назначения", search: "Найти машину",
     fillFields: "Укажите место подачи и пункт назначения.",
     ready: "Заявка отправлена. Ищем свободный автомобиль.", loginRequired: "Войди в аккаунт, чтобы заказать поездку.", sending: "Отправляем заявку…", requestError: "Не удалось отправить заявку. Попробуй ещё раз.", login: "Войти", myTrips: "Мои поездки",
@@ -73,7 +73,7 @@ const copy = {
     eyebrow: "Mobilité intelligente en Espagne", heroA: "Votre trajet.", heroB: "À votre façon.",
     intro: "Trouvez un taxi ou un VTC quand vous en avez besoin. Nous mettons en relation passagers et chauffeurs pour faciliter vos déplacements en Espagne.",
     rideTab: "Je veux un trajet", driverTab: "Je veux conduire", serviceLabel: "Choisissez votre service",
-    taxiSub: "Service de taxi", vtcSub: "Voiture avec chauffeur", pickup: "Lieu de prise en charge", pickupPh: "Où venir vous chercher ?",
+    taxiSub: "Service de taxi", vtcSub: "Voiture avec chauffeur", pickup: "Lieu de prise en charge", pickupPh: "Où venir vous chercher ?", pickupProvince: "Province de prise en charge", pickupProvincePh: "Ex. Madrid, Alicante, Valencia",
     destination: "Destination", destinationPh: "Où souhaitez-vous aller ?", search: "Trouver un véhicule",
     fillFields: "Veuillez indiquer le lieu de prise en charge et la destination.",
     ready: "Demande envoyée. Nous recherchons un véhicule disponible.", loginRequired: "Connectez-vous pour demander un trajet.", sending: "Envoi de la demande…", requestError: "Impossible d’envoyer la demande. Réessayez.", login: "Se connecter", myTrips: "Mes trajets",
@@ -95,6 +95,7 @@ export default function Home() {
   const [service, setService] = useState<Service>("taxi");
   const [language, setLanguage] = useState<Language>("es");
   const [pickup, setPickup] = useState("");
+  const [pickupProvince, setPickupProvince] = useState("");
   const [destination, setDestination] = useState("");
   const [pickupCoordinates, setPickupCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locationBusy, setLocationBusy] = useState(false);
@@ -142,7 +143,7 @@ export default function Home() {
       const response = await fetch(url + "/rest/v1/trips", {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + session.access_token, Prefer: "return=representation" },
-        body: JSON.stringify({ passenger_id: session.user_id, service_type: service, pickup_address: pickup.trim(), destination_address: destination.trim(), ...(pickupCoordinates ? { pickup_latitude: pickupCoordinates.latitude, pickup_longitude: pickupCoordinates.longitude } : {}) }),
+        body: JSON.stringify({ passenger_id: session.user_id, service_type: service, pickup_address: pickup.trim(), destination_address: destination.trim(), pickup_province: pickupProvince.trim() || null, ...(pickupCoordinates ? { pickup_latitude: pickupCoordinates.latitude, pickup_longitude: pickupCoordinates.longitude } : {}) }),
       });
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
@@ -207,6 +208,8 @@ export default function Home() {
                 </div>
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
                 <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <label htmlFor="pickupProvince" className="mb-2 block text-sm font-bold">{t.pickupProvince}</label>
+                <input id="pickupProvince" maxLength={80} value={pickupProvince} onChange={(e) => setPickupProvince(e.target.value)} placeholder={t.pickupProvincePh} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
                 <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#b8d9cb] px-3 py-2 text-xs font-bold text-[#087b67] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
                 {pickupCoordinates && <p className="mb-4 text-xs text-[#64766f]">GPS: {pickupCoordinates.latitude.toFixed(5)}, {pickupCoordinates.longitude.toFixed(5)}</p>}
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
