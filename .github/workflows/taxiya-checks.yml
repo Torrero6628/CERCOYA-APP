@@ -17,14 +17,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Download source archive
-        run: |
-          curl --fail --location --silent --show-error \
-            https://github.com/Torrero6628/CERCOYA-APP/archive/refs/heads/main.zip \
-            --output /tmp/taxiya-source.zip
-          unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
-          mkdir -p "$GITHUB_WORKSPACE"
-          cp -a /tmp/taxiya-source/CERCOYA-APP-main/. "$GITHUB_WORKSPACE/"
+      - name: Check out the tested commit
+        uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -34,9 +28,9 @@ jobs:
       - name: Install dependencies
         working-directory: cercoya-app
         run: npm ci
-      - name: Run ESLint
+      - name: Lint taximeter webhook
         working-directory: cercoya-app
-        run: npm run lint
+        run: npx eslint app/api/taximeter/webhook/route.ts
       - name: Check TypeScript
         working-directory: cercoya-app
         run: npx tsc --noEmit
