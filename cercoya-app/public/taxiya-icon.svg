@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#087b67"/>
+  <path d="M92 302h328l-28-92a44 44 0 0 0-42-31H162a44 44 0 0 0-42 31l-28 92Z" fill="#fff"/>
+  <path d="M70 302h372v82a30 30 0 0 1-30 30H100a30 30 0 0 1-30-30v-82Z" fill="#e8f5ef"/>
+  <path d="M145 218h222l21 67H124l21-67Z" fill="#087b67"/>
+  <circle cx="145" cy="381" r="36" fill="#172a25"/><circle cx="367" cy="381" r="36" fill="#172a25"/>
+  <path d="M169 329h174" stroke="#087b67" stroke-width="18" stroke-linecap="round"/>
+  <text x="256" y="130" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="800" fill="#fff">TAXIYA</text>
+</svg>
