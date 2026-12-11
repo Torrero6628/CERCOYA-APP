@@ -52,10 +52,9 @@ begin
 
   changed := found;
 
-  if changed and p_is_available then
-    perform public.dispatch_waiting_trips();
-  end if;
-
+  -- Do not dispatch inside this transaction: this UPDATE already holds the
+  -- vehicle row lock, while dispatch locks trips before vehicles. Dispatch is
+  -- retried by the driver's next GPS update, preserving a consistent lock order.
   return changed;
 end;
 $$;
