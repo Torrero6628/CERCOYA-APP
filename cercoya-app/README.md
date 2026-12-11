@@ -13,7 +13,11 @@ TAXIYA.ES es un proyecto español de movilidad para conectar pasajeros con condu
 
 ## Estado técnico
 
-La aplicación web utiliza Next.js, React y Tailwind CSS. La pantalla principal, el registro, el inicio de sesión, la lista de viajes y el panel del conductor están implementados en el código. Las acciones del panel del conductor dependen de las funciones SQL de la tercera migración. La asignación automática de conductores, la verificación documental operativa y el cobro real todavía no están integrados. La tabla de pagos y el cálculo de la comisión del 5 % son únicamente la base de datos contable; no procesan dinero.
+La aplicación web utiliza Next.js 16, React y Tailwind CSS. La interfaz incluye inicio, registro, inicio de sesión, solicitudes, lista de viajes y panel del conductor.
+
+**Comprobación automática:** instalación de dependencias, TypeScript y compilación de producción pasan en GitHub Actions. Esto valida el código, pero no confirma que Supabase esté configurado ni que la aplicación esté desplegada.
+
+**Funciones aún no operativas en producción:** cobro al pasajero, liquidación del conductor, webhooks de Stripe, verificación documental real, GPS en tiempo real y despacho automático por proximidad. La comisión del 5 % está definida en el libro contable, pero no se ha cobrado dinero real.
 
 ## Requisitos
 
@@ -50,11 +54,21 @@ npm run build
 
 ## Base de datos
 
-Aplica las migraciones en orden, una sola vez cada una, desde el SQL Editor del proyecto Supabase:
+Las migraciones actualmente presentes en el repositorio, en orden de nombre:
 
-1. `supabase/migrations/202612100001_initial_schema.sql` — perfiles, vehículos y creación de cuentas.
-2. `supabase/migrations/202612100002_trips_and_payments.sql` — solicitudes de viaje y registro contable de pagos con comisión del 5 %.
-3. `supabase/migrations/202612100003_driver_workflows.sql` — funciones seguras para activar/desactivar disponibilidad y actualizar el estado de viajes asignados.
-4. `supabase/migrations/202612100004_driver_dispatch.sql` — solicitudes visibles solo para conductores compatibles y aceptación atómica del viaje (un viaje activo por conductor).\n5. `supabase/migrations/202612100005_live_location_matching.sql` — actualización segura de la ubicación GPS del vehículo propio y búsqueda privada de hasta 20 vehículos compatibles cercanos con ubicación reciente (solo backend de confianza).
+1. `202612100001_initial_schema.sql` — perfiles, vehículos, trigger de registro y políticas RLS.
+2. `202612100002_trips_and_payments.sql` — solicitudes, estados y libro contable de pagos con comisión fija del 5 %.
+3. `202612100003_driver_controls.sql` — controles iniciales de disponibilidad y registro de vehículos.
+4. `202612110001_driver_workflows.sql` — RPC para disponibilidad y ciclo de estados del viaje.
+5. `202612110002_driver_dispatch.sql` — lectura de solicitudes compatibles y aceptación inicial.
+6. `202612110003_trip_dispatch.sql` — asignación automática básica y vehículo asignado.
+7. `202612110004_driver_trip_lifecycle.sql` — estado online, disponibilidad y ciclo de viaje con liberación del vehículo.
+8. `202612110005_live_location_matching.sql` — almacenamiento privado de GPS y búsqueda de proximidad para backend confiable.
+9. `202612110006_secure_trip_vehicle_assignment.sql` — aceptación manual segura que asigna conductor y vehículo de forma atómica.
+10. `202612110007_stripe_connect_accounts.sql` — columna para vincязать аккаунт Stripe Connect водителя.
 
-No habilites el servicio en producción hasta comprobar las migraciones, las políticas RLS y las variables de entorno en el proyecto Supabase real.
+**Важно перед применением:** некоторые миграции с первоначальными номерами были переименованы при устранении совпадающих версий. Если какая-либо из прежних миграций уже применялась в Supabase, нельзя просто запускать переименованные файлы повторно: сначала нужно сверить таблицу истории миграций Supabase и фактическую схему. Применение миграций к реальному проекту здесь не подтверждено.
+
+Для Stripe Connect серверный endpoint требует переменные `STRIPE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` и `NEXT_PUBLIC_APP_URL`. Секреты нельзя помещать в Git или клиентский код. Текущий endpoint только начинает подключение выплат водителя; он ещё не принимает оплату за поездку и не переводит деньги.
+
+Не включай сервис в production до проверки истории миграций, RLS, переменных окружения, Stripe webhook и полного теста оплаты/возврата.
