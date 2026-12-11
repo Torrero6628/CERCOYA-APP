@@ -87,15 +87,27 @@ export async function POST(request: Request) {
       }
       if (payment.payment_status === "paid") return NextResponse.json({ received: true });
       const update = await fetch(
-        supabaseUrl + "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&stripe_checkout_session_id=eq." + encodeURIComponent(session.id) + "&payment_status=neq.paid",
+        supabaseUrl + "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&stripe_checkout_session_id=eq." + encodeURIComponent(session.id) + "&payment_status=in.(pending,failed)",
         {
           method: "PATCH",
-          headers: { ...headers, Prefer: "return=minimal" },
+          headers: { ...headers, Prefer: "return=representation" },
           body: JSON.stringify({ payment_status: "paid", provider_payment_id: intentId, paid_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
           cache: "no-store",
         },
       );
       if (!update.ok) return NextResponse.json({ error: "Could not mark payment as paid." }, { status: 502 });
+      const updatedRows = await update.json() as Array<{ id: string }>;
+      if (!updatedRows.length) {
+        const verify = await fetch(
+          supabaseUrl + "/rest/v1/trip_payments?select=id,payment_status,stripe_checkout_session_id&trip_id=eq." + encodeURIComponent(tripId),
+          { headers, cache: "no-store" },
+        );
+        if (!verify.ok) return NextResponse.json({ error: "Could not verify the payment status." }, { status: 502 });
+        const verifiedRows = await verify.json() as Array<{ id: string; payment_status: string; stripe_checkout_session_id: string | null }>;
+        if (verifiedRows[0]?.payment_status !== "paid" || verifiedRows[0]?.stripe_checkout_session_id !== session.id) {
+          return NextResponse.json({ error: "Payment state changed before confirmation." }, { status: 409 });
+        }
+      }
     } else if (payment.payment_status !== "paid") {
       const update = await fetch(
         supabaseUrl + "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&stripe_checkout_session_id=eq." + encodeURIComponent(session.id) + "&payment_status=eq.pending",
