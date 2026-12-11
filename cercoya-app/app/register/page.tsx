@@ -24,6 +24,7 @@ export default function RegisterPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setMessage("");
     const data = new FormData(event.currentTarget);
     const fullName = String(data.get("fullName") || "").trim();
