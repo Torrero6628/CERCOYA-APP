@@ -4,7 +4,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $dispatch$
 declare
   selected_trip public.trips%rowtype;
   candidate record;
@@ -102,14 +102,14 @@ exception
     -- Keep this passenger request waiting; the next poll dispatches its next candidate.
     return false;
 end;
-$;
+$dispatch$;
 
 create or replace function public.close_trip_offers_after_passenger_cancel()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $cancel$
 begin
   if old.status = 'requested' and new.status = 'cancelled' then
     update public.trip_driver_offers
@@ -118,7 +118,7 @@ begin
   end if;
   return new;
 end;
-$$;
+$cancel$;
 
 revoke all on function public.close_trip_offers_after_passenger_cancel() from public, anon, authenticated;
 
