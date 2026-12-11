@@ -123,6 +123,7 @@ export async function POST(request: Request) {
       const oldSession = await oldSessionResponse.json() as {
         url?: string; status?: string; payment_status?: string; amount_total?: number;
         currency?: string; payment_intent?: string | { id?: string } | null;
+        metadata?: Record<string, string>;
       };
       if (oldSessionResponse.ok && oldSession.status === "open" && oldSession.url) {
         return NextResponse.json({ url: oldSession.url });
@@ -134,10 +135,17 @@ export async function POST(request: Request) {
           const intentId = typeof oldSession.payment_intent === "string"
             ? oldSession.payment_intent
             : oldSession.payment_intent?.id;
-          if (oldSession.amount_total !== amount || oldSession.currency?.toLowerCase() !== "eur" || !intentId) {
-            return jsonError("Stripe's completed payment does not match the stored fare. Contact support.", 409);
+          if (
+            oldSession.amount_total !== amount ||
+            oldSession.currency?.toLowerCase() !== "eur" ||
+            !intentId ||
+            oldSession.metadata?.trip_id !== tripId ||
+            oldSession.metadata?.passenger_id !== authUser.id ||
+            oldSession.metadata?.driver_id !== trip.assigned_driver_id
+          ) {
+            return jsonError("Stripe's completed payment does not match this trip. Contact TAXIYA support.", 409);
           }
-          await supabaseRequest(
+          const reconcileResponse = await supabaseRequest(
             supabaseUrl, serviceKey,
             "/rest/v1/trip_payments?trip_id=eq." + encodeURIComponent(tripId) + "&stripe_checkout_session_id=eq." + encodeURIComponent(payment.stripe_checkout_session_id),
             { method: "PATCH", body: JSON.stringify({
@@ -145,6 +153,9 @@ export async function POST(request: Request) {
               paid_at: new Date().toISOString(), updated_at: new Date().toISOString(),
             }) },
           );
+          if (!reconcileResponse.ok) {
+            return jsonError("Stripe confirms payment, but TAXIYA could not update its payment record. Contact support; do not pay again.", 502);
+          }
           return jsonError("Payment is already completed. Refresh your trips.", 409);
         }
         return jsonError("Your payment is still being processed. Refresh your trips in a moment.", 409);
