@@ -1,7 +1,7 @@
 {
-  "name": "cercoya-es-workspace",
+  "name": "taxiya-app-workspace",
   "version": "1.0.0",
-  "description": "CERCOYA.es — plataforma española de taxi y VTC",
+  "description": "TAXIYA-APP — plataforma española de taxi y VTC",
   "main": "index.js",
   "scripts": {
     "test": "echo \"No hay tests configurados en el paquete raíz\" && exit 1"
@@ -10,7 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/Torrero6628/CERCOYA-APP.git"
   },
-  "keywords": ["cercoya", "taxi", "vtc", "espana", "movilidad"],
+  "keywords": ["taxiya-app", "taxiya.es", "taxi", "vtc", "espana", "movilidad"],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
