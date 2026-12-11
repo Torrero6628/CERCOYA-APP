@@ -124,8 +124,12 @@ $$;
 revoke all on function public.set_vehicle_availability(uuid, boolean) from public;
 grant execute on function public.set_vehicle_availability(uuid, boolean) to authenticated;
 
+-- The earlier workflow returned boolean; PostgreSQL requires DROP before
+-- changing a function's return type to text.
+drop function if exists public.update_driver_trip_status(uuid, text);
+
 -- Only the assigned driver can advance a trip through the valid sequence.
-create or replace function public.update_driver_trip_status(
+create function public.update_driver_trip_status(
   p_trip_id uuid,
   p_new_status text
 )
