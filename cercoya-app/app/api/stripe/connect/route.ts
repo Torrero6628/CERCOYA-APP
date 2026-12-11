@@ -30,8 +30,15 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
     if (!authResponse.ok) return jsonError("Your session is invalid. Please sign in again.", 401);
-    const authUser = await authResponse.json() as { id?: string; email?: string };
-    if (!authUser.id || !authUser.email) return jsonError("A verified account email is required.", 400);
+    const authUser = await authResponse.json() as {
+      id?: string;
+      email?: string;
+      email_confirmed_at?: string | null;
+      confirmed_at?: string | null;
+    };
+    if (!authUser.id || !authUser.email || !(authUser.email_confirmed_at || authUser.confirmed_at)) {
+      return jsonError("A verified account email is required.", 400);
+    }
 
     const profileResponse = await fetch(
       supabaseUrl + "/rest/v1/profiles?select=id,role,stripe_account_id&id=eq." + encodeURIComponent(authUser.id),
