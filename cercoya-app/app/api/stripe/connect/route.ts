@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";
-
 const stripeApi = "https://api.stripe.com/v1";
 
 function jsonError(message: string, status: number) {
