@@ -12,7 +12,7 @@ create or replace function public.update_driver_trip_location(
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   if auth.uid() is null
