@@ -88,7 +88,7 @@ export default function DriverPage() {
       if (!raw) return;
       let accessToken = "";
       try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { return; }
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!accessToken || !url || !key) return;
       lastVehicleGpsSentAt.current = now;
