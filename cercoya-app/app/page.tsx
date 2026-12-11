@@ -163,76 +163,76 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f8f6] text-[#172a25]">
+    <main className="min-h-screen bg-[#FFFBF2] text-[#28191A]">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <a href="#" className="flex items-center gap-3" aria-label="TAXIYA">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#087b67] text-2xl font-black text-white">T</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#AA151B] text-2xl font-black text-white">T</span>
           <span className="text-xl font-black tracking-[0.17em]">TAXIYA</span>
         </a>
-        <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#dbe7e1] bg-white p-1 sm:order-none sm:w-auto">
+        <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1 sm:order-none sm:w-auto">
           {(["es", "en", "ru", "fr"] as const).map((code) => (
-            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#087b67] text-white" : "text-[#64766f] hover:bg-[#edf5f0]"}`}>
+            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#AA151B] text-white" : "text-[#64766f] hover:bg-[#FFF4C2]"}`}>
               {code}
             </button>
           ))}
         </div>
         <nav className="hidden gap-8 text-sm font-semibold text-[#61736c] md:flex">
-          <a href="#como-funciona" className="hover:text-[#087b67]">{t.navHow}</a>
-          <a href="#conductores" className="hover:text-[#087b67]">{t.navDrivers}</a>
+          <a href="#como-funciona" className="hover:text-[#AA151B]">{t.navHow}</a>
+          <a href="#conductores" className="hover:text-[#AA151B]">{t.navDrivers}</a>
         </nav>
-        <button onClick={() => { setTab(tab === "ride" ? "driver" : "ride"); setNotice(""); }} className="rounded-full border border-[#dbe7e1] bg-white px-4 py-2.5 text-sm font-bold hover:border-[#087b67]">
+        <button onClick={() => { setTab(tab === "ride" ? "driver" : "ride"); setNotice(""); }} className="rounded-full border border-[#E8D9D4] bg-white px-4 py-2.5 text-sm font-bold hover:border-[#AA151B]">
           {tab === "ride" ? t.switchDriver : t.switchPassenger}
         </button>
       </header>
 
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-9 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:pb-28 lg:pt-16">
         <div>
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#cce6dc] bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#087b67]">
-            <span className="h-2 w-2 rounded-full bg-[#21a77d]" /> {t.eyebrow}
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#F1D6A0] bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#AA151B]">
+            <span className="h-2 w-2 rounded-full bg-[#F1BF00]" /> {t.eyebrow}
           </div>
           <h1 className="max-w-2xl text-5xl font-black leading-[1.04] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
-            {t.heroA}<br /><span className="text-[#087b67]">{t.heroB}</span>
+            {t.heroA}<br /><span className="text-[#AA151B]">{t.heroB}</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-[#64766f]">{t.intro}</p>
 
-          <div className="mt-9 max-w-xl rounded-[2rem] border border-[#e2ebe6] bg-white p-5 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-7">
-            <div className="mb-6 flex rounded-2xl bg-[#f0f5f2] p-1.5">
-              <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#087b67] text-white shadow" : "text-[#64766f]"}`}>{t.rideTab}</button>
-              <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#087b67] text-white shadow" : "text-[#64766f]"}`}>{t.driverTab}</button>
+          <div className="mt-9 max-w-xl rounded-[2rem] border border-[#F2E7E3] bg-white p-5 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-7">
+            <div className="mb-6 flex rounded-2xl bg-[#FFF9E6] p-1.5">
+              <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#AA151B] text-white shadow" : "text-[#64766f]"}`}>{t.rideTab}</button>
+              <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#AA151B] text-white shadow" : "text-[#64766f]"}`}>{t.driverTab}</button>
             </div>
 
             {tab === "ride" ? (
               <form onSubmit={requestRide}>
-                <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.13em] text-[#82918a]">{t.serviceLabel}</p>
+                <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.13em] text-[#8B7774]">{t.serviceLabel}</p>
                 <div className="mb-5 grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => { setService("taxi"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "taxi" ? "border-[#087b67] bg-[#edf8f3] ring-1 ring-[#087b67]" : "border-[#e2ebe6] hover:border-[#a7c8ba]"}`}>
-                    <span className="text-2xl">🚕</span><span className="mt-2 block font-extrabold">Taxi</span><span className="mt-1 block text-xs text-[#82918a]">{t.taxiSub}</span>
+                  <button type="button" onClick={() => { setService("taxi"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "taxi" ? "border-[#AA151B] bg-[#FFF4C2] ring-1 ring-[#AA151B]" : "border-[#F2E7E3] hover:border-[#E8C8A6]"}`}>
+                    <span className="text-2xl">🚕</span><span className="mt-2 block font-extrabold">Taxi</span><span className="mt-1 block text-xs text-[#8B7774]">{t.taxiSub}</span>
                   </button>
-                  <button type="button" onClick={() => { setService("vtc"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "vtc" ? "border-[#087b67] bg-[#edf8f3] ring-1 ring-[#087b67]" : "border-[#e2ebe6] hover:border-[#a7c8ba]"}`}>
-                    <span className="text-2xl">🚘</span><span className="mt-2 block font-extrabold">VTC</span><span className="mt-1 block text-xs text-[#82918a]">{t.vtcSub}</span>
+                  <button type="button" onClick={() => { setService("vtc"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "vtc" ? "border-[#AA151B] bg-[#FFF4C2] ring-1 ring-[#AA151B]" : "border-[#F2E7E3] hover:border-[#E8C8A6]"}`}>
+                    <span className="text-2xl">🚘</span><span className="mt-2 block font-extrabold">VTC</span><span className="mt-1 block text-xs text-[#8B7774]">{t.vtcSub}</span>
                   </button>
                 </div>
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
-                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
+                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
                 <label htmlFor="pickupProvince" className="mb-2 block text-sm font-bold">{t.pickupProvince}</label>
-                <select id="pickupProvince" required value={pickupProvince} onChange={(e) => { setPickupProvince(e.target.value); setPickupCoordinates(null); setNotice(""); }} className="mb-3 w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10"><option value="">{t.pickupProvincePh}</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select>
-                <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#b8d9cb] px-3 py-2 text-xs font-bold text-[#087b67] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
+                <select id="pickupProvince" required value={pickupProvince} onChange={(e) => { setPickupProvince(e.target.value); setPickupCoordinates(null); setNotice(""); }} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10"><option value="">{t.pickupProvincePh}</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select>
+                <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#E8C8A6] px-3 py-2 text-xs font-bold text-[#AA151B] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
                 {pickupCoordinates && <p className="mb-4 text-xs text-[#64766f]">GPS: {pickupCoordinates.latitude.toFixed(5)}, {pickupCoordinates.longitude.toFixed(5)}</p>}
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
-                <input id="destination" required maxLength={300} value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#dce7e1] bg-[#fbfdfc] px-4 py-3.5 text-sm outline-none focus:border-[#087b67] focus:ring-4 focus:ring-[#087b67]/10" />
-                <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#087b67] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#066653] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
-                <div className="mt-3 flex items-center justify-center gap-4 text-sm font-bold"><a href="/login" className="text-[#087b67] hover:underline">{t.login}</a><a href="/register" className="text-[#087b67] hover:underline">Crear cuenta / Register</a><a href="/trips" className="text-[#087b67] hover:underline">{t.myTrips}</a><a href="/driver" className="text-[#087b67] hover:underline">{language === "ru" ? "Кабинет водителя" : language === "fr" ? "Espace chauffeur" : language === "en" ? "Driver dashboard" : "Panel conductor"}</a></div>
-                {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
+                <input id="destination" required maxLength={300} value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
+                <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#870F16] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
+                <div className="mt-3 flex items-center justify-center gap-4 text-sm font-bold"><a href="/login" className="text-[#AA151B] hover:underline">{t.login}</a><a href="/register" className="text-[#AA151B] hover:underline">Crear cuenta / Register</a><a href="/trips" className="text-[#AA151B] hover:underline">{t.myTrips}</a><a href="/driver" className="text-[#AA151B] hover:underline">{language === "ru" ? "Кабинет водителя" : language === "fr" ? "Espace chauffeur" : language === "en" ? "Driver dashboard" : "Panel conductor"}</a></div>
+                {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </form>
             ) : (
               <div>
-                <div className="rounded-2xl bg-[#f0f7f3] p-5">
+                <div className="rounded-2xl bg-[#FFF9E6] p-5">
                   <p className="text-lg font-extrabold">{t.driverTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-[#64766f]">{t.driverText}</p>
                 </div>
-                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#087b67] px-5 py-4 text-center font-extrabold text-white transition hover:bg-[#066653]">{t.driverCta} →</a>
-                <p className="mt-3 text-center text-xs text-[#82918a]">{t.driverNote}</p>
-                {notice && <p role="status" className="mt-4 rounded-xl bg-[#edf8f3] p-3 text-sm leading-6 text-[#176b59]">{notice}</p>}
+                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#AA151B] px-5 py-4 text-center font-extrabold text-white transition hover:bg-[#870F16]">{t.driverCta} →</a>
+                <p className="mt-3 text-center text-xs text-[#8B7774]">{t.driverNote}</p>
+                {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </div>
             )}
           </div>
@@ -246,23 +246,23 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="como-funciona" className="border-t border-[#e4ece7] bg-white px-5 py-16 sm:px-8 lg:py-20">
+      <section id="como-funciona" className="border-t border-[#F2E7E3] bg-white px-5 py-16 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#087b67]">{t.sectionEyebrow}</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#AA151B]">{t.sectionEyebrow}</p>
           <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{t.sectionTitle}</h2>
           <div className="mt-9 grid gap-5 md:grid-cols-3">
             {t.stepsTitle.map((title, index) => (
-              <article key={title} className="rounded-3xl border border-[#e7eeeb] bg-[#fbfdfc] p-6">
-                <span className="text-sm font-black text-[#087b67]">0{index + 1}</span>
+              <article key={title} className="rounded-3xl border border-[#F2E7E3] bg-[#FFFCF5] p-6">
+                <span className="text-sm font-black text-[#AA151B]">0{index + 1}</span>
                 <h3 className="mt-5 text-lg font-extrabold">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#718078]">{t.stepsText[index]}</p>
+                <p className="mt-2 text-sm leading-6 text-[#806B68]">{t.stepsText[index]}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <footer id="conductores" className="bg-[#102c27] px-5 py-10 text-white sm:px-8">
+      <footer id="conductores" className="bg-[#3A1718] px-5 py-10 text-white sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div><p className="text-lg font-black tracking-[0.16em]">TAXIYA</p><p className="mt-1 text-sm text-white/55">{t.footer}</p></div>
           <p className="text-sm text-white/60">{t.footerTag}</p>
