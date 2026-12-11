@@ -188,11 +188,14 @@ export default function Home() {
           body: JSON.stringify({ action: "create", quote_token: quote.quote_token }),
         });
       } else {
+        const requestId = sessionStorage.getItem("taxiya_taxi_request_id") || crypto.randomUUID();
+        sessionStorage.setItem("taxiya_taxi_request_id", requestId);
         response = await fetch("/api/trips/book", {
           method: "POST",
           headers,
           body: JSON.stringify({
             action: "taxi_create",
+            request_id: requestId,
             service_type: "taxi",
             pickup_address: pickup.trim(),
             destination_address: destination.trim(),
@@ -208,6 +211,7 @@ export default function Home() {
       }
       const created = await response.json().catch(() => ({})) as { trip_id?: string };
       if (!created.trip_id) throw new Error(t.requestError);
+      sessionStorage.removeItem("taxiya_taxi_request_id");
       setNotice(t.ready);
       setPickup(""); setDestination(""); setPickupCoordinates(null);
       window.location.assign("/trips");
