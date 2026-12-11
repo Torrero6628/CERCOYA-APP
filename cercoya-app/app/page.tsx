@@ -17,7 +17,7 @@ const copy = {
     rideTab: "Necesito un viaje", driverTab: "Quiero conducir", serviceLabel: "Selecciona el servicio",
     taxiSub: "Servicio de taxi", vtcSub: "Vehículo con conductor", pickup: "Punto de recogida", pickupPh: "¿Dónde te recogemos?", pickupProvince: "Provincia de recogida", pickupProvincePh: "Ej. Madrid, Alicante, Valencia",
     destination: "Destino", destinationPh: "¿A dónde vamos?", search: "Buscar vehículo",
-    fillFields: "Completa el punto de recogida y el destino.",
+    fillFields: "Completa el punto de recogida y el destino.", pickupGpsRequired: "Indica la provincia y confirma el punto de recogida con GPS antes de solicitar el vehículo.",
     ready: "Solicitud enviada. Estamos buscando un vehículo disponible.", loginRequired: "Inicia sesión para solicitar un viaje.", sending: "Enviando solicitud…", requestError: "No se pudo enviar la solicitud. Inténtalo de nuevo.", login: "Iniciar sesión", myTrips: "Mis viajes",
     driverTitle: "Conduce con TAXIYA", driverText: "Registra tu vehículo, indica cuándo estás disponible y recibe solicitudes de viaje. Taxi y VTC tendrán verificaciones de permisos separadas.",
     driverCta: "Quiero información", driverNote: "Crea tu cuenta de conductor y registra tu vehículo directamente aquí.",
@@ -37,7 +37,7 @@ const copy = {
     rideTab: "I need a ride", driverTab: "I want to drive", serviceLabel: "Choose your service",
     taxiSub: "Taxi service", vtcSub: "Private hire vehicle", pickup: "Pickup location", pickupPh: "Where should we pick you up?", pickupProvince: "Pickup province", pickupProvincePh: "e.g. Madrid, Alicante, Valencia",
     destination: "Destination", destinationPh: "Where are you going?", search: "Find a vehicle",
-    fillFields: "Please enter your pickup location and destination.",
+    fillFields: "Please enter your pickup location and destination.", pickupGpsRequired: "Select the province and confirm the pickup point with GPS before requesting a vehicle.",
     ready: "Request sent. We are looking for an available vehicle.", loginRequired: "Sign in to request a ride.", sending: "Sending request…", requestError: "Could not send your request. Please try again.", login: "Sign in", myTrips: "My rides",
     driverTitle: "Drive with TAXIYA", driverText: "Register your vehicle, set your availability and receive ride requests. Taxi and VTC permits will be checked separately.",
     driverCta: "I want to know more", driverNote: "Create your driver account and register your vehicle right here.",
@@ -57,7 +57,7 @@ const copy = {
     rideTab: "Мне нужна поездка", driverTab: "Хочу водить", serviceLabel: "Выберите услугу",
     taxiSub: "Такси", vtcSub: "Автомобиль с водителем", pickup: "Место подачи", pickupPh: "Откуда вас забрать?", pickupProvince: "Провинция подачи", pickupProvincePh: "Например: Madrid, Alicante, Valencia",
     destination: "Куда едем", destinationPh: "Укажите пункт назначения", search: "Найти машину",
-    fillFields: "Укажите место подачи и пункт назначения.",
+    fillFields: "Укажите место подачи и пункт назначения.", pickupGpsRequired: "Выбери провинцию и подтверди точку подачи через GPS перед заказом машины.",
     ready: "Заявка отправлена. Ищем свободный автомобиль.", loginRequired: "Войди в аккаунт, чтобы заказать поездку.", sending: "Отправляем заявку…", requestError: "Не удалось отправить заявку. Попробуй ещё раз.", login: "Войти", myTrips: "Мои поездки",
     driverTitle: "Работай с TAXIYA", driverText: "Добавь автомобиль, укажи свободное время и получай заказы. Разрешения Taxi и VTC будут проверяться отдельно.",
     driverCta: "Хочу узнать больше", driverNote: "Создай аккаунт водителя и зарегистрируй автомобиль прямо здесь.",
@@ -77,7 +77,7 @@ const copy = {
     rideTab: "Je veux un trajet", driverTab: "Je veux conduire", serviceLabel: "Choisissez votre service",
     taxiSub: "Service de taxi", vtcSub: "Voiture avec chauffeur", pickup: "Lieu de prise en charge", pickupPh: "Où venir vous chercher ?", pickupProvince: "Province de prise en charge", pickupProvincePh: "Ex. Madrid, Alicante, Valencia",
     destination: "Destination", destinationPh: "Où souhaitez-vous aller ?", search: "Trouver un véhicule",
-    fillFields: "Veuillez indiquer le lieu de prise en charge et la destination.",
+    fillFields: "Veuillez indiquer le lieu de prise en charge et la destination.", pickupGpsRequired: "Sélectionnez la province et confirmez le lieu de prise en charge par GPS avant de demander un véhicule.",
     ready: "Demande envoyée. Nous recherchons un véhicule disponible.", loginRequired: "Connectez-vous pour demander un trajet.", sending: "Envoi de la demande…", requestError: "Impossible d’envoyer la demande. Réessayez.", login: "Se connecter", myTrips: "Mes trajets",
     driverTitle: "Devenez chauffeur TAXIYA", driverText: "Enregistrez votre véhicule, indiquez vos disponibilités et recevez des demandes de trajet. Les autorisations Taxi et VTC seront vérifiées séparément.",
     driverCta: "Je souhaite en savoir plus", driverNote: "Créez votre compte chauffeur et enregistrez votre véhicule directement ici.",
@@ -130,6 +130,10 @@ export default function Home() {
     if (busy) return;
     if (!pickup.trim() || !destination.trim()) {
       setNotice(t.fillFields);
+      return;
+    }
+    if (!pickupProvince || !pickupCoordinates) {
+      setNotice(t.pickupGpsRequired);
       return;
     }
     const rawSession = localStorage.getItem("taxiya_session");
