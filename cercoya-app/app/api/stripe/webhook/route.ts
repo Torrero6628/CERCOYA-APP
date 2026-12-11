@@ -44,6 +44,26 @@ export async function POST(request: Request) {
       } };
     };
     const session = event.data?.object;
+
+    if (event.type === "setup_intent.succeeded" && session?.object === "setup_intent") {
+      const setup = session as typeof session & { customer?: string; payment_method?: string; metadata?: { taxiya_passenger_id?: string } };
+      const passengerId = setup.metadata?.taxiya_passenger_id;
+      if (!passengerId || !setup.customer || !setup.payment_method) return NextResponse.json({ error: "Missing passenger setup metadata." }, { status: 400 });
+      const saved = await fetch(
+        supabaseUrl + "/rest/v1/profiles?id=eq." + encodeURIComponent(passengerId) + "&stripe_customer_id=eq." + encodeURIComponent(setup.customer),
+        {
+          method: "PATCH",
+          headers: { ...headers, Prefer: "return=representation" },
+          body: JSON.stringify({ stripe_default_payment_method_id: setup.payment_method, stripe_card_setup_at: new Date().toISOString(), updated_at: new Date().toISOString() }),
+          cache: "no-store",
+        },
+      );
+      if (!saved.ok) return NextResponse.json({ error: "Could not save passenger payment method." }, { status: 502 });
+      const rows = await saved.json() as Array<{ id: string }>;
+      if (!rows.length) return NextResponse.json({ error: "Passenger customer does not match setup intent." }, { status: 409 });
+      return NextResponse.json({ received: true });
+    }
+
     if (session?.object !== "checkout.session" || !session.id) {
       return NextResponse.json({ received: true });
     }
