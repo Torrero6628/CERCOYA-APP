@@ -1,7 +1,11 @@
 -- TAXIYA-APP: the assigned driver records the agreed final fare at trip completion.
 -- Amounts are EUR cents; the platform commission is fixed at 5%.
 
-create or replace function public.complete_driver_trip_with_fare(
+-- The prior settlement RPC returns boolean; DROP is required before changing
+-- the PostgreSQL function return type to text in this intermediate revision.
+drop function if exists public.complete_driver_trip_with_fare(uuid, integer);
+
+create function public.complete_driver_trip_with_fare(
   p_trip_id uuid,
   p_final_fare_cents integer
 )
