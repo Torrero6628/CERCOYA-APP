@@ -93,7 +93,7 @@ export default function TripsPage() {
     setCancelBusy(trip.id);
     setMessage("");
     try {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!url || !key) throw new Error(t.cancelError);
       const response = await fetch(url + "/rest/v1/rpc/cancel_my_trip_request", {
