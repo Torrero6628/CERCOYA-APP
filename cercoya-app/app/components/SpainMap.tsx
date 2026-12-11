@@ -40,7 +40,7 @@ const cities: Array<{ name: string; point: [number, number] }> = [
 export default function SpainMap() {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
-  const [status, setStatus] = useState("Zonas de cobertura TAXIYA · Taxi y VTC");
+  const [status, setStatus] = useState("TAXIYA · Servicio previsto para toda España");
   const [locating, setLocating] = useState(false);
 
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function SpainMap() {
         </button>
       </div>
       <div ref={element} className="h-[420px] w-full rounded-2xl bg-[#e6efe9] sm:h-[520px]" aria-label="Mapa interactivo de España" />
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#64766f]" role="status">{status}</p><span className="inline-flex items-center gap-2 text-xs font-semibold text-[#64766f]"><span className="h-2.5 w-2.5 rounded-full bg-[#087b67]" /> Ciudades de cobertura · No indica coches libres</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#64766f]" role="status">{status}</p><span className="inline-flex items-center gap-2 text-xs font-semibold text-[#64766f]"><span className="h-2.5 w-2.5 rounded-full bg-[#087b67]" /> Referencias geográficas · La disponibilidad depende de conductores activos</span></div>
     </section>
   );
 }
