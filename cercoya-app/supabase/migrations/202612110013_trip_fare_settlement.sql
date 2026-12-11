@@ -9,6 +9,9 @@ create unique index if not exists trip_payments_stripe_checkout_session_unique
   on public.trip_payments (stripe_checkout_session_id)
   where stripe_checkout_session_id is not null;
 
+comment on column public.trip_payments.stripe_checkout_session_id is
+  'Stripe Checkout Session identifier; set only by trusted server-side payment endpoints.';
+
 create or replace function public.complete_driver_trip_with_fare(
   p_trip_id uuid,
   p_final_fare_cents integer
