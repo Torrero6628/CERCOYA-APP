@@ -74,7 +74,7 @@ begin
        )) asc,
        l.updated_at desc
      limit 1
-     for update of v skip locked;
+     for update of p, v skip locked;
 
     if not found then
       continue;
