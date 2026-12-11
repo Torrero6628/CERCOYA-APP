@@ -80,8 +80,9 @@ export async function POST(request: Request) {
     }
 
     if (isPaidEvent) {
+      if (session.payment_status !== "paid") return NextResponse.json({ received: true });
       const intentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
-      if (session.payment_status !== "paid" || session.amount_total !== payment.amount_cents || session.currency?.toLowerCase() !== "eur" || !intentId) {
+      if (session.amount_total !== payment.amount_cents || session.currency?.toLowerCase() !== "eur" || !intentId) {
         return NextResponse.json({ error: "Stripe payment details do not match the stored fare." }, { status: 409 });
       }
       if (payment.payment_status === "paid") return NextResponse.json({ received: true });
