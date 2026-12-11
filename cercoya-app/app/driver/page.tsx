@@ -43,6 +43,7 @@ export default function DriverPage() {
   const [payoutMessage, setPayoutMessage] = useState("");
   const [gpsMessage, setGpsMessage] = useState("");
   const lastGpsSentAt = useRef(0);
+  const lastVehicleGpsSentAt = useRef(0);
   const t = words[language];
 
   const loadData = useCallback(async (showLoading = true) => {
@@ -82,7 +83,7 @@ export default function DriverPage() {
     if (onlineVehicles.length === 0 || !navigator.geolocation) return;
     const watchId = navigator.geolocation.watchPosition(async (position) => {
       const now = Date.now();
-      if (now - lastGpsSentAt.current < 15000) return;
+      if (now - lastVehicleGpsSentAt.current < 15000) return;
       const raw = localStorage.getItem("taxiya_session");
       if (!raw) return;
       let accessToken = "";
@@ -90,7 +91,7 @@ export default function DriverPage() {
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!accessToken || !url || !key) return;
-      lastGpsSentAt.current = now;
+      lastVehicleGpsSentAt.current = now;
       await Promise.all(onlineVehicles.map(async (vehicle) => {
         try {
           await fetch(url + "/rest/v1/rpc/update_my_vehicle_location", {
