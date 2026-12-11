@@ -199,7 +199,7 @@ export default function DriverPage() {
     finally { setSaving(null); }
   }
 
-  async function acceptTrip(trip: OpenTrip, vehicle: Vehicle) {
+  async function acceptTrip(trip: OpenTrip) {
     const raw = localStorage.getItem("taxiya_session");
     if (!raw) { setMessage(t.login); return; }
     const session = JSON.parse(raw) as { access_token?: string };
@@ -349,7 +349,7 @@ export default function DriverPage() {
             {!loading && openTrips.length === 0 && <p className="mt-4 rounded-xl bg-[#f0f7f3] p-5 text-sm text-[#64766f]">{t.noOpenRequests}</p>}
             <div className="mt-4 space-y-4">
               {openTrips.map((trip) => {
-                const matchingVehicle = vehicles.some((vehicle) => vehicle.id === trip.vehicle_id && vehicle.verification_status === "approved" && vehicle.is_online && vehicle.is_available);
+                const matchingVehicle = vehicles.find((vehicle) => vehicle.id === trip.vehicle_id && vehicle.verification_status === "approved" && vehicle.is_online && vehicle.is_available);
                 return <article key={trip.offer_id} className="rounded-2xl border border-[#dce9e2] p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="rounded-full bg-[#edf8f3] px-3 py-1 text-xs font-extrabold uppercase text-[#087b67]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
@@ -360,10 +360,10 @@ export default function DriverPage() {
                     <div><p className="text-xs font-bold uppercase text-[#82918a]">{t.to}</p><p className="mt-1 text-sm font-semibold">{trip.destination_address}</p></div>
                   </div>
                   <p className="mt-4 text-xs font-semibold text-[#80551b]">{t.offerExpires} {new Date(trip.expires_at).toLocaleTimeString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>
-                  {matchingVehicle ? <div className="mt-4 flex flex-wrap gap-3">
-                    <button type="button" disabled={saving === trip.id || trips.length > 0} onClick={() => void acceptTrip(trip, vehicles.find((vehicle) => vehicle.id === trip.vehicle_id)!)} className="rounded-xl bg-[#087b67] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{saving === trip.id ? t.accepting : t.accept}</button>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    {matchingVehicle ? <button type="button" disabled={saving === trip.id || trips.length > 0} onClick={() => void acceptTrip(trip)} className="rounded-xl bg-[#087b67] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{saving === trip.id ? t.accepting : t.accept}</button> : <p className="self-center text-xs text-[#82918a]">{t.unavailable}</p>}
                     <button type="button" disabled={saving === trip.id} onClick={() => void declineTrip(trip)} className="rounded-xl border border-[#dce7e1] px-4 py-3 text-sm font-bold text-[#64766f] disabled:opacity-60">{t.decline}</button>
-                  </div> : <p className="mt-4 text-xs text-[#82918a]">{t.unavailable}</p>}
+                  </div>
                 </article>;
               })}
             </div>
