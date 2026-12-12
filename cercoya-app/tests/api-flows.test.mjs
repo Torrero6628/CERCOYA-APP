@@ -765,7 +765,7 @@ test("Taximeter webhook rejects expired signatures before accessing the device r
 
 
 test("Cancellation fee uses a new Stripe idempotency key only when the saved card changes", async () => {
-  configureEnv();
+  configureEnv({ TAXIYA_CANCELLATION_FEE_APPROVED: "true" });
   const keys = [];
   let paymentMethod = "pm_test_old";
   let cancellationStatus = "pending";
@@ -773,6 +773,7 @@ test("Cancellation fee uses a new Stripe idempotency key only when the saved car
     const url = String(input);
     if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
     if (url.includes("/rest/v1/rpc/cancel_my_trip_request")) {
+      assert.equal(JSON.parse(init.body).p_apply_cancellation_fee, true);
       return json({ cancelled: true, fee_required: true, fee_status: cancellationStatus });
     }
     if (url.includes("/rest/v1/profiles?select=stripe_customer_id")) {
@@ -808,6 +809,32 @@ test("Cancellation fee uses a new Stripe idempotency key only when the saved car
     assert.notEqual(keys[0], keys[1]);
     assert.ok(keys[0].includes("pm_test_old"));
     assert.ok(keys[1].includes("pm_test_new"));
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("Cancellation remains available but does not charge the EUR 5 fee before explicit approval", async () => {
+  configureEnv({ TAXIYA_CANCELLATION_FEE_APPROVED: "false" });
+  let stripeCalled = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/rpc/cancel_my_trip_request")) {
+      assert.equal(JSON.parse(init.body).p_apply_cancellation_fee, false);
+      return json({ cancelled: true, fee_required: false, fee_status: "none" });
+    }
+    if (url.includes("api.stripe.com")) stripeCalled = true;
+    throw new Error("No card or Stripe call should be needed when fee is disabled: " + url);
+  };
+  try {
+    const response = await cancelTrip(request("https://taxiya.test/api/trips/cancel", { trip_id: tripId }, {
+      authorization: "Bearer passenger-token",
+    }));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { cancelled: true, fee_charged: false, fee_cents: 0 });
+    assert.equal(stripeCalled, false);
   } finally {
     restoreEnv();
   }
