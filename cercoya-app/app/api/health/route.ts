@@ -36,6 +36,7 @@ export async function GET() {
   const productionDeployment = process.env.VERCEL_ENV === "production";
   const appUrl = has("NEXT_PUBLIC_APP_URL");
   const googleMaps = has("GOOGLE_MAPS_SERVER_API_KEY");
+  const mapTiles = has("NEXT_PUBLIC_MAP_TILE_URL", "NEXT_PUBLIC_MAP_ATTRIBUTION");
   const adminReview = has("TAXIYA_ADMIN_EMAILS");
   const legalIdentity = has(
     "TAXIYA_LEGAL_ENTITY_NAME",
@@ -58,6 +59,7 @@ export async function GET() {
     ...(productionDeployment && stripeMode !== "live" ? ["Production deployment must use a live Stripe secret key"] : []),
     ...(!has("TAXIYA_QUOTE_SIGNING_SECRET") ? ["TAXIYA_QUOTE_SIGNING_SECRET"] : []),
     ...(!googleMaps ? ["GOOGLE_MAPS_SERVER_API_KEY (Geocoding API and Routes API)"] : []),
+    ...(!mapTiles ? ["NEXT_PUBLIC_MAP_TILE_URL / NEXT_PUBLIC_MAP_ATTRIBUTION (commercial map tile provider)"] : []),
     ...(!adminReview ? ["TAXIYA_ADMIN_EMAILS (verified driver-document reviewers)"] : []),
     ...(!legalIdentity ? ["TAXIYA_LEGAL_ENTITY_NAME / NIF / ADDRESS / EMAIL"] : []),
     ...(!legalDocuments ? ["TAXIYA_PRIVACY_POLICY_VERSION / TAXIYA_TERMS_VERSION"] : []),
@@ -80,6 +82,7 @@ export async function GET() {
         stripeWebhook: serviceAccess && stripe && stripeWebhook,
         stripeMode,
         pickupProvinceVerification: googleMaps,
+        mapTileProviderConfigured: mapTiles,
         driverDocumentReview: serviceAccess && adminReview,
         vtcRouteQuotes: supabase && serviceAccess && googleMaps &&
           has("TAXIYA_QUOTE_SIGNING_SECRET") && allVtcTariffs,
