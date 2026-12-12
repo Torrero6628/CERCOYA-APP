@@ -67,7 +67,7 @@ A Spanish transport lawyer must review:
 - Driver onboarding, self-employed/employment status and social-security requirements.
 - Insurance, liability, complaints, accessibility and safety obligations.
 
-The 10% split is a platform calculation, not a determination of tax treatment or the legal identity of the transport supplier.
+The 10% split is a platform calculation, not a determination of tax treatment or the legal identity of the transport supplier.\n\nThe current cancellation code requests a EUR 5 fee when a passenger cancels after a driver has accepted or is on the way. This fee must be expressly approved by the business owner and Spanish counsel, disclosed before booking and configured in the terms. The production health gate remains blocked until `TAXIYA_CANCELLATION_FEE_APPROVED=true`.
 
 ## 6. Authoritative review sources
 
