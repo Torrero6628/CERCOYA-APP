@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { launchProvinces } from "@/lib/spanish-coverage";
+import { launchProvinces } from "../../../lib/spanish-coverage";
 
 
 type BookingInput = {
