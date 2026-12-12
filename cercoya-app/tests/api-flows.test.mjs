@@ -5,6 +5,8 @@ import { POST as createTrip } from "../app/api/trips/book/route.ts";
 import { POST as createCheckout } from "../app/api/stripe/checkout/route.ts";
 import { POST as stripeWebhook } from "../app/api/stripe/webhook/route.ts";
 import { GET as nearbyVehicles } from "../app/api/vehicles/nearby/route.ts";
+import { POST as uploadDriverDocument } from "../app/api/driver/documents/route.ts";
+import { POST as reviewDriverVerification } from "../app/api/admin/driver-verification/route.ts";
 import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
 
 const passengerId = "11111111-1111-4111-8111-111111111111";
@@ -360,6 +362,126 @@ test("Nearby map rejects unsupported provinces before querying live locations", 
     ));
     assert.equal(response.status, 400);
     assert.equal(called, false);
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("Driver document upload rejects a spoofed PDF before storage", async () => {
+  configureEnv();
+  let storageCalled = false;
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: driverId });
+    if (url.includes("/rest/v1/profiles?select=role")) return json([{ role: "driver" }]);
+    if (url.includes("/rest/v1/vehicles?select=id,service_type,verification_status")) {
+      return json([{ id: vehicleId, service_type: "taxi" }]);
+    }
+    if (url.includes("/storage/v1/object/")) storageCalled = true;
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const form = new FormData();
+    form.set("vehicle_id", vehicleId);
+    form.set("document_type", "taxi_license");
+    form.set("file", new File([new Uint8Array([0x00, 0x01, 0x02])], "permit.pdf", { type: "application/pdf" }));
+    const response = await uploadDriverDocument(new Request("https://taxiya.test/api/driver/documents", {
+      method: "POST", headers: { authorization: "Bearer driver-token" }, body: form,
+    }));
+    assert.equal(response.status, 400);
+    assert.equal(storageCalled, false);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Driver document upload disables the vehicle before writing its review record", async () => {
+  configureEnv();
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: driverId });
+    if (url.includes("/rest/v1/profiles?select=role")) return json([{ role: "driver" }]);
+    if (url.includes("/rest/v1/vehicles?select=id,service_type,verification_status")) {
+      return json([{ id: vehicleId, service_type: "taxi" }]);
+    }
+    if (url.includes("/storage/v1/object/taxiya-driver-documents/") && init.method === "POST") {
+      calls.push("storage-upload");
+      return json({ Key: "uploaded" }, 200);
+    }
+    if (url.includes("/rest/v1/vehicles?id=eq.") && init.method === "PATCH") {
+      calls.push("vehicle-deactivated");
+      const update = JSON.parse(init.body);
+      assert.equal(update.verification_status, "pending");
+      assert.equal(update.is_online, false);
+      assert.equal(update.is_available, false);
+      return json([{ id: vehicleId }]);
+    }
+    if (url.endsWith("/rest/v1/documents") && init.method === "POST") {
+      calls.push("document-record");
+      const record = JSON.parse(init.body);
+      assert.equal(record.owner_id, driverId);
+      assert.equal(record.vehicle_id, vehicleId);
+      assert.equal(record.document_type, "taxi_license");
+      assert.equal(record.review_status, "pending");
+      return json([{ id: "66666666-6666-4666-8666-666666666666", review_status: "pending" }], 201);
+    }
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const form = new FormData();
+    form.set("vehicle_id", vehicleId);
+    form.set("document_type", "taxi_license");
+    form.set("file", new File(["%PDF-1.4 TAXIYA"], "permit.pdf", { type: "application/pdf" }));
+    const response = await uploadDriverDocument(new Request("https://taxiya.test/api/driver/documents", {
+      method: "POST", headers: { authorization: "Bearer driver-token" }, body: form,
+    }));
+    assert.equal(response.status, 201);
+    assert.deepEqual(calls, ["storage-upload", "vehicle-deactivated", "document-record"]);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Vehicle verification approval is blocked without province compliance confirmation", async () => {
+  configureEnv({ TAXIYA_ADMIN_EMAILS: "admin@taxiya.test" });
+  let vehicleUpdated = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) {
+      return json({ id: "77777777-7777-4777-8777-777777777777", email: "admin@taxiya.test", email_confirmed_at: new Date().toISOString() });
+    }
+    if (url.includes("/rest/v1/vehicles?select=id,service_type,verification_status")) {
+      return json([{ id: vehicleId, service_type: "taxi", verification_status: "pending" }]);
+    }
+    if (url.includes("/rest/v1/vehicles?id=eq.") && init.method === "PATCH") vehicleUpdated = true;
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const response = await reviewDriverVerification(request("https://taxiya.test/api/admin/driver-verification", {
+      action: "review_vehicle", vehicle_id: vehicleId, decision: "approved",
+    }, { authorization: "Bearer admin-token" }));
+    assert.equal(response.status, 409);
+    assert.equal(vehicleUpdated, false);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Unconfirmed or non-allowlisted users cannot approve driver vehicles", async () => {
+  configureEnv({ TAXIYA_ADMIN_EMAILS: "admin@taxiya.test" });
+  globalThis.fetch = async (input) => {
+    if (String(input).endsWith("/auth/v1/user")) {
+      return json({ id: "88888888-8888-4888-8888-888888888888", email: "intruder@taxiya.test", email_confirmed_at: null });
+    }
+    throw new Error("Admin data must not be accessed");
+  };
+  try {
+    const response = await reviewDriverVerification(request("https://taxiya.test/api/admin/driver-verification", {
+      action: "review_vehicle", vehicle_id: vehicleId, decision: "approved",
+    }, { authorization: "Bearer user-token" }));
+    assert.equal(response.status, 403);
   } finally {
     restoreEnv();
   }
