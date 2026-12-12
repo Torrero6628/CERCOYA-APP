@@ -44,9 +44,9 @@ type SpainMapProps = {
 };
 
 export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, title, showCities = true, showVehicleCount = true, language = "es" }: SpainMapProps) {
-  const labels = { es: { pickup: "Tu punto de recogida", title: "TAXIYA · ESPAÑA", coverage: "{labels.coverage}", gps: "GPS del conductor", locate: "◎ Mi ubicación", locating: "Localizando…", mapError: "No se pudo cargar el mapa. Comprueba la conexión e inténtalo de nuevo.", location: "Activa la ubicación del teléfono para centrar el mapa.", marked: "Tu ubicación está marcada en el mapa.", denied: "No se pudo obtener la ubicación. Comprueba los permisos del navegador.", marker: "Tu ubicación", zone: "Zona inicial TAXIYA", available: "disponible", nearby: "vehículos disponibles cerca" }, en: { pickup: "Your pickup point", title: "TAXIYA · SPAIN", coverage: "Launch coverage · 16 provinces", gps: "Driver GPS", locate: "◎ My location", locating: "Locating…", mapError: "Could not load the map. Check your connection and try again.", location: "Enable your phone location to center the map.", marked: "Your location is marked on the map.", denied: "Could not get your location. Check browser permissions.", marker: "Your location", zone: "TAXIYA launch area", available: "available", nearby: "nearby vehicles available" }, ru: { pickup: "Место подачи", title: "TAXIYA · ИСПАНИЯ", coverage: "Стартовое покрытие · 16 провинций", gps: "GPS водителя", locate: "◎ Моё местоположение", locating: "Определяем…", mapError: "Не удалось загрузить карту. Проверьте соединение.", location: "Включите геолокацию телефона, чтобы центрировать карту.", marked: "Ваше местоположение отмечено на карте.", denied: "Не удалось определить местоположение. Проверьте разрешения браузера.", marker: "Ваше местоположение", zone: "Стартовая зона TAXIYA", available: "свободен", nearby: "машин рядом" }, fr: { pickup: "Votre point de prise en charge", title: "TAXIYA · ESPAGNE", coverage: "Couverture initiale · 16 provinces", gps: "GPS du chauffeur", locate: "◎ Ma position", locating: "Localisation…", mapError: "Impossible de charger la carte. Vérifiez votre connexion.", location: "Activez la localisation du téléphone pour centrer la carte.", marked: "Votre position est indiquée sur la carte.", denied: "Position indisponible. Vérifiez les autorisations du navigateur.", marker: "Votre position", zone: "Zone de lancement TAXIYA", available: "disponible", nearby: "véhicules à proximité" } }[language];
-  pickupLabel = pickupLabel || labels.pickup;
-  title = title || labels.title;
+  const labels = { es: { pickup: "Tu punto de recogida", title: "TAXIYA · ESPAÑA", coverage: "Cobertura inicial · 16 provincias", gps: "GPS del conductor", locate: "◎ Mi ubicación", locating: "Localizando…", mapError: "No se pudo cargar el mapa. Comprueba la conexión e inténtalo de nuevo.", location: "Activa la ubicación del teléfono para centrar el mapa.", marked: "Tu ubicación está marcada en el mapa.", denied: "No se pudo obtener la ubicación. Comprueba los permisos del navegador.", marker: "Tu ubicación", zone: "Zona inicial TAXIYA", available: "disponible", nearby: "vehículos disponibles cerca" }, en: { pickup: "Your pickup point", title: "TAXIYA · SPAIN", coverage: "Launch coverage · 16 provinces", gps: "Driver GPS", locate: "◎ My location", locating: "Locating…", mapError: "Could not load the map. Check your connection and try again.", location: "Enable your phone location to center the map.", marked: "Your location is marked on the map.", denied: "Could not get your location. Check browser permissions.", marker: "Your location", zone: "TAXIYA launch area", available: "available", nearby: "nearby vehicles available" }, ru: { pickup: "Место подачи", title: "TAXIYA · ИСПАНИЯ", coverage: "Стартовое покрытие · 16 провинций", gps: "GPS водителя", locate: "◎ Моё местоположение", locating: "Определяем…", mapError: "Не удалось загрузить карту. Проверьте соединение.", location: "Включите геолокацию телефона, чтобы центрировать карту.", marked: "Ваше местоположение отмечено на карте.", denied: "Не удалось определить местоположение. Проверьте разрешения браузера.", marker: "Ваше местоположение", zone: "Стартовая зона TAXIYA", available: "свободен", nearby: "машин рядом" }, fr: { pickup: "Votre point de prise en charge", title: "TAXIYA · ESPAGNE", coverage: "Couverture initiale · 16 provinces", gps: "GPS du chauffeur", locate: "◎ Ma position", locating: "Localisation…", mapError: "Impossible de charger la carte. Vérifiez votre connexion.", location: "Activez la localisation du téléphone pour centrer la carte.", marked: "Votre position est indiquée sur la carte.", denied: "Position indisponible. Vérifiez les autorisations du navigateur.", marker: "Votre position", zone: "Zone de lancement TAXIYA", available: "disponible", nearby: "véhicules à proximité" } }[language];
+  const displayPickupLabel = pickupLabel || labels.pickup;
+  const displayTitle = title || labels.title;
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const vehicleMarkers = useRef<LeafletMarker[]>([]);
@@ -103,7 +103,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
       userLocationMarker.current?.remove();
       userLocationMarker.current = null;
     };
-  }, []);
+  }, [labels.mapError, labels.zone, showCities]);
 
   useEffect(() => {
     if (!mapReady || !map.current || !window.L) return;
@@ -123,12 +123,12 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
       pickupMarker.current?.remove();
       pickupMarker.current = window.L.circleMarker([pickup.latitude, pickup.longitude], {
         radius: 10, color: "#ffffff", fillColor: "#F1BF00", fillOpacity: 1,
-      }).addTo(map.current).bindPopup(pickupLabel);
+      }).addTo(map.current).bindPopup(displayPickupLabel);
     } else {
       pickupMarker.current?.remove();
       pickupMarker.current = null;
     }
-  }, [mapReady, vehicles, pickup, pickupLabel, showCities]);
+  }, [mapReady, vehicles, pickup, displayPickupLabel, showCities, labels.available]);
 
   function locate() {
     if (!navigator.geolocation || !map.current || !window.L) {
@@ -162,15 +162,15 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
     <section className="relative overflow-hidden rounded-[2rem] border border-[#F1BF00] bg-white p-3 shadow-[0_25px_70px_-35px_rgba(135,15,22,0.22)]">
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#AA151B]">{title}</p>
-          {showCities && <p className="text-sm font-extrabold text-[#28191A]">Cobertura inicial · 16 provincias</p>}
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#AA151B]">{displayTitle}</p>
+          {showCities && <p className="text-sm font-extrabold text-[#28191A]">{labels.coverage}</p>}
         </div>
         <button type="button" onClick={locate} disabled={locating} className="rounded-xl bg-[#AA151B] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">
           {locating ? labels.locating : labels.locate}
         </button>
       </div>
       <div ref={element} className="h-[420px] w-full rounded-2xl bg-[#FFF4C2] sm:h-[520px]" aria-label="Mapa interactivo de España" />
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#625B5B]" role="status">{status}</p>{showVehicleCount && <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#64766f]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales · <span className="h-2.5 w-2.5 rounded-full bg-[#F1BF00]" /> {vehicles.length} {labels.nearby}</span>}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#625B5B]" role="status">{status}</p>{showVehicleCount && <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#625B5B]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales · <span className="h-2.5 w-2.5 rounded-full bg-[#F1BF00]" /> {vehicles.length} {labels.nearby}</span>}</div>
     </section>
   );
 }
