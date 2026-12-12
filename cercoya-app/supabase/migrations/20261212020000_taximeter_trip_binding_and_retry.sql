@@ -23,7 +23,9 @@ begin
        or old.assigned_vehicle_id is distinct from new.assigned_vehicle_id then
       update public.taximeter_devices
          set active_trip_id = new.id, updated_at = now()
-       where vehicle_id = new.assigned_vehicle_id and is_active = true;
+       where vehicle_id = new.assigned_vehicle_id
+         and is_active = true
+         and (active_trip_id is null or active_trip_id = new.id);
     end if;
   end if;
   return new;
