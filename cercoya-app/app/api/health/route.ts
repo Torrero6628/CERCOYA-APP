@@ -51,7 +51,7 @@ export async function GET() {
   let supabaseReachable = false;
   if (serviceAccess) {
     try {
-      const probe = await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\\/$/, "") + "/rest/v1/profiles?select=id&limit=1", {
+      const probe = await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\/$/, "") + "/rest/v1/profiles?select=id&limit=1", {
         headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!, Authorization: "Bearer " + process.env.SUPABASE_SERVICE_ROLE_KEY! },
         cache: "no-store",
       });
