@@ -87,7 +87,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const access = await authorize(request);
-  if ("error" in access) return fail(access.error, access.status);
+  if ("error" in access && typeof access.error === "string") return fail(access.error, access.status ?? 500);
   const { cfg } = access;
   try {
     const body = await request.json() as {
