@@ -3,9 +3,9 @@
 import { getTaxiyaSession } from "@/lib/taxiya-session";
 import { launchProvinces as spanishProvinces } from "@/lib/spanish-coverage";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import SpainMap from "./components/SpainMap";
+import SpainMap, { type NearbyVehicleMarker } from "./components/SpainMap";
 
 type Service = "taxi" | "vtc";
 type Tab = "ride" | "driver";
@@ -103,10 +103,41 @@ export default function Home() {
   const [pickupProvince, setPickupProvince] = useState("");
   const [destination, setDestination] = useState("");
   const [pickupCoordinates, setPickupCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [nearbyVehicles, setNearbyVehicles] = useState<NearbyVehicleMarker[]>([]);
   const [locationBusy, setLocationBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const t = copy[language];
+
+  useEffect(() => {
+    if (!pickupCoordinates || !pickupProvince) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      const session = await getTaxiyaSession();
+      if (!session) { setNearbyVehicles([]); return; }
+      try {
+        const params = new URLSearchParams({
+          lat: String(pickupCoordinates.latitude),
+          lng: String(pickupCoordinates.longitude),
+          province: pickupProvince,
+          service,
+        });
+        const response = await fetch("/api/vehicles/nearby?" + params.toString(), {
+          headers: { Authorization: "Bearer " + session.access_token },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const result = await response.json() as { vehicles?: NearbyVehicleMarker[] };
+        if (!controller.signal.aborted) setNearbyVehicles(response.ok ? result.vehicles || [] : []);
+      } catch {
+        if (!controller.signal.aborted) setNearbyVehicles([]);
+      }
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [pickupCoordinates, pickupProvince, service]);
 
   function capturePickupLocation() {
     if (!navigator.geolocation) {
@@ -117,6 +148,7 @@ export default function Home() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setPickupCoordinates({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+        setNearbyVehicles([]);
         setLocationBusy(false);
         setNotice(language === "ru" ? "Координаты подачи получены. Проверь, что адрес указан правильно." : language === "fr" ? "Position obtenue. Vérifiez que l’adresse de prise en charge est correcte." : language === "en" ? "Pickup coordinates captured. Make sure the pickup address is correct." : "Ubicación obtenida. Comprueba que la dirección de recogida sea correcta.");
       },
@@ -271,7 +303,7 @@ export default function Home() {
                   </button>
                 </div>
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
-                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
+                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNearbyVehicles([]); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
                 <label htmlFor="pickupProvince" className="mb-2 block text-sm font-bold">{t.pickupProvince}</label>
                 <select id="pickupProvince" required value={pickupProvince} onChange={(e) => { setPickupProvince(e.target.value); setPickupCoordinates(null); setNotice(""); }} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10"><option value="">{t.pickupProvincePh}</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select>
                 <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#E8C8A6] px-3 py-2 text-xs font-bold text-[#AA151B] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
@@ -300,7 +332,7 @@ export default function Home() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[590px]">
-          <SpainMap />
+          <SpainMap vehicles={nearbyVehicles} pickup={pickupCoordinates} />
         </div>
       </section>
 
