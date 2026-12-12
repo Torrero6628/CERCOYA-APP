@@ -273,7 +273,7 @@ export default function Home() {
         </a>
         <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1 sm:order-none sm:w-auto">
           {(["es", "en", "ru", "fr"] as const).map((code) => (
-            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#F1BF00] text-[#AA151B]" : "text-[#625B5B] hover:bg-[#FFF4C2]"}`}>
+            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#F1BF00] text-[#AA151B]" : "text-[#625B5B] hover:bg-[#F1BF00]"}`}>
               {code}
             </button>
           ))}
@@ -298,7 +298,7 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg leading-8 text-[#625B5B]">{t.intro}</p>
 
           <div className="mt-9 max-w-xl rounded-[2rem] border border-[#F2E7E3] bg-white p-5 shadow-[0_24px_70px_-35px_rgba(170,21,27,0.22)] sm:p-7">
-            <div className="mb-6 flex rounded-2xl bg-[#FFF4C2] p-1.5">
+            <div className="mb-6 flex rounded-2xl bg-[#F1BF00] p-1.5">
               <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#F1BF00] text-[#AA151B] shadow" : "text-[#625B5B]"}`}>{t.rideTab}</button>
               <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#F1BF00] text-[#AA151B] shadow" : "text-[#625B5B]"}`}>{t.driverTab}</button>
             </div>
@@ -307,10 +307,10 @@ export default function Home() {
               <form onSubmit={requestRide}>
                 <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.13em] text-[#625B5B]">{t.serviceLabel}</p>
                 <div className="mb-5 grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => { setService("taxi"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "taxi" ? "border-[#AA151B] bg-[#FFF4C2] ring-1 ring-[#AA151B]" : "border-[#F2E7E3] hover:border-[#F1BF00]"}`}>
+                  <button type="button" onClick={() => { setService("taxi"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "taxi" ? "border-[#AA151B] bg-[#F1BF00] ring-1 ring-[#AA151B]" : "border-[#F2E7E3] hover:border-[#F1BF00]"}`}>
                     <span className="text-2xl">🚕</span><span className="mt-2 block font-extrabold">Taxi</span><span className="mt-1 block text-xs text-[#625B5B]">{t.taxiSub}</span>
                   </button>
-                  <button type="button" onClick={() => { setService("vtc"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "vtc" ? "border-[#AA151B] bg-[#FFF4C2] ring-1 ring-[#AA151B]" : "border-[#F2E7E3] hover:border-[#F1BF00]"}`}>
+                  <button type="button" onClick={() => { setService("vtc"); setNotice(""); }} className={`rounded-2xl border p-4 text-left transition ${service === "vtc" ? "border-[#AA151B] bg-[#F1BF00] ring-1 ring-[#AA151B]" : "border-[#F2E7E3] hover:border-[#F1BF00]"}`}>
                     <span className="text-2xl">🚘</span><span className="mt-2 block font-extrabold">VTC</span><span className="mt-1 block text-xs text-[#625B5B]">{t.vtcSub}</span>
                   </button>
                 </div>
@@ -324,17 +324,17 @@ export default function Home() {
                 <input id="destination" required maxLength={300} value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
                 <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white shadow-lg shadow-red-900/20 transition hover:-translate-y-0.5 hover:bg-[#870F16] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
                 <div className="mt-3 flex items-center justify-center gap-4 text-sm font-bold"><a href="/login" className="text-[#AA151B] hover:underline">{t.login}</a><a href="/register" className="text-[#AA151B] hover:underline">{language === "ru" ? "Создать аккаунт" : language === "fr" ? "Créer un compte" : language === "en" ? "Create account" : "Crear cuenta"}</a><a href="/trips" className="text-[#AA151B] hover:underline">{t.myTrips}</a><a href="/driver" className="text-[#AA151B] hover:underline">{language === "ru" ? "Кабинет водителя" : language === "fr" ? "Espace chauffeur" : language === "en" ? "Driver dashboard" : "Panel conductor"}</a></div>
-                {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
+                {notice && <p role="status" className="mt-4 rounded-xl bg-[#F1BF00] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </form>
             ) : (
               <div>
-                <div className="rounded-2xl bg-[#FFF4C2] p-5">
+                <div className="rounded-2xl bg-[#F1BF00] p-5">
                   <p className="text-lg font-extrabold">{t.driverTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-[#625B5B]">{t.driverText}</p>
                 </div>
                 <a href="/register" className="mt-5 block w-full rounded-xl bg-[#AA151B] px-5 py-4 text-center font-extrabold text-white transition hover:bg-[#870F16]">{t.driverCta} →</a>
                 <p className="mt-3 text-center text-xs text-[#625B5B]">{t.driverNote}</p>
-                {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
+                {notice && <p role="status" className="mt-4 rounded-xl bg-[#F1BF00] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </div>
             )}
           </div>
