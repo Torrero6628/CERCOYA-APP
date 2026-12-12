@@ -15,10 +15,16 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "es",
     icons: [
       {
-        src: "/taxiya-icon.svg",
-        sizes: "any",
+        src: "/taxiya-icon-192.svg",
+        sizes: "192x192",
         type: "image/svg+xml",
         purpose: "any",
+      },
+      {
+        src: "/taxiya-icon-512.svg",
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "any maskable",
       },
     ],
   };
