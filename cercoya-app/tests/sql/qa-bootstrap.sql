@@ -20,6 +20,7 @@ create table public.vehicles (
   service_type text not null check (service_type in ('taxi','vtc')),
   plate_number text not null,
   is_available boolean not null default false,
+  is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
