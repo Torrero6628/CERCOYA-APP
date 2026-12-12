@@ -8,10 +8,10 @@ const spanishProvinces = ["Alicante","Almería","Barcelona","Cádiz","Castellón
 
 
 const words = {
-  es: { title: "Únete a TAXIYA", subtitle: "Una cuenta para moverte o conducir por España.", passenger: "Pasajero", driver: "Conductor", name: "Nombre completo", phone: "Teléfono", email: "Correo electrónico", password: "Contraseña (mínimo 8 caracteres)", city: "Ciudad", service: "Tipo de servicio", taxi: "Taxi", vtc: "VTC", make: "Marca del vehículo", model: "Modelo", plate: "Matrícula", permit: "Referencia de licencia / autorización", serviceProvince: "Provincia donde está autorizada la licencia", submit: "Crear cuenta", back: "Volver al inicio", missing: "Completa todos los campos obligatorios.", config: "Falta configurar Supabase. Añade NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local.", success: "Cuenta creada. Revisa tu correo para confirmar el registro.", signed: "Cuenta creada y vehículo enviado para verificación.", error: "No se pudo completar el registro." },
-  en: { title: "Join TAXIYA", subtitle: "One account to ride or drive across Spain.", passenger: "Passenger", driver: "Driver", name: "Full name", phone: "Phone", email: "Email address", password: "Password (at least 8 characters)", city: "City", service: "Service type", taxi: "Taxi", vtc: "VTC", make: "Vehicle make", model: "Model", plate: "License plate", permit: "Licence / permit reference", serviceProvince: "Province covered by the vehicle permit", submit: "Create account", back: "Back to home", missing: "Please complete all required fields.", config: "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.", success: "Account created. Check your email to confirm registration.", signed: "Account created and vehicle submitted for verification.", error: "Registration could not be completed." },
-  ru: { title: "Присоединяйся к TAXIYA", subtitle: "Один аккаунт для поездок и работы водителем по Испании.", passenger: "Пассажир", driver: "Водитель", name: "Имя и фамилия", phone: "Телефон", email: "Электронная почта", password: "Пароль (минимум 8 символов)", city: "Город", service: "Тип услуги", taxi: "Такси", vtc: "VTC", make: "Марка автомобиля", model: "Модель", plate: "Госномер", permit: "Номер лицензии / разрешения", serviceProvince: "Провинция действия лицензии", submit: "Создать аккаунт", back: "На главную", missing: "Заполни обязательные поля.", config: "Supabase пока не настроен. Добавь NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY в .env.local.", success: "Аккаунт создан. Проверь почту и подтверди регистрацию.", signed: "Аккаунт создан, автомобиль отправлен на проверку.", error: "Не удалось завершить регистрацию." },
-  fr: { title: "Rejoindre TAXIYA", subtitle: "Un compte pour voyager ou conduire partout en Espagne.", passenger: "Passager", driver: "Chauffeur", name: "Nom complet", phone: "Téléphone", email: "Adresse e-mail", password: "Mot de passe (8 caractères minimum)", city: "Ville", service: "Type de service", taxi: "Taxi", vtc: "VTC", make: "Marque du véhicule", model: "Modèle", plate: "Immatriculation", permit: "Référence de licence / autorisation", serviceProvince: "Province couverte par l’autorisation", submit: "Créer un compte", back: "Retour à l'accueil", missing: "Veuillez remplir les champs obligatoires.", config: "Supabase n'est pas configuré. Ajoutez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY dans .env.local.", success: "Compte créé. Vérifiez votre e-mail pour confirmer l'inscription.", signed: "Compte créé et véhicule envoyé pour vérification.", error: "L'inscription n'a pas abouti." },
+  es: { title: "Únete a TAXIYA", subtitle: "Una cuenta para moverte o conducir por España.", passenger: "Pasajero", driver: "Conductor", name: "Nombre completo", phone: "Teléfono", email: "Correo electrónico", password: "Contraseña (mínimo 8 caracteres)", city: "Ciudad", service: "Tipo de servicio", taxi: "Taxi", vtc: "VTC", make: "Marca del vehículo", model: "Modelo", plate: "Matrícula", permit: "Referencia de licencia / autorización", serviceProvince: "Provincia donde está autorizada la licencia", submit: "Crear cuenta", back: "Volver al inicio", missing: "Completa todos los campos obligatorios.", config: "Falta configurar Supabase. Añade NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local.", success: "Cuenta creada. Revisa tu correo para confirmar el registro.", signed: "Cuenta creada y vehículo enviado para verificación.", error: "No se pudo completar el registro.", cardLater: "Tu cuenta se ha creado, pero no se pudo abrir ahora la configuración de la tarjeta. Puedes continuar e iniciar sesión; podrás añadir la tarjeta más tarde." },
+  en: { title: "Join TAXIYA", subtitle: "One account to ride or drive across Spain.", passenger: "Passenger", driver: "Driver", name: "Full name", phone: "Phone", email: "Email address", password: "Password (at least 8 characters)", city: "City", service: "Service type", taxi: "Taxi", vtc: "VTC", make: "Vehicle make", model: "Model", plate: "License plate", permit: "Licence / permit reference", serviceProvince: "Province covered by the vehicle permit", submit: "Create account", back: "Back to home", missing: "Please complete all required fields.", config: "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.", success: "Account created. Check your email to confirm registration.", signed: "Account created and vehicle submitted for verification.", error: "Registration could not be completed.", cardLater: "Your account was created, but card setup could not be opened now. You can continue and sign in; you can add a card later." },
+  ru: { title: "Присоединяйся к TAXIYA", subtitle: "Один аккаунт для поездок и работы водителем по Испании.", passenger: "Пассажир", driver: "Водитель", name: "Имя и фамилия", phone: "Телефон", email: "Электронная почта", password: "Пароль (минимум 8 символов)", city: "Город", service: "Тип услуги", taxi: "Такси", vtc: "VTC", make: "Марка автомобиля", model: "Модель", plate: "Госномер", permit: "Номер лицензии / разрешения", serviceProvince: "Провинция действия лицензии", submit: "Создать аккаунт", back: "На главную", missing: "Заполни обязательные поля.", config: "Supabase пока не настроен. Добавь NEXT_PUBLIC_SUPABASE_URL и NEXT_PUBLIC_SUPABASE_ANON_KEY в .env.local.", success: "Аккаунт создан. Проверь почту и подтверди регистрацию.", signed: "Аккаунт создан, автомобиль отправлен на проверку.", error: "Не удалось завершить регистрацию.", cardLater: "Аккаунт создан, но сейчас не удалось открыть добавление карты. Можешь продолжить и войти в аккаунт; карту добавишь позже." },
+  fr: { title: "Rejoindre TAXIYA", subtitle: "Un compte pour voyager ou conduire partout en Espagne.", passenger: "Passager", driver: "Chauffeur", name: "Nom complet", phone: "Téléphone", email: "Adresse e-mail", password: "Mot de passe (8 caractères minimum)", city: "Ville", service: "Type de service", taxi: "Taxi", vtc: "VTC", make: "Marque du véhicule", model: "Modèle", plate: "Immatriculation", permit: "Référence de licence / autorisation", serviceProvince: "Province couverte par l’autorisation", submit: "Créer un compte", back: "Retour à l'accueil", missing: "Veuillez remplir les champs obligatoires.", config: "Supabase n'est pas configuré. Ajoutez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY dans .env.local.", success: "Compte créé. Vérifiez votre e-mail pour confirmer l'inscription.", signed: "Compte créé et véhicule envoyé pour vérification.", error: "L'inscription n'a pas abouti.", cardLater: "Votre compte a été créé, mais la configuration de la carte est indisponible pour le moment. Vous pouvez continuer et vous connecter ; vous pourrez ajouter la carte plus tard." },
 } as const;
 
 export default function RegisterPage() {
@@ -65,21 +65,25 @@ export default function RegisterPage() {
       if (result.access_token && result.user?.id) {
         localStorage.setItem("taxiya_session", JSON.stringify({ access_token: result.access_token, refresh_token: result.refresh_token, user_id: result.user.id, expires_at: result.expires_at }));
         if (role === "passenger") {
-          const card = await fetch("/api/stripe/setup-card", {
-            method: "POST",
-            headers: { Authorization: "Bearer " + result.access_token },
-          });
-          const cardResult = await card.json() as { url?: string; card_ready?: boolean; error?: string };
-          if (!card.ok) throw new Error(cardResult.error || t.error);
-          if (cardResult.url) {
-            window.location.assign(cardResult.url);
-            return;
+          try {
+            const card = await fetch("/api/stripe/setup-card", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + result.access_token },
+            });
+            const cardResult = await card.json().catch(() => ({})) as { url?: string; card_ready?: boolean; error?: string };
+            if (card.ok && cardResult.url) {
+              window.location.assign(cardResult.url);
+              return;
+            }
+            if (card.ok && cardResult.card_ready) {
+              window.location.assign("/");
+              return;
+            }
+          } catch {
+            // Account creation has already succeeded; card setup must not undo registration.
           }
-          if (cardResult.card_ready) {
-            window.location.assign("/");
-            return;
-          }
-          throw new Error(cardResult.error || t.error);
+          setMessage(t.cardLater);
+          return;
         }
         window.location.assign("/");
         return;
