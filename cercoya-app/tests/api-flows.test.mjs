@@ -614,6 +614,7 @@ test("Health endpoint reports legal and regional launch blockers instead of clai
     assert.equal(result.status, "ok");
     assert.equal(result.launchConfigurationComplete, false);
     assert.ok(result.launchBlockers.some((item) => item.includes("TAXIYA_LEGAL_ENTITY_NAME")));
+    assert.ok(result.launchBlockers.some((item) => item.includes("TAXIYA_CANCELLATION_FEE_APPROVED")));
     assert.ok(result.launchBlockers.some((item) => item.includes("VTC_TARIFFS_JSON")));
     assert.equal(result.features.pickupProvinceVerification, true);
   } finally {
@@ -634,6 +635,7 @@ test("Health endpoint only clears configuration gate when all 16 VTC tariffs and
     TAXIYA_PRIVACY_POLICY_VERSION: "1.0",
     TAXIYA_TERMS_VERSION: "1.0",
     TAXIYA_LEGAL_REVIEW_APPROVED: "true",
+    TAXIYA_CANCELLATION_FEE_APPROVED: "true",
     VTC_TARIFFS_JSON: JSON.stringify(tariffs),
   });
   try {
