@@ -81,6 +81,22 @@ Añade las variables en Vercel para Production, Preview y Development según cor
 - Cada decisión guarda administrador, fecha, notas y lista de comprobación en la base de datos.
 - La aprobación administrativa no sustituye la comprobación legal de todos los documentos y requisitos específicos de cada provincia. El registro de un taxímetro no implica que exista una conexión física o certificada con el fabricante: esa integración debe probarse con el instalador autorizado.
 
+## Control de lanzamiento
+
+`/api/health` informa de las funciones configuradas y de los bloqueos pendientes. No basta con que responda HTTP 200: `launchConfigurationComplete` debe ser true y `launchBlockers` debe estar vacío antes de habilitar el lanzamiento público. El estado legal solo puede marcarse como aprobado después de revisión jurídica real.
+
+Variables legales obligatorias antes del lanzamiento:
+
+```env
+TAXIYA_LEGAL_ENTITY_NAME=
+TAXIYA_LEGAL_NIF=
+TAXIYA_LEGAL_ADDRESS=
+TAXIYA_LEGAL_EMAIL=
+TAXIYA_PRIVACY_POLICY_VERSION=
+TAXIYA_TERMS_VERSION=
+TAXIYA_LEGAL_REVIEW_APPROVED=false
+```
+
 ## Documentación de lanzamiento
 
 - Requisitos legales y regulatorios pendientes: `docs/LEGAL_AND_REGULATORY_READINESS.md`.
