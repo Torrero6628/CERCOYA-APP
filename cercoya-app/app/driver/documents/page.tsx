@@ -3,7 +3,7 @@
 import { getTaxiyaSession } from "@/lib/taxiya-session";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 type Vehicle = { id: string; service_type: "taxi" | "vtc"; make: string; model: string; plate_number: string; verification_status: string };
 type DriverDocument = { id: string; vehicle_id: string | null; document_type: string; review_status: "pending" | "approved" | "rejected"; review_notes: string | null; created_at: string };
@@ -43,7 +43,7 @@ export default function DriverDocumentsPage() {
   const [message, setMessage] = useState("");
   const t = labels[language];
 
-  async function loadDocuments() {
+  const loadDocuments = useCallback(async () => {
     const session = await getTaxiyaSession();
     const token = session?.access_token || "";
     if (!token) { setMessage(t.login); setLoading(false); return; }
@@ -60,12 +60,12 @@ export default function DriverDocumentsPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [t]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => { void loadDocuments(); });
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [loadDocuments]);
 
   const selectedVehicle = vehicles.find((vehicle) => vehicle.id === vehicleId);
   const availableTypes = [
