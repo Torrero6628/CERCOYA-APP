@@ -3,10 +3,10 @@
 import { useState, type FormEvent } from "react";
 
 const messages = {
-  es: { title: "Inicia sesión", email: "Correo electrónico", password: "Contraseña", submit: "Entrar", back: "Volver a TAXIYA", missing: "Introduce tu correo y contraseña.", error: "No se pudo iniciar sesión.", success: "Sesión iniciada. Ya puedes solicitar un viaje." },
-  en: { title: "Sign in", email: "Email address", password: "Password", submit: "Sign in", back: "Back to TAXIYA", missing: "Enter your email and password.", error: "Could not sign in.", success: "Signed in. You can now request a ride." },
-  ru: { title: "Вход в аккаунт", email: "Электронная почта", password: "Пароль", submit: "Войти", back: "На главную TAXIYA", missing: "Введи почту и пароль.", error: "Не удалось войти.", success: "Вход выполнен. Теперь можно заказать поездку." },
-  fr: { title: "Connexion", email: "Adresse e-mail", password: "Mot de passe", submit: "Se connecter", back: "Retour à TAXIYA", missing: "Saisissez votre e-mail et votre mot de passe.", error: "Connexion impossible.", success: "Connexion réussie. Vous pouvez demander un trajet." },
+  es: { title: "Inicia sesión", email: "Correo electrónico", password: "Contraseña", submit: "Entrar", back: "Volver a TAXIYA", missing: "Introduce tu correo y contraseña.", error: "No se pudo iniciar sesión.", success: "Sesión iniciada. Ya puedes solicitar un viaje.", cardLater: "Has iniciado sesión, pero ahora no se pudo abrir la configuración de la tarjeta. Puedes añadirla más tarde." },
+  en: { title: "Sign in", email: "Email address", password: "Password", submit: "Sign in", back: "Back to TAXIYA", missing: "Enter your email and password.", error: "Could not sign in.", success: "Signed in. You can now request a ride.", cardLater: "You are signed in, but card setup could not be opened now. You can add your card later." },
+  ru: { title: "Вход в аккаунт", email: "Электронная почта", password: "Пароль", submit: "Войти", back: "На главную TAXIYA", missing: "Введи почту и пароль.", error: "Не удалось войти.", success: "Вход выполнен. Теперь можно заказать поездку.", cardLater: "Вход выполнен, но сейчас не удалось открыть настройку карты. Её можно добавить позже." },
+  fr: { title: "Connexion", email: "Adresse e-mail", password: "Mot de passe", submit: "Se connecter", back: "Retour à TAXIYA", missing: "Saisissez votre e-mail et votre mot de passe.", error: "Connexion impossible.", success: "Connexion réussie. Vous pouvez demander un trajet.", cardLater: "Vous êtes connecté, mais la configuration de la carte est indisponible pour le moment. Vous pourrez l’ajouter plus tard." },
 } as const;
 
 export default function LoginPage() {
@@ -54,8 +54,8 @@ export default function LoginPage() {
           return;
         }
       } else if (cardResponse.status !== 403) {
-        const cardError = await cardResponse.json().catch(() => ({})) as { error?: string };
-        throw new Error(cardError.error || "Could not open secure card setup.");
+        setMessage(t.cardLater);
+        return;
       }
       setMessage(t.success);
       window.location.assign("/");
