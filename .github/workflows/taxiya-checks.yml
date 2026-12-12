@@ -51,3 +51,37 @@ jobs:
       - name: Build Next.js app
         working-directory: cercoya-app
         run: npm run build
+
+  database-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the exact tested source archive
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \
+            --output /tmp/taxiya-source.zip
+          mkdir -p /tmp/taxiya-source
+          unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
+          source_root="$(find /tmp/taxiya-source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          cp -a "$source_root/." "$GITHUB_WORKSPACE/"
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start clean local Supabase stack
+        working-directory: cercoya-app
+        run: supabase start
+      - name: Replay every migration against a clean database
+        working-directory: cercoya-app
+        run: supabase db reset --local
+      - name: Verify database schema, commission, GPS and security invariants
+        working-directory: cercoya-app
+        run: supabase db query --local -f tests/sql/verify-invariants.sql
+      - name: Stop local Supabase stack
+        if: always()
+        working-directory: cercoya-app
+        run: supabase stop --no-backup
