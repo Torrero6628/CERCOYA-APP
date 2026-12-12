@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { getTaxiyaSession } from "@/lib/taxiya-session";
 
@@ -18,7 +18,7 @@ export default function AdminTaximetersPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     const session = await getTaxiyaSession();
     if (!session) { setMessage("Inicia sesión con la cuenta administradora."); setLoading(false); return; }
     try {
@@ -35,12 +35,12 @@ export default function AdminTaximetersPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => { void load(); });
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [load]);
 
   async function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
