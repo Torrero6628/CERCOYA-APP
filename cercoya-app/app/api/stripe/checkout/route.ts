@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { PLATFORM_COMMISSION_BPS } from "@/lib/service-policy";
 
 const stripeApi = "https://api.stripe.com/v1";
 
@@ -88,7 +89,6 @@ export async function POST(request: Request) {
     }
 
     const amount = Math.round(trip.final_fare_cents);
-    const PLATFORM_COMMISSION_BPS = 1000;
     const fee = Math.round(amount * PLATFORM_COMMISSION_BPS / 10000);
     const payout = amount - fee;
     if (trip.platform_fee_cents !== null && trip.platform_fee_cents !== fee) {
