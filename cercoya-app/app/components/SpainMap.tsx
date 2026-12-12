@@ -53,9 +53,11 @@ export default function SpainMap({ vehicles = [], pickup = null }: SpainMapProps
       if (cancelled || !element.current || !window.L || map.current) return;
       const leaflet = window.L;
       const instance = leaflet.map(element.current, { scrollWheelZoom: false }).setView([40.1, -3.7], 5.7);
-      leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      const tileUrl = process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+      const tileAttribution = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+      leaflet.tileLayer(tileUrl, {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: tileAttribution,
       }).addTo(instance);
       cities.forEach((city) => {
         leaflet.circleMarker(city.point, {
