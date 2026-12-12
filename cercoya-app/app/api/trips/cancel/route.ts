@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const cancelled = await fetch(supabaseUrl + "/rest/v1/rpc/cancel_my_trip_request", {
       method: "POST",
       headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_trip_id: body.trip_id, p_passenger_id: user.id }), cache: "no-store",
+      body: JSON.stringify({ p_trip_id: body.trip_id, p_passenger_id: user.id, p_apply_cancellation_fee: process.env.TAXIYA_CANCELLATION_FEE_APPROVED?.trim().toLowerCase() === "true" }), cache: "no-store",
     });
     if (!cancelled.ok) {
       const error = await cancelled.json().catch(() => ({})) as { message?: string };
