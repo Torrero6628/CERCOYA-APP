@@ -49,7 +49,7 @@ NEXT_PUBLIC_APP_URL=
 TAXIYA_ADMIN_EMAILS=
 ```
 
-Algunas funciones avanzadas de cotización VTC también requieren:
+Para habilitar cotizaciones VTC en producción, las tres variables siguientes son obligatorias:
 
 ```env
 TAXIYA_QUOTE_SIGNING_SECRET=
@@ -57,7 +57,14 @@ GOOGLE_MAPS_SERVER_API_KEY=
 VTC_TARIFFS_JSON=
 ```
 
-Añade las variables en Vercel para Production, Preview y Development según corresponda. `TAXIYA_ADMIN_EMAILS` es una lista separada por comas de correos verificados autorizados para revisar documentos y vehículos. Nunca publiques claves secretas en Git ni en el navegador. `SUPABASE_SERVICE_ROLE_KEY`, las claves de Stripe y los secretos de firma son exclusivamente del servidor.
+Añade las variables en Vercel para Production, Preview y Development según corresponda. `TAXIYA_ADMIN_EMAILS` es una lista separada por comas de correos verificados autorizados para revisar documentos, vehículos, taxímetros y reembolsos. `TAXIYA_QUOTE_SIGNING_SECRET` debe tener al menos 32 caracteres aleatorios. `VTC_TARIFFS_JSON` debe incluir tarifas aprobadas para cada provincia de lanzamiento; sin ellas, las cotizaciones VTC se rechazan de forma segura. Nunca publiques claves secretas en Git ni en el navegador. `SUPABASE_SERVICE_ROLE_KEY`, las claves de Stripe y los secretos de firma son exclusivamente del servidor.
+
+## Mapas y disponibilidad
+
+- El mapa muestra las 16 capitales provinciales y, tras confirmar el GPS y la provincia, vehículos activos disponibles dentro de 15 km.
+- Las ubicaciones de vehículos se redondean antes de enviarse al pasajero para no revelar la posición exacta del conductor; los marcadores se actualizan cada 20 segundos.
+- El GPS del conductor se actualiza mientras su panel permanece abierto y el vehículo está conectado. No hay seguimiento en segundo plano con la aplicación cerrada.
+- El mapa utiliza Leaflet y los mosaicos públicos de OpenStreetMap; antes de escalar el tráfico comercial debe contratarse o desplegarse un proveedor de mosaicos adecuado y respetar sus condiciones de uso.
 
 ## Documentación de conductores
 
@@ -66,6 +73,7 @@ Añade las variables en Vercel para Production, Preview y Development según cor
 - El panel administrativo de revisión está en `/admin/verification` y solo admite correos incluidos en `TAXIYA_ADMIN_EMAILS`.
 - El registro de taxímetros está en `/admin/taximeters`; el secreto HMAC se genera una sola vez y debe configurarse en un gateway compatible.
 - Los reembolsos completos están en `/admin/payments`; el backend solicita también la reversión de la transferencia Connect y la devolución proporcional de la comisión. Los reembolsos parciales externos se sincronizan mediante el webhook de Stripe.
+- Configura el endpoint de Stripe para estos eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `setup_intent.succeeded` y `charge.refunded`.
 - Antes de activar un vehículo se deben aprobar identidad, permiso de conducir, permiso Taxi (`taxi_license`) o autorización VTC (`vtc_authorization`), permiso de circulación, seguro e ITV; además, el administrador confirma los requisitos territoriales aplicables.
 - Cada decisión guarda administrador, fecha, notas y lista de comprobación en la base de datos.
 - La aprobación administrativa no sustituye la comprobación legal de todos los documentos y requisitos específicos de cada provincia. El registro de un taxímetro no implica que exista una conexión física o certificada con el fabricante: esa integración debe probarse con el instalador autorizado.
