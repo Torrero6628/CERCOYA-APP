@@ -136,7 +136,7 @@ export default function AdminTaximetersPage() {
         </form>
         <div className="mt-8 rounded-2xl bg-[#FFFCF5] p-5">
           <h2 className="font-extrabold">Contrato de webhook TAXIYA</h2>
-          <p className="mt-2 text-xs leading-5 text-[#64766f]">El gateway debe enviar X-TAXIYA-Device-Id, X-TAXIYA-Timestamp (Unix seconds) y X-TAXIYA-Signature (HMAC-SHA256 hexadecimal). La firma se calcula como HMAC_SHA256(secreto, timestamp + '.' + cuerpo HTTP sin modificar). El endpoint es /api/taximeter/webhook.</p>
+          <p className="mt-2 text-xs leading-5 text-[#64766f]">El gateway debe enviar X-TAXIYA-Device-Id, X-TAXIYA-Timestamp (Unix seconds) y X-TAXIYA-Signature (HMAC-SHA256 hexadecimal). La firma se calcula como HMAC_SHA256(secreto, timestamp + &quot;.&quot; + cuerpo HTTP sin modificar). El endpoint es /api/taximeter/webhook.</p>
           <p className="mt-2 text-xs leading-5 text-[#870F16]">Registrar un dispositivo no conecta físicamente el taxímetro. La compatibilidad y la transmisión real deben probarse con el fabricante o instalador autorizado, sin alterar la homologación ni los precintos.</p>
         </div>
         <div className="mt-8 border-t border-[#F2E7E3] pt-6">
