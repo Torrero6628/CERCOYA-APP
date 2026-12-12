@@ -112,10 +112,16 @@ export default function Home() {
   useEffect(() => {
     if (!pickupCoordinates || !pickupProvince) return;
     const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      const session = await getTaxiyaSession();
-      if (!session) { if (!controller.signal.aborted) setNearbyVehicles([]); return; }
+    let loadingNearby = false;
+    const loadNearby = async () => {
+      if (loadingNearby || controller.signal.aborted) return;
+      loadingNearby = true;
       try {
+        const session = await getTaxiyaSession();
+        if (!session) {
+          if (!controller.signal.aborted) setNearbyVehicles([]);
+          return;
+        }
         const params = new URLSearchParams({
           lat: String(pickupCoordinates.latitude),
           lng: String(pickupCoordinates.longitude),
@@ -131,10 +137,15 @@ export default function Home() {
         if (!controller.signal.aborted) setNearbyVehicles(response.ok ? result.vehicles || [] : []);
       } catch {
         if (!controller.signal.aborted) setNearbyVehicles([]);
+      } finally {
+        loadingNearby = false;
       }
-    }, 250);
+    };
+    const first = window.setTimeout(() => { void loadNearby(); }, 250);
+    const interval = window.setInterval(() => { void loadNearby(); }, 20_000);
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(first);
+      window.clearInterval(interval);
       controller.abort();
     };
   }, [pickupCoordinates, pickupProvince, service]);
