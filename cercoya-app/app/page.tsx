@@ -6,7 +6,7 @@ import SpainMap from "./components/SpainMap";
 type Service = "taxi" | "vtc";
 type Tab = "ride" | "driver";
 type Language = "es" | "en" | "ru" | "fr";
-const spanishProvinces = ["A Coruña","Álava","Albacete","Alicante","Almería","Asturias","Ávila","Badajoz","Barcelona","Bizkaia","Burgos","Cáceres","Cádiz","Cantabria","Castellón","Ciudad Real","Córdoba","Cuenca","Girona","Granada","Guadalajara","Gipuzkoa","Huelva","Huesca","Illes Balears","Jaén","La Rioja","Las Palmas","León","Lleida","Lugo","Madrid","Málaga","Murcia","Navarra","Ourense","Palencia","Pontevedra","Salamanca","Santa Cruz de Tenerife","Segovia","Sevilla","Soria","Tarragona","Teruel","Toledo","Valencia","Valladolid","Zamora","Zaragoza","Ceuta","Melilla"];
+const spanishProvinces = ["Alicante","Almería","Barcelona","Cádiz","Castellón","Córdoba","Girona","Granada","Huelva","Jaén","Lleida","Madrid","Málaga","Sevilla","Tarragona","Valencia"];
 
 
 const copy = {
@@ -21,13 +21,13 @@ const copy = {
     ready: "Solicitud enviada. Estamos buscando un vehículo disponible.", loginRequired: "Inicia sesión para solicitar un viaje.", sending: "Enviando solicitud…", requestError: "No se pudo enviar la solicitud. Inténtalo de nuevo.", login: "Iniciar sesión", myTrips: "Mis viajes",
     driverTitle: "Conduce con TAXIYA", driverText: "Registra tu vehículo, indica cuándo estás disponible y recibe solicitudes de viaje. Taxi y VTC tendrán verificaciones de permisos separadas.",
     driverCta: "Quiero información", driverNote: "Crea tu cuenta de conductor y registra tu vehículo directamente aquí.",
-    benefits: ["Taxi y VTC", "Conductores verificados", "Toda España"],
+    benefits: ["Taxi y VTC", "Conductores verificados", "16 provincias de lanzamiento"],
     mapLabel: "TAXIYA · España", mapTitle: "Tu movilidad, conectada", mapSub: "Una plataforma. Dos servicios.", mapChoose: "Elige cómo quieres viajar.",
     steps: ["PIDE", "ELIGE", "VIAJA"], twoServices: "Dos servicios",
     sectionEyebrow: "Sencillo desde el primer momento", sectionTitle: "Así funciona TAXIYA",
     stepsTitle: ["Indica tu destino", "Encuentra tu vehículo", "Disfruta del viaje"],
     stepsText: ["Dinos dónde estás y a dónde quieres ir.", "Conectaremos tu solicitud con las opciones disponibles.", "Viaja con conductores y vehículos verificados."],
-    footer: "Movilidad conectada para toda España.", footerTag: "Taxi y VTC · Verificación de conductores",
+    footer: "Movilidad conectada en 16 provincias de lanzamiento.", footerTag: "Taxi y VTC · Verificación de conductores",
     noticeDriver: "Ya puedes crear tu cuenta de conductor y registrar tu vehículo aquí.",
   },
   en: {
@@ -41,13 +41,13 @@ const copy = {
     ready: "Request sent. We are looking for an available vehicle.", loginRequired: "Sign in to request a ride.", sending: "Sending request…", requestError: "Could not send your request. Please try again.", login: "Sign in", myTrips: "My rides",
     driverTitle: "Drive with TAXIYA", driverText: "Register your vehicle, set your availability and receive ride requests. Taxi and VTC permits will be checked separately.",
     driverCta: "I want to know more", driverNote: "Create your driver account and register your vehicle right here.",
-    benefits: ["Taxi & VTC", "Verified drivers", "All across Spain"],
+    benefits: ["Taxi & VTC", "Verified drivers", "16 launch provinces"],
     mapLabel: "TAXIYA · Spain", mapTitle: "Your mobility, connected", mapSub: "One platform. Two services.", mapChoose: "Choose how you want to travel.",
     steps: ["REQUEST", "CHOOSE", "RIDE"], twoServices: "Two services",
     sectionEyebrow: "Simple from the very start", sectionTitle: "How TAXIYA works",
     stepsTitle: ["Enter your destination", "Find your vehicle", "Enjoy the ride"],
     stepsText: ["Tell us where you are and where you want to go.", "We'll match your request with available options.", "Travel with verified drivers and vehicles."],
-    footer: "Connected mobility across Spain.", footerTag: "Taxi & VTC · Driver verification",
+    footer: "Connected mobility across 16 launch provinces.", footerTag: "Taxi & VTC · Driver verification",
     noticeDriver: "You can create your driver account and register your vehicle here now.",
   },
   ru: {
@@ -61,13 +61,13 @@ const copy = {
     ready: "Заявка отправлена. Ищем свободный автомобиль.", loginRequired: "Войди в аккаунт, чтобы заказать поездку.", sending: "Отправляем заявку…", requestError: "Не удалось отправить заявку. Попробуй ещё раз.", login: "Войти", myTrips: "Мои поездки",
     driverTitle: "Работай с TAXIYA", driverText: "Добавь автомобиль, укажи свободное время и получай заказы. Разрешения Taxi и VTC будут проверяться отдельно.",
     driverCta: "Хочу узнать больше", driverNote: "Создай аккаунт водителя и зарегистрируй автомобиль прямо здесь.",
-    benefits: ["Taxi и VTC", "Проверка водителей", "Вся Испания"],
+    benefits: ["Taxi и VTC", "Проверка водителей", "16 провинций запуска"],
     mapLabel: "TAXIYA · Испания", mapTitle: "Твоя мобильность — на связи", mapSub: "Одна платформа. Две услуги.", mapChoose: "Выбери, как хочешь ехать.",
     steps: ["ЗАКАЖИ", "ВЫБЕРИ", "ЕДЬ"], twoServices: "Две услуги",
     sectionEyebrow: "Просто с самого начала", sectionTitle: "Как работает TAXIYA",
     stepsTitle: ["Укажи маршрут", "Найди автомобиль", "Наслаждайся поездкой"],
     stepsText: ["Укажи, где находишься и куда нужно приехать.", "Мы подберём доступные варианты.", "Поездка с проверенными водителями и автомобилями."],
-    footer: "Удобные поездки по всей Испании.", footerTag: "Taxi и VTC · Проверка водителей",
+    footer: "Поездки в 16 провинциях первого запуска.", footerTag: "Taxi и VTC · Проверка водителей",
     noticeDriver: "Уже можно создать аккаунт водителя и зарегистрировать автомобиль здесь.",
   },
   fr: {
@@ -81,13 +81,13 @@ const copy = {
     ready: "Demande envoyée. Nous recherchons un véhicule disponible.", loginRequired: "Connectez-vous pour demander un trajet.", sending: "Envoi de la demande…", requestError: "Impossible d’envoyer la demande. Réessayez.", login: "Se connecter", myTrips: "Mes trajets",
     driverTitle: "Devenez chauffeur TAXIYA", driverText: "Enregistrez votre véhicule, indiquez vos disponibilités et recevez des demandes de trajet. Les autorisations Taxi et VTC seront vérifiées séparément.",
     driverCta: "Je souhaite en savoir plus", driverNote: "Créez votre compte chauffeur et enregistrez votre véhicule directement ici.",
-    benefits: ["Taxi et VTC", "Chauffeurs vérifiés", "Toute l'Espagne"],
+    benefits: ["Taxi et VTC", "Chauffeurs vérifiés", "16 provinces de lancement"],
     mapLabel: "TAXIYA · Espagne", mapTitle: "Votre mobilité, connectée", mapSub: "Une plateforme. Deux services.", mapChoose: "Choisissez votre façon de voyager.",
     steps: ["DEMANDEZ", "CHOISISSEZ", "VOYAGEZ"], twoServices: "Deux services",
     sectionEyebrow: "Simple dès le premier instant", sectionTitle: "Comment fonctionne TAXIYA",
     stepsTitle: ["Indiquez votre destination", "Trouvez votre véhicule", "Profitez du trajet"],
     stepsText: ["Dites-nous où vous êtes et où vous souhaitez aller.", "Nous associerons votre demande aux véhicules disponibles.", "Voyagez avec des chauffeurs et des véhicules vérifiés."],
-    footer: "La mobilité connectée dans toute l'Espagne.", footerTag: "Taxi et VTC · Vérification des chauffeurs",
+    footer: "Mobilité connectée dans 16 provinces de lancement.", footerTag: "Taxi et VTC · Vérification des chauffeurs",
     noticeDriver: "Vous pouvez dès maintenant créer votre compte chauffeur et enregistrer votre véhicule ici.",
   },
 } as const;
