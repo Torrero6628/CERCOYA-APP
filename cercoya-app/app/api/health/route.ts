@@ -48,12 +48,25 @@ export async function GET() {
   const legalSignoff = process.env.TAXIYA_LEGAL_REVIEW_APPROVED?.trim().toLowerCase() === "true";
   const cancellationFeeApproved = process.env.TAXIYA_CANCELLATION_FEE_APPROVED?.trim().toLowerCase() === "true";
   const cancellationFeePublic = process.env.NEXT_PUBLIC_CANCELLATION_FEE_ENABLED?.trim().toLowerCase() === "true";
+  let supabaseReachable = false;
+  if (serviceAccess) {
+    try {
+      const probe = await fetch(process.env.NEXT_PUBLIC_SUPABASE_URL!.replace(/\\/$/, "") + "/rest/v1/profiles?select=id&limit=1", {
+        headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY!, Authorization: "Bearer " + process.env.SUPABASE_SERVICE_ROLE_KEY! },
+        cache: "no-store",
+      });
+      supabaseReachable = probe.ok;
+    } catch {
+      supabaseReachable = false;
+    }
+  }
   const configuredVtc = configuredVtcProvinces();
   const allVtcTariffs = configuredVtc.length === launchProvinces.length;
 
   const launchBlockers = [
     ...(!supabase ? ["NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY"] : []),
     ...(!serviceAccess ? ["SUPABASE_SERVICE_ROLE_KEY"] : []),
+    ...(serviceAccess && !supabaseReachable ? ["Supabase production database is not reachable with service access"] : []),
     ...(!stripe ? ["STRIPE_SECRET_KEY"] : []),
     ...(!stripeWebhook ? ["STRIPE_WEBHOOK_SECRET"] : []),
     ...(!appUrl ? ["NEXT_PUBLIC_APP_URL"] : []),
@@ -78,6 +91,7 @@ export async function GET() {
       deployment: process.env.VERCEL_ENV || process.env.NODE_ENV || "unknown",
       features: {
         passengerAndDriverAccounts: supabase,
+        databaseReachable: supabaseReachable,
         tripRequests: supabase && serviceAccess,
         passengerCardSetup: supabase && serviceAccess && stripe && appUrl,
         tripPaymentsAndDriverPayouts: supabase && serviceAccess && stripe && appUrl,
