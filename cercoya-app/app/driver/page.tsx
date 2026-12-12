@@ -51,6 +51,7 @@ export default function DriverPage() {
   const lastVehicleGpsSentAt = useRef(0);
   const seenOpenTripIds = useRef<Set<string> | null>(null);
   const t = words[language];
+  const activeTripId = trips[0]?.id;
 
   const loadData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
@@ -134,13 +135,12 @@ export default function DriverPage() {
   }, [vehicles, t]);
 
   useEffect(() => {
-    const activeTrip = trips[0];
-    if (!activeTrip) {
+    if (!activeTripId) {
       return;
     }
     if (!navigator.geolocation) {
-      setGpsMessage(t.gpsDenied);
-      return;
+      const timer = window.setTimeout(() => setGpsMessage(t.gpsDenied), 0);
+      return () => window.clearTimeout(timer);
     }
 
     const watchId = navigator.geolocation.watchPosition(
@@ -160,7 +160,7 @@ export default function DriverPage() {
             method: "POST",
             headers: { "Content-Type": "application/json", apikey: key, Authorization: "Bearer " + accessToken },
             body: JSON.stringify({
-              p_trip_id: activeTrip.id,
+              p_trip_id: activeTripId,
               p_latitude: position.coords.latitude,
               p_longitude: position.coords.longitude,
             }),
@@ -177,7 +177,7 @@ export default function DriverPage() {
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
-  }, [trips[0]?.id, t]);
+  }, [activeTripId, t]);
 
   useEffect(() => {
     const currentIds = new Set(openTrips.map((trip) => trip.id));
