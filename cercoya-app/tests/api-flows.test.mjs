@@ -10,6 +10,8 @@ import { POST as reviewDriverVerification } from "../app/api/admin/driver-verifi
 import { GET as healthStatus } from "../app/api/health/route.ts";
 import { POST as taximeterWebhook } from "../app/api/taximeter/webhook/route.ts";
 import { POST as cancelTrip } from "../app/api/trips/cancel/route.ts";
+import { POST as createConnectAccount } from "../app/api/stripe/connect/route.ts";
+import { GET as getConnectStatus } from "../app/api/stripe/connect/status/route.ts";
 import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
 import { DRIVER_REQUIRED_DOCUMENTS, PLATFORM_COMMISSION_BPS, PUBLIC_MAP_SERVICE_TYPES } from "../lib/service-policy.ts";
 
@@ -979,6 +981,81 @@ test("VTC quotes are rejected when the pickup province has no approved tariff", 
     }, { authorization: "Bearer passenger-token" }));
     assert.equal(response.status, 503);
     assert.equal(externalMapsCalled, false);
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("Stripe Connect creates one Spanish Express payout account with transfer capability", async () => {
+  configureEnv();
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) {
+      return json({ id: driverId, email: "driver@taxiya.test", email_confirmed_at: new Date().toISOString() });
+    }
+    if (url.includes("/rest/v1/profiles?select=id,role,stripe_account_id")) {
+      return json([{ id: driverId, role: "driver", stripe_account_id: null }]);
+    }
+    if (url.endsWith("/v1/accounts") && init.method === "POST") {
+      const form = new URLSearchParams(init.body);
+      calls.push({
+        key: new Headers(init.headers).get("Idempotency-Key"),
+        type: form.get("type"), country: form.get("country"),
+        transfers: form.get("capabilities[transfers][requested]"),
+        businessType: form.get("business_type"),
+      });
+      return json({ id: "acct_test_taxiya_driver" });
+    }
+    if (url.includes("/rest/v1/profiles?id=eq.") && init.method === "PATCH") {
+      assert.deepEqual(JSON.parse(init.body), { stripe_account_id: "acct_test_taxiya_driver" });
+      return json([{ id: driverId, stripe_account_id: "acct_test_taxiya_driver" }]);
+    }
+    if (url.endsWith("/v1/account_links") && init.method === "POST") {
+      const form = new URLSearchParams(init.body);
+      assert.equal(form.get("account"), "acct_test_taxiya_driver");
+      assert.equal(form.get("type"), "account_onboarding");
+      return json({ url: "https://connect.stripe.test/onboarding" });
+    }
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const response = await createConnectAccount(new Request("https://taxiya.test/api/stripe/connect", {
+      method: "POST", headers: { authorization: "Bearer driver-token" },
+    }));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { url: "https://connect.stripe.test/onboarding" });
+    assert.deepEqual(calls, [{
+      key: "taxiya-connect-" + driverId,
+      type: "express", country: "ES", transfers: "true", businessType: "individual",
+    }]);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Stripe Connect status requires a driver and confirms both payouts and transfers", async () => {
+  configureEnv();
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: driverId });
+    if (url.includes("/rest/v1/profiles?select=role,stripe_account_id")) {
+      return json([{ role: "driver", stripe_account_id: "acct_test_taxiya_driver" }]);
+    }
+    if (url.endsWith("/v1/accounts/acct_test_taxiya_driver")) {
+      return json({ payouts_enabled: true, details_submitted: true, capabilities: { transfers: "active" } });
+    }
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const response = await getConnectStatus(new Request("https://taxiya.test/api/stripe/connect/status", {
+      headers: { authorization: "Bearer driver-token" },
+    }));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      payouts_enabled: true, details_submitted: true, transfers_active: true,
+    });
   } finally {
     restoreEnv();
   }
