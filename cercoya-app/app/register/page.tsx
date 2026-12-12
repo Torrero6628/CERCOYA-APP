@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState, type FormEvent } from "react";
 
 type Role = "passenger" | "driver";
@@ -126,7 +128,7 @@ export default function RegisterPage() {
     <main className="min-h-screen bg-[#FFFBF2] px-5 py-8 text-[#28191A] sm:py-14">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 flex items-center justify-between">
-          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</a>
+          <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</Link>
           <div className="flex gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#8B7774]"}`}>{code}</button>)}
           </div>
@@ -160,7 +162,7 @@ export default function RegisterPage() {
             <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white transition hover:bg-[#870F16] disabled:cursor-wait disabled:opacity-60">{busy ? "…" : t.submit} →</button>
             {message && <p role="status" className="rounded-xl bg-[#FFF4C2] p-4 text-sm leading-6 text-[#870F16]">{message}</p>}
           </form>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><a href="/" className="text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</a><a href="/login" className="text-sm font-bold text-[#AA151B] hover:underline">Sign in / Войти</a></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><Link href="/" className="text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</Link><Link href="/login" className="text-sm font-bold text-[#AA151B] hover:underline">Sign in / Войти</Link></div>
         </section>
       </div>
     </main>
