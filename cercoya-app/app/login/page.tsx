@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useTaxiyaLanguage } from "@/lib/use-taxiya-language";
 
 const messages = {
   es: { title: "Inicia sesión", email: "Correo electrónico", password: "Contraseña", submit: "Entrar", back: "Volver a TAXIYA", missing: "Introduce tu correo y contraseña.", error: "No se pudo iniciar sesión.", success: "Sesión iniciada. Ya puedes solicitar un viaje.", cardLater: "Has iniciado sesión, pero ahora no se pudo abrir la configuración de la tarjeta. Puedes añadirla más tarde." },
@@ -14,7 +15,7 @@ const messages = {
 
 export default function LoginPage() {
   const router = useRouter();
-  const [language, setLanguage] = useState<keyof typeof messages>("es");
+  const [language, setLanguage] = useTaxiyaLanguage();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
@@ -30,7 +31,7 @@ export default function LoginPage() {
     if (!email || !password) { setMessage(t.missing); return; }
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) { setMessage("Supabase is not configured."); return; }
+    if (!url || !key) { setMessage(language === "ru" ? "Supabase не настроен." : language === "fr" ? "Supabase n’est pas configuré." : language === "en" ? "Supabase is not configured." : "Supabase no está configurado."); return; }
 
     submitting.current = true;
     setBusy(true);
@@ -76,12 +77,12 @@ export default function LoginPage() {
 
   const field = "w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10";
   return (
-    <main className="min-h-screen bg-[#FFFBF2] px-5 py-10 text-[#28191A] sm:py-16">
-      <section className="mx-auto max-w-md rounded-[2rem] border border-[#F2E7E3] bg-white p-7 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
+    <main className="min-h-screen bg-white px-5 py-10 text-[#28191A] sm:py-16">
+      <section className="mx-auto max-w-md rounded-[2rem] border border-[#F2E7E3] bg-white p-7 shadow-[0_24px_70px_-35px_rgba(135,15,22,0.16)] sm:p-9">
         <div className="mb-7 flex items-center justify-between">
           <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</Link>
           <div className="flex gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
-            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#8B7774]"}`}>{code}</button>)}
+            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#625B5B]"}`}>{code}</button>)}
           </div>
         </div>
         <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#AA151B]">TAXIYA · España</p>
