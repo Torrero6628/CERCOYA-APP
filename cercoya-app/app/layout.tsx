@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  applicationName: "TAXIYA",
+  applicationName: "TAXIYA-APP",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "TAXIYA" },
   icons: {
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
       { url: "/taxiya-icon-512.svg", sizes: "512x512", type: "image/svg+xml" },
     ],
   },
-  title: "TAXIYA.ES | Taxi y VTC en España",
-  description: "TAXIYA.ES: encuentra taxi o VTC y conecta con conductores en toda España.",
+  title: "TAXIYA-APP | Taxi y VTC en España",
+  description: "TAXIYA-APP: taxi y VTC en 16 provincias de Madrid, Cataluña, Comunidad Valenciana y Andalucía.",
 };
 
 export const viewport = {
