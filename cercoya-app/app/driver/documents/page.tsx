@@ -17,7 +17,7 @@ const labels = {
     pending: "Pendiente de revisión", approved: "Aprobado", rejected: "Rechazado", error: "No se pudo completar la operación.",
     success: "Documento enviado de forma segura. El vehículo permanece pendiente hasta que TAXIYA revise la documentación.",
     back: "Volver al panel", note: "Los documentos se guardan en un almacenamiento privado. Solo tú y el personal autorizado pueden revisarlos.",
-    types: { driver_identity: "Documento de identidad", taxi_license: "Licencia de taxi", vtc_authorization: "Autorización VTC", vehicle_registration: "Permiso de circulación", insurance: "Seguro del vehículo", itv: "ITV", other: "Otro documento" },
+    types: { driver_identity: "Documento de identidad", driving_license: "Permiso de conducir", taxi_license: "Licencia de taxi", vtc_authorization: "Autorización VTC", vehicle_registration: "Permiso de circulación", insurance: "Seguro del vehículo", itv: "ITV", other: "Otro documento" },
   },
   ru: {
     title: "Документы водителя", subtitle: "Загрузи документы на каждый автомобиль для проверки разрешений TAXIYA.",
@@ -27,7 +27,7 @@ const labels = {
     pending: "Ожидает проверки", approved: "Одобрен", rejected: "Отклонён", error: "Не удалось выполнить операцию.",
     success: "Документ безопасно отправлен. Автомобиль останется на проверке до решения TAXIYA.",
     back: "Назад в кабинет", note: "Документы хранятся в закрытом хранилище. Доступ есть только у тебя и уполномоченных сотрудников.",
-    types: { driver_identity: "Документ личности", taxi_license: "Лицензия такси", vtc_authorization: "Разрешение VTC", vehicle_registration: "Регистрация автомобиля", insurance: "Страховка автомобиля", itv: "Техосмотр ITV", other: "Другой документ" },
+    types: { driver_identity: "Документ личности", driving_license: "Водительское удостоверение", taxi_license: "Лицензия такси", vtc_authorization: "Разрешение VTC", vehicle_registration: "Регистрация автомобиля", insurance: "Страховка автомобиля", itv: "Техосмотр ITV", other: "Другой документ" },
   },
 } as const;
 
@@ -69,7 +69,7 @@ export default function DriverDocumentsPage() {
 
   const selectedVehicle = vehicles.find((vehicle) => vehicle.id === vehicleId);
   const availableTypes = [
-    "driver_identity",
+    "driver_identity", "driving_license",
     ...(selectedVehicle?.service_type === "taxi" ? ["taxi_license"] : []),
     ...(selectedVehicle?.service_type === "vtc" ? ["vtc_authorization"] : []),
     "vehicle_registration", "insurance", "itv", "other",
