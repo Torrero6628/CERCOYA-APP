@@ -94,7 +94,6 @@ export async function POST(request: Request) {
   const cfg = config();
   if (!cfg) return fail("Document service is not configured.", 503);
 
-  let uploadedPath = "";
   try {
     const user = await authenticate(request, cfg);
     if (!user) return fail("Authentication required.", 401);
@@ -149,7 +148,6 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
     if (!upload.ok) return fail("Secure document upload failed.", 502);
-    uploadedPath = storagePath;
 
     const record = await fetch(cfg.supabaseUrl + "/rest/v1/documents", {
       method: "POST",
