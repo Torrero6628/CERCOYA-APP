@@ -54,7 +54,16 @@ create table public.trip_payments (
 );
 
 create table public.documents (
-  id uuid primary key default gen_random_uuid()
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null,
+  vehicle_id uuid,
+  document_type text not null,
+  storage_path text,
+  review_status text not null default 'pending',
+  review_notes text,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  reviewed_by uuid
 );
 
 create table public."Profiles" (id uuid);
