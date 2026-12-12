@@ -88,7 +88,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const access = await authorize(request);
   if ("error" in access && typeof access.error === "string") return fail(access.error, access.status ?? 500);
-  const { cfg } = access;
+  const { cfg, user } = access;
   try {
     const body = await request.json() as {
       action?: string;
@@ -96,6 +96,7 @@ export async function POST(request: Request) {
       vehicle_id?: string;
       decision?: string;
       notes?: string;
+      checklist?: { local_compliance_verified?: boolean };
     };
     const decision = body.decision;
     if (decision !== "approved" && decision !== "rejected" && decision !== "suspended") {
@@ -117,7 +118,7 @@ export async function POST(request: Request) {
             "Content-Type": "application/json",
             Prefer: "return=representation",
           },
-          body: JSON.stringify({ review_status: decision, review_notes: notes || null, reviewed_at: new Date().toISOString() }),
+          body: JSON.stringify({ review_status: decision, review_notes: notes || null, reviewed_at: new Date().toISOString(), reviewed_by: user.id }),
           cache: "no-store",
         },
       );
@@ -138,16 +139,23 @@ export async function POST(request: Request) {
       const vehicle = vehicles[0];
       if (!vehicle) return fail("Vehicle not found.", 404);
 
+      const permitType = vehicle.service_type === "taxi" ? "taxi_license" : "vtc_authorization";
+      const requiredDocumentTypes = ["driver_identity", "driving_license", permitType, "vehicle_registration", "insurance", "itv"];
       if (decision === "approved") {
-        const permitType = vehicle.service_type === "taxi" ? "taxi_license" : "vtc_authorization";
-        const permitResponse = await fetch(
-          cfg.supabaseUrl + "/rest/v1/documents?select=id&vehicle_id=eq." + encodeURIComponent(vehicle.id) +
-            "&document_type=eq." + permitType + "&review_status=eq.approved&limit=1",
+        if (body.checklist?.local_compliance_verified !== true) {
+          return fail("Confirm that the applicable province-specific requirements have been checked.", 409);
+        }
+        const documentsResponse = await fetch(
+          cfg.supabaseUrl + "/rest/v1/documents?select=document_type&vehicle_id=eq." + encodeURIComponent(vehicle.id) +
+            "&review_status=eq.approved",
           { headers: { apikey: cfg.serviceKey, Authorization: "Bearer " + cfg.serviceKey }, cache: "no-store" },
         );
-        if (!permitResponse.ok) return fail("Could not verify the approved service permit.", 502);
-        const permits = await permitResponse.json() as Array<{ id: string }>;
-        if (permits.length === 0) return fail("Approve the Taxi or VTC permit document before activating this vehicle.", 409);
+        if (!documentsResponse.ok) return fail("Could not verify approved vehicle documents.", 502);
+        const approvedDocuments = await documentsResponse.json() as Array<{ document_type: string }>;
+        const missingTypes = requiredDocumentTypes.filter((type) => !approvedDocuments.some((document) => document.document_type === type));
+        if (missingTypes.length > 0) {
+          return fail("Approve all required documents first: " + missingTypes.join(", "), 409);
+        }
       }
 
       const update = await fetch(
@@ -164,6 +172,12 @@ export async function POST(request: Request) {
             verification_status: decision,
             is_online: false,
             is_available: false,
+            verified_by: user.id,
+            verified_at: new Date().toISOString(),
+            verification_notes: notes || null,
+            verification_checklist: decision === "approved"
+              ? { required_document_types: requiredDocumentTypes, local_compliance_verified: true }
+              : {},
             updated_at: new Date().toISOString(),
           }),
           cache: "no-store",
