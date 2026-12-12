@@ -150,6 +150,21 @@ export async function POST(request: Request) {
     });
     if (!upload.ok) return fail("Secure document upload failed.", 502);
 
+    const vehicleUpdate = await fetch(
+      cfg.supabaseUrl + "/rest/v1/vehicles?id=eq." + encodeURIComponent(vehicleId) + "&driver_id=eq." + encodeURIComponent(user.id),
+      {
+        method: "PATCH",
+        headers: {
+          apikey: cfg.serviceKey,
+          Authorization: "Bearer " + cfg.serviceKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ verification_status: "pending", is_online: false, is_available: false, verified_by: null, verified_at: null, verification_notes: "New documents submitted; re-verification required.", verification_checklist: {}, updated_at: new Date().toISOString() }),
+        cache: "no-store",
+      },
+    );
+    if (!vehicleUpdate.ok) return fail("Document saved, but vehicle status could not be refreshed. Contact TAXIYA support.", 502);
+
     const record = await fetch(cfg.supabaseUrl + "/rest/v1/documents", {
       method: "POST",
       headers: {
@@ -176,21 +191,6 @@ export async function POST(request: Request) {
       }).catch(() => undefined);
       return fail("The file was uploaded, but its review record could not be saved.", 502);
     }
-
-    const vehicleUpdate = await fetch(
-      cfg.supabaseUrl + "/rest/v1/vehicles?id=eq." + encodeURIComponent(vehicleId) + "&driver_id=eq." + encodeURIComponent(user.id),
-      {
-        method: "PATCH",
-        headers: {
-          apikey: cfg.serviceKey,
-          Authorization: "Bearer " + cfg.serviceKey,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ verification_status: "pending", is_online: false, is_available: false, verified_by: null, verified_at: null, verification_notes: "New documents submitted; re-verification required.", verification_checklist: {}, updated_at: new Date().toISOString() }),
-        cache: "no-store",
-      },
-    );
-    if (!vehicleUpdate.ok) return fail("Document saved, but vehicle status could not be refreshed. Contact TAXIYA support.", 502);
 
     const rows = await record.json() as Array<{ id: string; review_status: string }>;
     return NextResponse.json({ uploaded: true, document: rows[0] || null }, { status: 201, headers: { "Cache-Control": "no-store" } });
