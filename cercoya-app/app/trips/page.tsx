@@ -149,20 +149,20 @@ export default function TripsPage() {
       <div className="mx-auto max-w-3xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA.ES</Link>
-          <div className="flex items-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
+          <div className="flex items-center gap-1 rounded-full border border-[#E5E5E5] bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#625B5B]"}`}>{code}</button>)}
           </div>
         </header>
-        <section className="rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(135,15,22,0.16)] sm:p-9">
+        <section className="rounded-[2rem] border border-[#E5E5E5] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(135,15,22,0.16)] sm:p-9">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div><h1 className="text-3xl font-black tracking-tight">{t.title}</h1><p className="mt-2 text-sm text-[#625B5B]">{t.subtitle}</p></div>
-            <button type="button" onClick={() => void loadTrips()} disabled={loading} className="rounded-xl border border-[#E8D9D4] px-4 py-2.5 text-sm font-bold text-[#AA151B] disabled:opacity-50">{t.refresh}</button>
+            <button type="button" onClick={() => void loadTrips()} disabled={loading} className="rounded-xl border border-[#E5E5E5] px-4 py-2.5 text-sm font-bold text-[#AA151B] disabled:opacity-50">{t.refresh}</button>
           </div>
           {loading && <p className="mt-8 text-sm text-[#625B5B]">{t.loading}</p>}
           {!loading && message && <p role="status" className="mt-8 rounded-xl bg-[#fff4e5] p-4 text-sm leading-6 text-[#80551b]">{message}</p>}
           {!loading && !message && trips.length === 0 && <p className="mt-8 rounded-xl bg-[#FFF4C2] p-5 text-sm text-[#625B5B]">{t.empty}</p>}
           {!loading && !message && trips.length > 0 && <div className="mt-7 space-y-4">
-            {trips.map((trip) => <article key={trip.id} className="rounded-2xl border border-[#F2E7E3] p-5">
+            {trips.map((trip) => <article key={trip.id} className="rounded-2xl border border-[#E5E5E5] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
                 <span className="text-xs font-bold text-[#625B5B]">{t[trip.status as keyof typeof t] || trip.status}</span>
@@ -172,7 +172,7 @@ export default function TripsPage() {
                 <div><p className="text-xs font-bold uppercase tracking-wide text-[#625B5B]">{language === "ru" ? "Куда" : language === "fr" ? "Destination" : language === "en" ? "Destination" : "Destino"}</p><p className="mt-1 text-sm font-semibold">{trip.destination_address}</p></div>
               </div>
               <p className="mt-4 text-xs text-[#625B5B]">{new Date(trip.requested_at).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>
-              {["requested", "accepted", "driver_arriving"].includes(trip.status) && <div className="mt-4">{cancellationFeeEnabled && <p className="mb-2 text-xs leading-5 text-[#80551b]">{t.cancelFee}</p>}<div className="flex justify-end"><button type="button" disabled={cancelBusy === trip.id} onClick={() => void cancelTrip(trip)} className="rounded-xl border border-[#E8D9D4] px-4 py-2.5 text-sm font-bold text-[#AA151B] disabled:opacity-50">{cancelBusy === trip.id ? t.cancelling : t.cancel}</button></div></div>}
+              {["requested", "accepted", "driver_arriving"].includes(trip.status) && <div className="mt-4">{cancellationFeeEnabled && <p className="mb-2 text-xs leading-5 text-[#80551b]">{t.cancelFee}</p>}<div className="flex justify-end"><button type="button" disabled={cancelBusy === trip.id} onClick={() => void cancelTrip(trip)} className="rounded-xl border border-[#E5E5E5] px-4 py-2.5 text-sm font-bold text-[#AA151B] disabled:opacity-50">{cancelBusy === trip.id ? t.cancelling : t.cancel}</button></div></div>}
               {trip.status === "completed" && trip.final_fare_cents !== null && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FFF4C2] p-4">
                 <div><p className="text-xs font-bold uppercase text-[#625B5B]">{t.fare}</p><p className="mt-1 text-lg font-black">{(trip.final_fare_cents / 100).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES", { style: "currency", currency: "EUR" })}</p></div>
                 {trip.payment_status === "paid"
