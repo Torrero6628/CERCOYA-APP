@@ -645,7 +645,7 @@ test("Health endpoint only clears configuration gate when all 16 VTC tariffs and
   try {
     const response = await healthStatus();
     const result = await response.json();
-    assert.equal(result.launchConfigurationComplete, true);
+    assert.equal(result.launchConfigurationComplete, true, JSON.stringify(result.launchBlockers));
     assert.deepEqual(result.launchBlockers, []);
     assert.equal(result.configuredVtcProvinces.length, 16);
   } finally {
