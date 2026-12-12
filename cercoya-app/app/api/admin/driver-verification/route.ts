@@ -57,7 +57,7 @@ async function signedUrl(cfg: NonNullable<ReturnType<typeof config>>, path: stri
 
 export async function GET(request: Request) {
   const access = await authorize(request);
-  if ("error" in access) return fail(access.error, access.status ?? 500);
+  if ("error" in access && typeof access.error === "string") return fail(access.error, access.status ?? 500);
   const { cfg } = access;
   try {
     const vehiclesResponse = await fetch(
