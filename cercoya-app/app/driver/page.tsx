@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { getTaxiyaSession } from "@/lib/taxiya-session";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -57,10 +58,8 @@ export default function DriverPage() {
     if (showLoading) setLoading(true);
     setMessage("");
     try {
-      const raw = localStorage.getItem("taxiya_session");
-      if (!raw) { setMessage(t.login); setVehicles([]); setTrips([]); setOpenTrips([]); return; }
-      const session = JSON.parse(raw) as { access_token?: string; user_id?: string };
-      if (!session.access_token || !session.user_id) { setMessage(t.login); setVehicles([]); setTrips([]); setOpenTrips([]); return; }
+      const session = await getTaxiyaSession();
+      if (!session) { setMessage(t.login); setVehicles([]); setTrips([]); setOpenTrips([]); return; }
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!url || !key) throw new Error(t.error);
@@ -83,10 +82,8 @@ export default function DriverPage() {
   useEffect(() => {
     let active = true;
     async function checkPayoutStatus() {
-      const raw = localStorage.getItem("taxiya_session");
-      if (!raw) { if (active) setPayoutStatusChecked(true); return; }
-      let accessToken = "";
-      try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { /* invalid local session */ }
+      const session = await getTaxiyaSession();
+      const accessToken = session?.access_token || "";
       if (!accessToken) { if (active) setPayoutStatusChecked(true); return; }
       try {
         const response = await fetch("/api/stripe/connect/status", { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" });
@@ -110,10 +107,9 @@ export default function DriverPage() {
     const watchId = navigator.geolocation.watchPosition(async (position) => {
       const now = Date.now();
       if (now - lastVehicleGpsSentAt.current < 15000) return;
-      const raw = localStorage.getItem("taxiya_session");
-      if (!raw) return;
-      let accessToken = "";
-      try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { return; }
+      const session = await getTaxiyaSession();
+      if (!session) return;
+      const accessToken = session.access_token;
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!accessToken || !url || !key) return;
@@ -201,9 +197,8 @@ export default function DriverPage() {
     if (!vehicle.is_online && "Notification" in window && Notification.permission === "default") {
       void Notification.requestPermission();
     }
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setMessage(t.login); return; }
-    const session = JSON.parse(raw) as { access_token?: string };
+    const session = await getTaxiyaSession();
+    if (!session) { setMessage(t.login); return; }
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!session.access_token || !url || !key) { setMessage(t.error); return; }
@@ -222,9 +217,8 @@ export default function DriverPage() {
   }
 
   async function acceptTrip(trip: OpenTrip) {
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setMessage(t.login); return; }
-    const session = JSON.parse(raw) as { access_token?: string };
+    const session = await getTaxiyaSession();
+    if (!session) { setMessage(t.login); return; }
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!session.access_token || !url || !key) { setMessage(t.error); return; }
@@ -243,9 +237,8 @@ export default function DriverPage() {
   }
 
   async function declineTrip(trip: OpenTrip) {
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setMessage(t.login); return; }
-    const session = JSON.parse(raw) as { access_token?: string };
+    const session = await getTaxiyaSession();
+    if (!session) { setMessage(t.login); return; }
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!session.access_token || !url || !key) { setMessage(t.error); return; }
@@ -265,9 +258,8 @@ export default function DriverPage() {
 
   async function advanceTrip(trip: Trip) {
     const next = trip.status === "accepted" ? "driver_arriving" : trip.status === "driver_arriving" ? "in_progress" : "completed";
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setMessage(t.login); return; }
-    const session = JSON.parse(raw) as { access_token?: string };
+    const session = await getTaxiyaSession();
+    if (!session) { setMessage(t.login); return; }
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!session.access_token || !url || !key) { setMessage(t.error); return; }
@@ -294,10 +286,8 @@ export default function DriverPage() {
   }
 
   async function setupPayouts() {
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setPayoutMessage(t.login); return; }
-    let accessToken = "";
-    try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { /* invalid local session */ }
+    const session = await getTaxiyaSession();
+    const accessToken = session?.access_token || "";
     if (!accessToken) { setPayoutMessage(t.login); return; }
     setPayoutBusy(true);
     setPayoutMessage("");
