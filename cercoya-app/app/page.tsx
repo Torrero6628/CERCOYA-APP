@@ -1,5 +1,7 @@
 "use client";
 
+import { getTaxiyaSession } from "@/lib/taxiya-session";
+
 import { useState, type FormEvent } from "react";
 import SpainMap from "./components/SpainMap";
 
@@ -136,11 +138,8 @@ export default function Home() {
       setNotice(t.pickupGpsRequired);
       return;
     }
-    const rawSession = localStorage.getItem("taxiya_session");
-    if (!rawSession) { setNotice(t.loginRequired); return; }
-    let session: { access_token?: string; user_id?: string };
-    try { session = JSON.parse(rawSession); } catch { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
-    if (!session.access_token || !session.user_id) { localStorage.removeItem("taxiya_session"); setNotice(t.loginRequired); return; }
+    const session = await getTaxiyaSession();
+    if (!session) { setNotice(t.loginRequired); return; }
     setBusy(true);
     try {
       const headers = {
