@@ -637,6 +637,7 @@ test("Health endpoint only clears configuration gate when all 16 VTC tariffs and
     TAXIYA_TERMS_VERSION: "1.0",
     TAXIYA_LEGAL_REVIEW_APPROVED: "true",
     TAXIYA_CANCELLATION_FEE_APPROVED: "true",
+    VERCEL_ENV: "preview",
     VTC_TARIFFS_JSON: JSON.stringify(tariffs),
   });
   try {
@@ -704,8 +705,9 @@ test("Taximeter webhook accepts a valid signed event and delegates replay protec
     }
     if (url.includes("/rest/v1/rpc/record_verified_taximeter_reading")) {
       rpcPayload = JSON.parse(init.body);
-      if (replay) return new Response("event already used", { status: 409 });
-      return json("accepted");
+      if (replay && JSON.parse(init.body).p_fare_cents === 1234) return json("duplicate");
+      if (replay) return new Response("Taximeter event identifier was already used", { status: 409 });
+      return json("recorded");
     }
     throw new Error("Unexpected request: " + url);
   };
@@ -735,7 +737,23 @@ test("Taximeter webhook accepts a valid signed event and delegates replay protec
     assert.equal(rpcPayload.p_fare_cents, 1234);
     replay = true;
     const duplicate = await taximeterWebhook(makeRequest());
-    assert.equal(duplicate.status, 409);
+    assert.equal(duplicate.status, 200);
+    assert.deepEqual(await duplicate.json(), { accepted: true, result: "duplicate" });
+
+    const alteredEvent = { ...event, fare_cents: 1235 };
+    const alteredPayload = JSON.stringify(alteredEvent);
+    const alteredSignature = createHmac("sha256", meterSecret).update(timestamp + "." + alteredPayload).digest("hex");
+    const altered = await taximeterWebhook(new Request("https://taxiya.test/api/taximeter/webhook", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-taxiya-device-id": "meter-001",
+        "x-taxiya-timestamp": timestamp,
+        "x-taxiya-signature": alteredSignature,
+      },
+      body: alteredPayload,
+    }));
+    assert.equal(altered.status, 409);
   } finally {
     restoreEnv();
   }
