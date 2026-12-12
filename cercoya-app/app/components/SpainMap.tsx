@@ -7,7 +7,7 @@ type LeafletMap = {
   setView(center: [number, number], zoom: number): LeafletMap;
   remove(): void;
 };
-type LeafletMarker = { addTo(map: LeafletMap): LeafletMarker; bindPopup(text: string): LeafletMarker; openPopup(): void };
+type LeafletMarker = { addTo(map: LeafletMap): LeafletMarker; bindPopup(text: string): LeafletMarker; openPopup(): void; remove(): void };
 type LeafletLayer = { addTo(map: LeafletMap): LeafletLayer };
 type LeafletNamespace = {
   map(element: HTMLElement, options: { scrollWheelZoom: boolean }): LeafletMap;
@@ -23,9 +23,27 @@ const cities = launchCities;
 
 
 
-export default function SpainMap() {
+export type NearbyVehicleMarker = {
+  marker_id: string;
+  service_type: "taxi" | "vtc";
+  make: string;
+  model: string;
+  distance_km: number;
+  latitude: number;
+  longitude: number;
+};
+
+type SpainMapProps = {
+  vehicles?: NearbyVehicleMarker[];
+  pickup?: { latitude: number; longitude: number } | null;
+};
+
+export default function SpainMap({ vehicles = [], pickup = null }: SpainMapProps) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
+  const vehicleMarkers = useRef<LeafletMarker[]>([]);
+  const pickupMarker = useRef<LeafletMarker | null>(null);
+  const [mapReady, setMapReady] = useState(false);
   const [status, setStatus] = useState("TAXIYA · 16 provincias de lanzamiento");
   const [locating, setLocating] = useState(false);
 
@@ -45,6 +63,7 @@ export default function SpainMap() {
         }).addTo(instance).bindPopup(city.name + " · Zona inicial TAXIYA");
       });
       map.current = instance;
+      window.requestAnimationFrame(() => { if (!cancelled) setMapReady(true); });
     };
 
     if (window.L) start();
@@ -63,8 +82,35 @@ export default function SpainMap() {
       cancelled = true;
       map.current?.remove();
       map.current = null;
+      vehicleMarkers.current = [];
+      pickupMarker.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!mapReady || !map.current || !window.L) return;
+    vehicleMarkers.current.forEach((marker) => marker.remove());
+    vehicleMarkers.current = vehicles.map((vehicle) => {
+      const color = vehicle.service_type === "taxi" ? "#AA151B" : "#F1BF00";
+      return window.L!.circleMarker([vehicle.latitude, vehicle.longitude], {
+        radius: 8, color: "#ffffff", fillColor: color, fillOpacity: 1,
+      }).addTo(map.current as LeafletMap).bindPopup(
+        (vehicle.service_type === "taxi" ? "Taxi" : "VTC") + " disponible · " +
+        vehicle.make + " " + vehicle.model + " · " + vehicle.distance_km.toFixed(1) + " km",
+      );
+    });
+
+    if (pickup) {
+      map.current.setView([pickup.latitude, pickup.longitude], 13);
+      pickupMarker.current?.remove();
+      pickupMarker.current = window.L.circleMarker([pickup.latitude, pickup.longitude], {
+        radius: 10, color: "#ffffff", fillColor: "#F1BF00", fillOpacity: 1,
+      }).addTo(map.current).bindPopup("Tu punto de recogida");
+    } else {
+      pickupMarker.current?.remove();
+      pickupMarker.current = null;
+    }
+  }, [mapReady, vehicles, pickup]);
 
   function locate() {
     if (!navigator.geolocation || !map.current || !window.L) {
@@ -102,7 +148,7 @@ export default function SpainMap() {
         </button>
       </div>
       <div ref={element} className="h-[420px] w-full rounded-2xl bg-[#e6efe9] sm:h-[520px]" aria-label="Mapa interactivo de España" />
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#64766f]" role="status">{status}</p><span className="inline-flex items-center gap-2 text-xs font-semibold text-[#64766f]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales provinciales · La disponibilidad depende de conductores activos</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#64766f]" role="status">{status}</p><span className="inline-flex items-center gap-2 text-xs font-semibold text-[#64766f]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales · <span className="h-2.5 w-2.5 rounded-full bg-[#F1BF00]" /> {vehicles.length} vehículos disponibles cerca</span></div>
     </section>
   );
 }
