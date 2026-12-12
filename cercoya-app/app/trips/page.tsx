@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 
 type Trip = {
@@ -81,7 +83,7 @@ export default function TripsPage() {
     }
   }, [t]);
 
-  useEffect(() => { void loadTrips(); }, [loadTrips]);
+  useEffect(() => { void Promise.resolve().then(() => loadTrips()); }, [loadTrips]);
 
 
   async function cancelTrip(trip: Trip) {
@@ -146,7 +148,7 @@ export default function TripsPage() {
     <main className="min-h-screen bg-[#FFFBF2] px-5 py-8 text-[#28191A] sm:py-14">
       <div className="mx-auto max-w-3xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA.ES</a>
+          <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA.ES</Link>
           <div className="flex items-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#64766f]"}`}>{code}</button>)}
           </div>
@@ -193,7 +195,7 @@ export default function TripsPage() {
               </div>}
             </article>)}
           </div>}
-          <a href="/" className="mt-8 inline-block text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</a>
+          <Link href="/" className="mt-8 inline-block text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</Link>
         </section>
       </div>
     </main>
