@@ -30,6 +30,10 @@ export async function GET() {
   const supabase = has("NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY");
   const serviceAccess = has("NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY");
   const stripe = has("STRIPE_SECRET_KEY");
+  const stripeWebhook = has("STRIPE_WEBHOOK_SECRET");
+  const stripeKey = process.env.STRIPE_SECRET_KEY?.trim() || "";
+  const stripeMode = stripeKey.startsWith("sk_live_") ? "live" : stripeKey.startsWith("sk_test_") ? "test" : "unrecognized";
+  const productionDeployment = process.env.VERCEL_ENV === "production";
   const appUrl = has("NEXT_PUBLIC_APP_URL");
   const googleMaps = has("GOOGLE_MAPS_SERVER_API_KEY");
   const adminReview = has("TAXIYA_ADMIN_EMAILS");
@@ -46,6 +50,13 @@ export async function GET() {
   const allVtcTariffs = configuredVtc.length === launchProvinces.length;
 
   const launchBlockers = [
+    ...(!supabase ? ["NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY"] : []),
+    ...(!serviceAccess ? ["SUPABASE_SERVICE_ROLE_KEY"] : []),
+    ...(!stripe ? ["STRIPE_SECRET_KEY"] : []),
+    ...(!stripeWebhook ? ["STRIPE_WEBHOOK_SECRET"] : []),
+    ...(!appUrl ? ["NEXT_PUBLIC_APP_URL"] : []),
+    ...(productionDeployment && stripeMode !== "live" ? ["Production deployment must use a live Stripe secret key"] : []),
+    ...(!has("TAXIYA_QUOTE_SIGNING_SECRET") ? ["TAXIYA_QUOTE_SIGNING_SECRET"] : []),
     ...(!googleMaps ? ["GOOGLE_MAPS_SERVER_API_KEY (Geocoding API and Routes API)"] : []),
     ...(!adminReview ? ["TAXIYA_ADMIN_EMAILS (verified driver-document reviewers)"] : []),
     ...(!legalIdentity ? ["TAXIYA_LEGAL_ENTITY_NAME / NIF / ADDRESS / EMAIL"] : []),
@@ -66,7 +77,8 @@ export async function GET() {
         tripRequests: supabase && serviceAccess,
         passengerCardSetup: supabase && serviceAccess && stripe && appUrl,
         tripPaymentsAndDriverPayouts: supabase && serviceAccess && stripe && appUrl,
-        stripeWebhook: serviceAccess && stripe && has("STRIPE_WEBHOOK_SECRET"),
+        stripeWebhook: serviceAccess && stripe && stripeWebhook,
+        stripeMode,
         pickupProvinceVerification: googleMaps,
         driverDocumentReview: serviceAccess && adminReview,
         vtcRouteQuotes: supabase && serviceAccess && googleMaps &&
