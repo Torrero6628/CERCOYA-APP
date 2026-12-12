@@ -1,5 +1,7 @@
 "use client";
 
+import { getTaxiyaSession } from "@/lib/taxiya-session";
+
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -42,10 +44,8 @@ export default function DriverDocumentsPage() {
   const t = labels[language];
 
   async function loadDocuments() {
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setMessage(t.login); setLoading(false); return; }
-    let token = "";
-    try { token = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { /* invalid local session */ }
+    const session = await getTaxiyaSession();
+    const token = session?.access_token || "";
     if (!token) { setMessage(t.login); setLoading(false); return; }
     try {
       const response = await fetch("/api/driver/documents", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
@@ -78,9 +78,8 @@ export default function DriverDocumentsPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!vehicleId || !file || busy) { setMessage(t.error); return; }
-    const raw = localStorage.getItem("taxiya_session");
-    let token = "";
-    try { token = raw ? (JSON.parse(raw) as { access_token?: string }).access_token || "" : ""; } catch { /* invalid local session */ }
+    const session = await getTaxiyaSession();
+    const token = session?.access_token || "";
     if (!token) { setMessage(t.login); return; }
     setBusy(true);
     setMessage("");
