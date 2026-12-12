@@ -614,6 +614,7 @@ test("TAXIYA commission and vehicle compliance policy are centralized", () => {
 
 test("Health endpoint reports legal and regional launch blockers instead of claiming readiness", async () => {
   configureEnv({ TAXIYA_ADMIN_EMAILS: "" });
+  globalThis.fetch = async (input) => String(input).includes("/rest/v1/profiles?select=id&limit=1") ? json([]) : Promise.reject(new Error("Unexpected health probe"));
   try {
     const response = await healthStatus();
     assert.equal(response.status, 200);
@@ -649,6 +650,7 @@ test("Health endpoint only clears configuration gate when all 16 VTC tariffs and
     NEXT_PUBLIC_MAP_ATTRIBUTION: "Map provider attribution",
     VTC_TARIFFS_JSON: JSON.stringify(tariffs),
   });
+  globalThis.fetch = async (input) => String(input).includes("/rest/v1/profiles?select=id&limit=1") ? json([]) : Promise.reject(new Error("Unexpected health probe"));
   try {
     const response = await healthStatus();
     const result = await response.json();
