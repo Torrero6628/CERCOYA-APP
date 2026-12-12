@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         working-directory: cercoya-app
         run: npm ci
+      - name: Test taxi, VTC and Stripe API flows with mocked services
+        working-directory: cercoya-app
+        run: npm run test:api
       - name: Lint the complete application
         working-directory: cercoya-app
         run: npm run lint
