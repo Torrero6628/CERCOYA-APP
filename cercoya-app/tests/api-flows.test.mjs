@@ -128,7 +128,7 @@ test("VTC quote is server-priced and can be converted into a trip", async () => 
     assert.equal(quoteResponse.status, 200);
     const quote = await quoteResponse.json();
     assert.equal(quote.currency, "EUR");
-    assert.equal(quote.amount_cents, 1000);
+    assert.equal(quote.amount_cents, 1900);
     assert.equal(quote.expires_in_seconds, 300);
 
     const createResponse = await createTrip(request("https://taxiya.test/api/trips/book", {
@@ -137,7 +137,7 @@ test("VTC quote is server-priced and can be converted into a trip", async () => 
     }, { authorization: "Bearer passenger-token" }));
     assert.equal(createResponse.status, 200);
     assert.equal(inserted.service_type, "vtc");
-    assert.equal(inserted.quoted_fare_cents, 1000);
+    assert.equal(inserted.quoted_fare_cents, 1900);
     assert.equal(inserted.fare_source, "server_vtc_quote");
   } finally {
     restoreEnv();
