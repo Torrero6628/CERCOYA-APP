@@ -1,5 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { allSpanishProvinces } from "@/lib/spanish-coverage";
 
 
 type BookingInput = {
@@ -31,9 +32,9 @@ type QuotePayload = {
   expires_at: number;
 };
 
-const provinces = new Set([
-  "A Coruña","Álava","Albacete","Alicante","Almería","Asturias","Ávila","Badajoz","Barcelona","Bizkaia","Burgos","Cáceres","Cádiz","Cantabria","Castellón","Ciudad Real","Córdoba","Cuenca","Girona","Granada","Guadalajara","Gipuzkoa","Huelva","Huesca","Illes Balears","Jaén","La Rioja","Las Palmas","León","Lleida","Lugo","Madrid","Málaga","Murcia","Navarra","Ourense","Palencia","Pontevedra","Salamanca","Santa Cruz de Tenerife","Segovia","Sevilla","Soria","Tarragona","Teruel","Toledo","Valencia","Valladolid","Zamora","Zaragoza","Ceuta","Melilla",
-]);
+const provinces = new Set<string>(allSpanishProvinces);
+
+
 
 const fail = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
