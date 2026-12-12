@@ -265,10 +265,10 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-[#28191A]">\n      <div aria-hidden="true" className="h-2 w-full bg-[linear-gradient(to_right,#AA151B_0%,#AA151B_33.33%,#F1BF00_33.33%,#F1BF00_66.66%,#AA151B_66.66%,#AA151B_100%)]" />
-      <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
+    <main className="min-h-screen bg-white text-[#28191A]">\n      <div aria-hidden="true" className="h-3 w-full bg-[#AA151B]"><div className="mx-auto h-full w-2/3 bg-[#F1BF00]" /></div>
+      <header className="mx-auto flex w-full flex-wrap items-center justify-between gap-4 border-b-[8px] border-[#AA151B] bg-[#F1BF00] px-5 py-5 text-[#AA151B] shadow-sm sm:px-8">
         <a href="#" className="flex items-center gap-3" aria-label="TAXIYA">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F1BF00] text-2xl font-black text-[#AA151B]">T</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#AA151B] text-2xl font-black text-[#F1BF00]">T</span>
           <span className="text-xl font-black tracking-[0.17em]">TAXIYA</span>
         </a>
         <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1 sm:order-none sm:w-auto">
@@ -322,7 +322,7 @@ export default function Home() {
                 {pickupCoordinates && <p className="mb-4 text-xs text-[#625B5B]">GPS: {pickupCoordinates.latitude.toFixed(5)}, {pickupCoordinates.longitude.toFixed(5)}</p>}
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
                 <input id="destination" required maxLength={300} value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
-                <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#F1BF00] px-5 py-4 font-extrabold text-[#AA151B] shadow-lg shadow-amber-900/15 transition hover:-translate-y-0.5 hover:bg-[#FFD84D] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
+                <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white shadow-lg shadow-red-900/20 transition hover:-translate-y-0.5 hover:bg-[#870F16] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
                 <div className="mt-3 flex items-center justify-center gap-4 text-sm font-bold"><a href="/login" className="text-[#AA151B] hover:underline">{t.login}</a><a href="/register" className="text-[#AA151B] hover:underline">{language === "ru" ? "Создать аккаунт" : language === "fr" ? "Créer un compte" : language === "en" ? "Create account" : "Crear cuenta"}</a><a href="/trips" className="text-[#AA151B] hover:underline">{t.myTrips}</a><a href="/driver" className="text-[#AA151B] hover:underline">{language === "ru" ? "Кабинет водителя" : language === "fr" ? "Espace chauffeur" : language === "en" ? "Driver dashboard" : "Panel conductor"}</a></div>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </form>
@@ -332,7 +332,7 @@ export default function Home() {
                   <p className="text-lg font-extrabold">{t.driverTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-[#625B5B]">{t.driverText}</p>
                 </div>
-                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#F1BF00] px-5 py-4 text-center font-extrabold text-[#AA151B] transition hover:bg-[#FFD84D]">{t.driverCta} →</a>
+                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#AA151B] px-5 py-4 text-center font-extrabold text-white transition hover:bg-[#870F16]">{t.driverCta} →</a>
                 <p className="mt-3 text-center text-xs text-[#625B5B]">{t.driverNote}</p>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </div>
@@ -364,11 +364,11 @@ export default function Home() {
         </div>
       </section>
 
-      <footer id="conductores" className="bg-[#3A1718] px-5 py-10 text-white sm:px-8">
+      <footer id="conductores" className="bg-[#AA151B] px-5 py-10 text-white sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-5 sm:flex-row sm:items-center">
-          <div><p className="text-lg font-black tracking-[0.16em]">TAXIYA</p><p className="mt-1 text-sm text-white/55">{t.footer}</p></div>
-          <p className="text-sm text-white/60">{t.footerTag}</p>
-          <p className="text-xs text-white/40">© TAXIYA</p>
+          <div><p className="text-lg font-black tracking-[0.16em]">TAXIYA</p><p className="mt-1 text-sm text-white/80">{t.footer}</p></div>
+          <p className="text-sm text-white/80">{t.footerTag}</p>
+          <p className="text-xs text-white/65">© TAXIYA</p>
         </div>
       </footer>
     </main>
