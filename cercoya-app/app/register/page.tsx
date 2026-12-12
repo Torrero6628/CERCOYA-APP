@@ -69,10 +69,17 @@ export default function RegisterPage() {
             method: "POST",
             headers: { Authorization: "Bearer " + result.access_token },
           });
-          const cardResult = await card.json() as { url?: string; error?: string };
-          if (!card.ok || !cardResult.url) throw new Error(cardResult.error || t.error);
-          window.location.assign(cardResult.url);
-          return;
+          const cardResult = await card.json() as { url?: string; card_ready?: boolean; error?: string };
+          if (!card.ok) throw new Error(cardResult.error || t.error);
+          if (cardResult.url) {
+            window.location.assign(cardResult.url);
+            return;
+          }
+          if (cardResult.card_ready) {
+            window.location.assign("/");
+            return;
+          }
+          throw new Error(cardResult.error || t.error);
         }
         window.location.assign("/");
         return;
