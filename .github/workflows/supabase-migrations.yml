@@ -47,8 +47,9 @@ jobs:
 
           # Remove only the confirmed orphaned remote history entry.
           # The actual fare migration remains recorded as 20261211231457.
-          if supabase migration list --remote | grep -Eq '(^|[[:space:]│])202612120001([[:space:]│]|$)'; then
-            supabase migration repair 202612120001 --status reverted --remote
+          migration_history="$(supabase migration list)"
+          if printf '%s\n' "$migration_history" | grep -Eq '(^|[[:space:]│])202612120001([[:space:]│]|$)'; then
+            supabase migration repair 202612120001 --status reverted
           fi
 
-          supabase db push --remote --yes
+          supabase db push --yes
