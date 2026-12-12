@@ -72,6 +72,7 @@ test("TAXI booking creates a passenger-owned request with a stable request ID", 
     const url = String(input);
     const auth = authAndPassengerProfile(url);
     if (auth) return auth;
+    if (url.includes("maps.googleapis.com/maps/api/geocode/json")) return json({ status: "OK", results: [{ address_components: [{ long_name: "Madrid", short_name: "M", types: ["administrative_area_level_2"] }, { long_name: "España", short_name: "ES", types: ["country"] }] }] });
     if (url.includes("/rest/v1/trips?on_conflict=id") && init.method === "POST") {
       inserted = JSON.parse(init.body);
       return json([{ id: inserted.id }], 201);
@@ -106,6 +107,7 @@ test("VTC quote is server-priced and can be converted into a trip", async () => 
     const url = String(input);
     const auth = authAndPassengerProfile(url);
     if (auth) return auth;
+    if (url.includes("maps.googleapis.com/maps/api/geocode/json")) return json({ status: "OK", results: [{ address_components: [{ long_name: "Madrid", short_name: "M", types: ["administrative_area_level_2"] }, { long_name: "España", short_name: "ES", types: ["country"] }] }] });
     if (url.includes("routes.googleapis.com/directions/v2:computeRoutes")) {
       return json({ routes: [{
         distanceMeters: 10000,
@@ -552,6 +554,38 @@ test("Taxi booking rejects coordinates outside the permitted geographic range", 
       pickup_province: "Sevilla", pickup_latitude: 95, pickup_longitude: -5,
     }, { authorization: "Bearer passenger-token" }));
     assert.equal(response.status, 400);
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("GPS province verification blocks a booking when the selected province is false", async () => {
+  configureEnv();
+  let tripCreated = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/profiles?select=role,stripe_customer_id")) {
+      return json([{ role: "passenger", stripe_customer_id: "cus_test_passenger", stripe_default_payment_method_id: "pm_test_card" }]);
+    }
+    if (url.includes("maps.googleapis.com/maps/api/geocode/json")) {
+      return json({ status: "OK", results: [{ address_components: [
+        { long_name: "Madrid", short_name: "Madrid", types: ["administrative_area_level_2"] },
+        { long_name: "España", short_name: "ES", types: ["country"] },
+      ] }] });
+    }
+    if (url.includes("/rest/v1/trips?on_conflict=id") && init.method === "POST") tripCreated = true;
+    throw new Error("Province mismatch must stop trip creation: " + url);
+  };
+  try {
+    const response = await createTrip(request("https://taxiya.test/api/trips/book", {
+      action: "taxi_create", request_id: tripId, service_type: "taxi",
+      pickup_address: "Sevilla", destination_address: "Madrid",
+      pickup_province: "Sevilla", pickup_latitude: 40.4168, pickup_longitude: -3.7038,
+    }, { authorization: "Bearer passenger-token" }));
+    assert.equal(response.status, 422);
+    assert.equal(tripCreated, false);
   } finally {
     restoreEnv();
   }
