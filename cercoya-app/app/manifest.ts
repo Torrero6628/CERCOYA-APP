@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/taxiya-icon-512.svg",
         sizes: "512x512",
         type: "image/svg+xml",
-        purpose: "any maskable",
+        purpose: "maskable",
       },
     ],
   };
