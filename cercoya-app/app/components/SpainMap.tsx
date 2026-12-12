@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { launchCities } from "@/lib/spanish-coverage";
 
 type LeafletMap = {
   setView(center: [number, number], zoom: number): LeafletMap;
@@ -18,24 +19,9 @@ declare global {
   interface Window { L?: LeafletNamespace; }
 }
 
-const cities: Array<{ name: string; point: [number, number] }> = [
-  { name: "Madrid · Comunidad de Madrid", point: [40.4168, -3.7038] },
-  { name: "Barcelona · Cataluña", point: [41.3874, 2.1686] },
-  { name: "Girona · Cataluña", point: [41.9794, 2.8214] },
-  { name: "Lleida · Cataluña", point: [41.6176, 0.6200] },
-  { name: "Tarragona · Cataluña", point: [41.1189, 1.2445] },
-  { name: "Valencia · Comunidad Valenciana", point: [39.4699, -0.3763] },
-  { name: "Alicante · Comunidad Valenciana", point: [38.3452, -0.4810] },
-  { name: "Castellón · Comunidad Valenciana", point: [39.9864, -0.0513] },
-  { name: "Málaga · Andalucía", point: [36.7213, -4.4214] },
-  { name: "Sevilla · Andalucía", point: [37.3891, -5.9845] },
-  { name: "Granada · Andalucía", point: [37.1773, -3.5986] },
-  { name: "Córdoba · Andalucía", point: [37.8882, -4.7794] },
-  { name: "Cádiz · Andalucía", point: [36.5271, -6.2886] },
-  { name: "Almería · Andalucía", point: [36.8340, -2.4637] },
-  { name: "Huelva · Andalucía", point: [37.2614, -6.9447] },
-  { name: "Jaén · Andalucía", point: [37.7796, -3.7849] },
-];
+const cities = launchCities;
+
+
 
 export default function SpainMap() {
   const element = useRef<HTMLDivElement>(null);
