@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { useState, type FormEvent } from "react";
 
@@ -12,6 +13,7 @@ const messages = {
 } as const;
 
 export default function LoginPage() {
+  const router = useRouter();
   const [language, setLanguage] = useState<keyof typeof messages>("es");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,7 +62,7 @@ export default function LoginPage() {
         return;
       }
       setMessage(t.success);
-      window.location.assign("/");
+      router.push("/");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.error);
     } finally {
