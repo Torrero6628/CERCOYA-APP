@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 const messages = {
   es: { title: "Inicia sesión", email: "Correo electrónico", password: "Contraseña", submit: "Entrar", back: "Volver a TAXIYA", missing: "Introduce tu correo y contraseña.", error: "No se pudo iniciar sesión.", success: "Sesión iniciada. Ya puedes solicitar un viaje.", cardLater: "Has iniciado sesión, pero ahora no se pudo abrir la configuración de la tarjeta. Puedes añadirla más tarde." },
@@ -17,10 +17,12 @@ export default function LoginPage() {
   const [language, setLanguage] = useState<keyof typeof messages>("es");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const t = messages[language];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
     setMessage("");
     const data = new FormData(event.currentTarget);
     const email = String(data.get("email") || "").trim();
@@ -30,6 +32,7 @@ export default function LoginPage() {
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) { setMessage("Supabase is not configured."); return; }
 
+    submitting.current = true;
     setBusy(true);
     try {
       const response = await fetch(url + "/auth/v1/token?grant_type=password", {
@@ -66,6 +69,7 @@ export default function LoginPage() {
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t.error);
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
