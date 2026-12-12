@@ -1,5 +1,7 @@
 "use client";
 
+import { getTaxiyaSession } from "@/lib/taxiya-session";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -24,9 +26,8 @@ export default function AdminVerificationPage() {
   const [message, setMessage] = useState("");
 
   async function getToken() {
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) return "";
-    try { return (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { return ""; }
+    const session = await getTaxiyaSession();
+    return session?.access_token || "";
   }
 
   async function load() {
