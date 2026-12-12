@@ -90,7 +90,7 @@ test("TAXI booking creates a passenger-owned request with a stable request ID", 
       pickup_latitude: 40.4168,
       pickup_longitude: -3.7038,
     }, { authorization: "Bearer passenger-token" }));
-    assert.equal(response.status, 200);
+    assert.equal(response.status, 200, await response.clone().text());
     assert.deepEqual(await response.json(), { trip_id: tripId, created: true });
     assert.equal(inserted.passenger_id, passengerId);
     assert.equal(inserted.service_type, "taxi");
@@ -131,7 +131,7 @@ test("VTC quote is server-priced and can be converted into a trip", async () => 
       pickup_latitude: 40.4168,
       pickup_longitude: -3.7038,
     }, { authorization: "Bearer passenger-token" }));
-    assert.equal(quoteResponse.status, 200);
+    assert.equal(quoteResponse.status, 200, await quoteResponse.clone().text());
     const quote = await quoteResponse.json();
     assert.equal(quote.currency, "EUR");
     assert.equal(quote.amount_cents, 1900);
