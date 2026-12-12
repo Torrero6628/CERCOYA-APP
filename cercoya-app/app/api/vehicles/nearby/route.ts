@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     const lonDelta = RADIUS_KM / (111.320 * Math.max(Math.cos(latitude * Math.PI / 180), 0.2));
     const cutoff = new Date(Date.now() - MAX_LOCATION_AGE_SECONDS * 1000).toISOString();
     const locationParams = new URLSearchParams({
-      select: "vehicle_id,latitude,longitude,updated_at",
+      select: "vehicle_id,driver_id,latitude,longitude,updated_at",
       updated_at: "gte." + cutoff,
       latitude: "gte." + (latitude - latDelta),
     });
@@ -74,13 +74,13 @@ export async function GET(request: Request) {
     });
     if (!locationsResponse.ok) return fail("Could not load live vehicle locations.", 502);
     const locations = await locationsResponse.json() as Array<{
-      vehicle_id: string; latitude: number; longitude: number; updated_at: string;
+      vehicle_id: string; driver_id: string; latitude: number; longitude: number; updated_at: string;
     }>;
     if (locations.length === 0) return NextResponse.json({ vehicles: [], count: 0 }, { headers: { "Cache-Control": "no-store" } });
 
     const ids = [...new Set(locations.map((location) => location.vehicle_id))];
     const vehicleParams = new URLSearchParams({
-      select: "id,service_type,make,model,service_province",
+      select: "id,driver_id,service_type,make,model,service_province",
       id: "in.(" + ids.join(",") + ")",
       service_province: "eq." + province,
       verification_status: "eq.approved",
@@ -95,12 +95,12 @@ export async function GET(request: Request) {
     });
     if (!vehiclesResponse.ok) return fail("Could not load available vehicles.", 502);
     const vehicles = await vehiclesResponse.json() as Array<{
-      id: string; service_type: "taxi" | "vtc"; make: string; model: string; service_province: string;
+      id: string; driver_id: string; service_type: "taxi" | "vtc"; make: string; model: string; service_province: string;
     }>;
     const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
     const freshLocations = locations
       .map((location) => ({ location, vehicle: vehicleById.get(location.vehicle_id) }))
-      .filter((entry): entry is { location: typeof locations[number]; vehicle: typeof vehicles[number] } => Boolean(entry.vehicle))
+      .filter((entry): entry is { location: typeof locations[number]; vehicle: typeof vehicles[number] } => Boolean(entry.vehicle && entry.location.driver_id === entry.vehicle.driver_id))
       .map(({ location, vehicle }) => ({
         vehicle,
         distance: distanceKm(latitude, longitude, location.latitude, location.longitude),
