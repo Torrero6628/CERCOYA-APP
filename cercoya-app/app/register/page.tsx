@@ -59,8 +59,29 @@ export default function RegisterPage() {
           data: { role, full_name: fullName, phone, city, service_type: role === "driver" ? service : null, vehicle_make: role === "driver" ? make : null, vehicle_model: role === "driver" ? model : null, plate_number: role === "driver" ? plate : null, permit_reference: role === "driver" ? permit : null, service_province: role === "driver" ? serviceProvince : null },
         }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.msg || result.message || result.error_description || t.error);
+      const result = await response.json().catch(() => ({})) as {
+        msg?: string;
+        message?: string;
+        error_description?: string;
+        error?: string;
+        code?: string;
+        details?: string;
+        hint?: string;
+      };
+      if (!response.ok) {
+        const diagnostic = [
+          result.msg,
+          result.message,
+          result.error_description,
+          result.error,
+          result.code,
+          result.details,
+          result.hint,
+        ].filter((value): value is string => typeof value === "string" && value.trim().length > 0);
+        const uniqueDiagnostic = [...new Set(diagnostic)];
+        const reason = uniqueDiagnostic.length > 0 ? uniqueDiagnostic.join(" · ") : t.error;
+        throw new Error(`${reason} (HTTP ${response.status})`);
+      }
 
       if (result.access_token && result.user?.id) {
         localStorage.setItem("taxiya_session", JSON.stringify({ access_token: result.access_token, refresh_token: result.refresh_token, user_id: result.user.id, expires_at: result.expires_at }));
