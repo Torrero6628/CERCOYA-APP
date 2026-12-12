@@ -9,6 +9,7 @@ import { POST as uploadDriverDocument } from "../app/api/driver/documents/route.
 import { POST as reviewDriverVerification } from "../app/api/admin/driver-verification/route.ts";
 import { GET as healthStatus } from "../app/api/health/route.ts";
 import { POST as taximeterWebhook } from "../app/api/taximeter/webhook/route.ts";
+import { POST as cancelTrip } from "../app/api/trips/cancel/route.ts";
 import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
 import { DRIVER_REQUIRED_DOCUMENTS, PLATFORM_COMMISSION_BPS, PUBLIC_MAP_SERVICE_TYPES } from "../lib/service-policy.ts";
 
@@ -757,6 +758,56 @@ test("Taximeter webhook rejects expired signatures before accessing the device r
     }));
     assert.equal(response.status, 401);
     assert.equal(called, false);
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("Cancellation fee uses a new Stripe idempotency key only when the saved card changes", async () => {
+  configureEnv();
+  const keys = [];
+  let paymentMethod = "pm_test_old";
+  let cancellationStatus = "pending";
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/rpc/cancel_my_trip_request")) {
+      return json({ cancelled: true, fee_required: true, fee_status: cancellationStatus });
+    }
+    if (url.includes("/rest/v1/profiles?select=stripe_customer_id")) {
+      return json([{ stripe_customer_id: "cus_test_passenger", stripe_default_payment_method_id: paymentMethod }]);
+    }
+    if (url.endsWith("/v1/payment_intents") && init.method === "POST") {
+      keys.push(new Headers(init.headers).get("Idempotency-Key"));
+      const form = new URLSearchParams(init.body);
+      assert.equal(form.get("amount"), "500");
+      assert.equal(form.get("currency"), "eur");
+      assert.equal(form.get("payment_method"), paymentMethod);
+      return json({ id: "pi_test_cancel_" + paymentMethod, status: "succeeded" });
+    }
+    if (url.includes("/rest/v1/trips?id=eq.") && init.method === "PATCH") {
+      const update = JSON.parse(init.body);
+      assert.equal(update.cancellation_fee_status, "paid");
+      return json([{ id: tripId }]);
+    }
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const first = await cancelTrip(request("https://taxiya.test/api/trips/cancel", { trip_id: tripId }, {
+      authorization: "Bearer passenger-token",
+    }));
+    assert.equal(first.status, 200);
+    cancellationStatus = "failed";
+    paymentMethod = "pm_test_new";
+    const retry = await cancelTrip(request("https://taxiya.test/api/trips/cancel", { trip_id: tripId }, {
+      authorization: "Bearer passenger-token",
+    }));
+    assert.equal(retry.status, 200);
+    assert.equal(keys.length, 2);
+    assert.notEqual(keys[0], keys[1]);
+    assert.ok(keys[0].includes("pm_test_old"));
+    assert.ok(keys[1].includes("pm_test_new"));
   } finally {
     restoreEnv();
   }
