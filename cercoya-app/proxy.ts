@@ -5,7 +5,6 @@ const COOKIE_NAME = "taxiya_beta_access";
 const PUBLIC_PATHS = new Set([
   "/beta-access",
   "/api/beta-access",
-  "/api/health",
   "/api/stripe/webhook",
   "/api/taximeter/webhook",
   "/manifest.webmanifest",
