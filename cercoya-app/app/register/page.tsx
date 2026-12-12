@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 
 type Role = "passenger" | "driver";
 type Service = "taxi" | "vtc";
-const spanishProvinces = ["A Coruña","Álava","Albacete","Alicante","Almería","Asturias","Ávila","Badajoz","Barcelona","Bizkaia","Burgos","Cáceres","Cádiz","Cantabria","Castellón","Ciudad Real","Córdoba","Cuenca","Girona","Granada","Guadalajara","Gipuzkoa","Huelva","Huesca","Illes Balears","Jaén","La Rioja","Las Palmas","León","Lleida","Lugo","Madrid","Málaga","Murcia","Navarra","Ourense","Palencia","Pontevedra","Salamanca","Santa Cruz de Tenerife","Segovia","Sevilla","Soria","Tarragona","Teruel","Toledo","Valencia","Valladolid","Zamora","Zaragoza","Ceuta","Melilla"];
+const spanishProvinces = ["Alicante","Almería","Barcelona","Cádiz","Castellón","Córdoba","Girona","Granada","Huelva","Jaén","Lleida","Madrid","Málaga","Sevilla","Tarragona","Valencia"];
 
 
 const words = {
