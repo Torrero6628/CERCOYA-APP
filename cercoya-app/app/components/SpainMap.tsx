@@ -48,7 +48,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
   const vehicleMarkers = useRef<LeafletMarker[]>([]);
   const pickupMarker = useRef<LeafletMarker | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const [status, setStatus] = useState("TAXIYA · 16 provincias de lanzamiento");
+  const [status, setStatus] = useState(showCities ? "TAXIYA · 16 provincias de lanzamiento" : "GPS del conductor");
   const [locating, setLocating] = useState(false);
 
   useEffect(() => {
