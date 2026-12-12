@@ -1094,7 +1094,7 @@ test("Closed beta gate grants an HttpOnly cookie and blocks uninvited page and A
     assert.equal(access.status, 200);
     const cookie = access.headers.get("set-cookie");
     assert.ok(cookie?.includes("HttpOnly"));
-    assert.ok(cookie?.includes("SameSite=Strict"));
+    assert.ok(cookie?.includes("SameSite=Lax"));
     const cookiePair = cookie.split(";")[0];
 
     const deniedPage = closedBetaProxy(new Request("https://taxiya.test/"));
