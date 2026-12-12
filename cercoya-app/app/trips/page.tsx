@@ -4,6 +4,7 @@ import { getTaxiyaSession } from "@/lib/taxiya-session";
 
 import Link from "next/link";
 import SpainMap from "../components/SpainMap";
+import { useTaxiyaLanguage } from "@/lib/use-taxiya-language";
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -31,7 +32,7 @@ const words = {
 type Language = keyof typeof words;
 
 export default function TripsPage() {
-  const [language, setLanguage] = useState<Language>("es");
+  const [language, setLanguage] = useTaxiyaLanguage();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -143,12 +144,13 @@ export default function TripsPage() {
   }, [trips, loadTrips]);
 
   return (
-    <main className="min-h-screen bg-[#FFFBF2] px-5 py-8 text-[#28191A] sm:py-14">
+    <main className="min-h-screen bg-white px-5 py-8 text-[#28191A] sm:py-14">
+      <div aria-hidden="true" className="fixed inset-x-0 top-0 z-10 h-2 bg-[linear-gradient(to_right,#AA151B_0%,#AA151B_33.33%,#F1BF00_33.33%,#F1BF00_66.66%,#AA151B_66.66%,#AA151B_100%)]" />
       <div className="mx-auto max-w-3xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA.ES</Link>
           <div className="flex items-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
-            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#64766f]"}`}>{code}</button>)}
+            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#625B5B]"}`}>{code}</button>)}
           </div>
         </header>
         <section className="rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
@@ -158,7 +160,7 @@ export default function TripsPage() {
           </div>
           {loading && <p className="mt-8 text-sm text-[#64766f]">{t.loading}</p>}
           {!loading && message && <p role="status" className="mt-8 rounded-xl bg-[#fff4e5] p-4 text-sm leading-6 text-[#80551b]">{message}</p>}
-          {!loading && !message && trips.length === 0 && <p className="mt-8 rounded-xl bg-[#FFF9E6] p-5 text-sm text-[#64766f]">{t.empty}</p>}
+          {!loading && !message && trips.length === 0 && <p className="mt-8 rounded-xl bg-[#FFF4C2] p-5 text-sm text-[#64766f]">{t.empty}</p>}
           {!loading && !message && trips.length > 0 && <div className="mt-7 space-y-4">
             {trips.map((trip) => <article key={trip.id} className="rounded-2xl border border-[#F2E7E3] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -182,6 +184,7 @@ export default function TripsPage() {
                 {trip.driver_latitude !== null && trip.driver_longitude !== null ? <>
                   <div className="mt-3">
                     <SpainMap
+                      language={language}
                       pickup={{ latitude: trip.driver_latitude, longitude: trip.driver_longitude }}
                       pickupLabel={t.driverLocation}
                       title={"TAXIYA · " + t.driverLocation}
