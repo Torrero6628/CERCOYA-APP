@@ -8,6 +8,7 @@ import { GET as nearbyVehicles } from "../app/api/vehicles/nearby/route.ts";
 import { POST as uploadDriverDocument } from "../app/api/driver/documents/route.ts";
 import { POST as reviewDriverVerification } from "../app/api/admin/driver-verification/route.ts";
 import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
+import { DRIVER_REQUIRED_DOCUMENTS, PLATFORM_COMMISSION_BPS, PUBLIC_MAP_SERVICE_TYPES } from "../lib/service-policy.ts";
 
 const passengerId = "11111111-1111-4111-8111-111111111111";
 const driverId = "22222222-2222-4222-8222-222222222222";
@@ -345,7 +346,7 @@ test("Nearby map only returns verified Taxi vehicles and never exposes pre-booki
     const result = await response.json();
     assert.equal(result.count, 1);
     assert.equal(result.vehicles[0].service_type, "taxi");
-    assert.ok(vehicleQuery.includes("service_type=eq.taxi"));
+    assert.ok(new URL(vehicleQuery).searchParams.get("service_type") === "in.(taxi)");
     assert.equal(result.vehicles[0].latitude, 37.39);
     assert.equal(result.vehicles[0].longitude, -5.98);
   } finally {
@@ -589,4 +590,14 @@ test("GPS province verification blocks a booking when the selected province is f
   } finally {
     restoreEnv();
   }
+});
+
+
+test("TAXIYA commission and vehicle compliance policy are centralized", () => {
+  assert.equal(PLATFORM_COMMISSION_BPS, 1000);
+  assert.deepEqual(PUBLIC_MAP_SERVICE_TYPES, ["taxi"]);
+  assert.ok(DRIVER_REQUIRED_DOCUMENTS.taxi.includes("taxi_license"));
+  assert.ok(!DRIVER_REQUIRED_DOCUMENTS.taxi.includes("vtc_authorization"));
+  assert.ok(DRIVER_REQUIRED_DOCUMENTS.vtc.includes("vtc_authorization"));
+  assert.ok(!DRIVER_REQUIRED_DOCUMENTS.vtc.includes("taxi_license"));
 });
