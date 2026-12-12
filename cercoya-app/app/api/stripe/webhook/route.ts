@@ -32,6 +32,9 @@ export async function POST(request: Request) {
   };
 
   const rawBody = await request.text();
+  if (!rawBody || rawBody.length > 1_000_000) {
+    return NextResponse.json({ error: "Stripe webhook payload is too large or empty." }, { status: 413 });
+  }
   const signature = request.headers.get("stripe-signature") || "";
   if (!verifyStripeSignature(rawBody, signature, secret)) {
     return NextResponse.json({ error: "Invalid Stripe signature." }, { status: 400 });
@@ -50,6 +53,9 @@ export async function POST(request: Request) {
         mode?: string;
         amount_total?: number;
         currency?: string;
+        amount?: number;
+        amount_refunded?: number;
+        refunded?: boolean;
         metadata?: { trip_id?: string; passenger_id?: string; driver_id?: string };
       } };
     };
@@ -100,6 +106,37 @@ export async function POST(request: Request) {
       const rows = await saved.json() as Array<{ id: string }>;
       if (!rows.length) return NextResponse.json({ error: "Passenger customer does not match setup intent." }, { status: 409 });
       return NextResponse.json({ received: true });
+    }
+
+    if (event.type === "charge.refunded" && session?.object === "charge") {
+      const intentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+      const amount = session.amount;
+      const refundedAmount = session.amount_refunded;
+      if (!intentId || !Number.isSafeInteger(amount) || !Number.isSafeInteger(refundedAmount) ||
+          amount! < 1 || refundedAmount! < 1 || refundedAmount! > amount! || session.currency?.toLowerCase() !== "eur") {
+        return NextResponse.json({ error: "Stripe refund charge details are invalid." }, { status: 400 });
+      }
+
+      const paymentResponse = await fetch(
+        supabaseUrl + "/rest/v1/trip_payments?select=id,amount_cents,payment_status&provider_payment_id=eq." + encodeURIComponent(intentId) + "&limit=1",
+        { headers, cache: "no-store" },
+      );
+      if (!paymentResponse.ok) return NextResponse.json({ error: "Could not load the refunded payment record." }, { status: 502 });
+      const payments = await paymentResponse.json() as Array<{ id: string; amount_cents: number; payment_status: string }>;
+      const payment = payments[0];
+      if (!payment) return NextResponse.json({ received: true });
+      if (payment.amount_cents !== amount || !["paid", "refunded"].includes(payment.payment_status) || refundedAmount! > payment.amount_cents) {
+        return NextResponse.json({ error: "Stripe refund does not match the recorded payment." }, { status: 409 });
+      }
+
+      const recorded = await fetch(supabaseUrl + "/rest/v1/rpc/record_stripe_refund", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ p_payment_intent_id: intentId, p_amount_refunded: refundedAmount }),
+        cache: "no-store",
+      });
+      if (!recorded.ok) return NextResponse.json({ error: "Could not record the Stripe refund." }, { status: 502 });
+      return NextResponse.json({ received: true, refund_recorded: true });
     }
 
     if (session?.object !== "checkout.session" || !session.id) {
