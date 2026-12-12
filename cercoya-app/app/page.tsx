@@ -224,12 +224,12 @@ export default function Home() {
     <main className="min-h-screen bg-[#FFFBF2] text-[#28191A]">
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <a href="#" className="flex items-center gap-3" aria-label="TAXIYA">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#AA151B] text-2xl font-black text-white">T</span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F1BF00] text-2xl font-black text-[#AA151B]">T</span>
           <span className="text-xl font-black tracking-[0.17em]">TAXIYA</span>
         </a>
         <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1 sm:order-none sm:w-auto">
           {(["es", "en", "ru", "fr"] as const).map((code) => (
-            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#AA151B] text-white" : "text-[#64766f] hover:bg-[#FFF4C2]"}`}>
+            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#F1BF00] text-[#AA151B]" : "text-[#64766f] hover:bg-[#FFF4C2]"}`}>
               {code}
             </button>
           ))}
@@ -249,14 +249,14 @@ export default function Home() {
             <span className="h-2 w-2 rounded-full bg-[#F1BF00]" /> {t.eyebrow}
           </div>
           <h1 className="max-w-2xl text-5xl font-black leading-[1.04] tracking-[-0.055em] sm:text-6xl lg:text-7xl">
-            {t.heroA}<br /><span className="text-[#AA151B]">{t.heroB}</span>
+            {t.heroA}<br /><span className="text-[#AA151B] underline decoration-[#F1BF00] decoration-[7px] underline-offset-[8px]">{t.heroB}</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-[#64766f]">{t.intro}</p>
 
-          <div className="mt-9 max-w-xl rounded-[2rem] border border-[#F2E7E3] bg-white p-5 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-7">
+          <div className="mt-9 max-w-xl rounded-[2rem] border border-[#F2E7E3] bg-white p-5 shadow-[0_24px_70px_-35px_rgba(170,21,27,0.22)] sm:p-7">
             <div className="mb-6 flex rounded-2xl bg-[#FFF9E6] p-1.5">
-              <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#AA151B] text-white shadow" : "text-[#64766f]"}`}>{t.rideTab}</button>
-              <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#AA151B] text-white shadow" : "text-[#64766f]"}`}>{t.driverTab}</button>
+              <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#F1BF00] text-[#AA151B] shadow" : "text-[#64766f]"}`}>{t.rideTab}</button>
+              <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#F1BF00] text-[#AA151B] shadow" : "text-[#64766f]"}`}>{t.driverTab}</button>
             </div>
 
             {tab === "ride" ? (
@@ -278,7 +278,7 @@ export default function Home() {
                 {pickupCoordinates && <p className="mb-4 text-xs text-[#64766f]">GPS: {pickupCoordinates.latitude.toFixed(5)}, {pickupCoordinates.longitude.toFixed(5)}</p>}
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
                 <input id="destination" required maxLength={300} value={destination} onChange={(e) => { setDestination(e.target.value); setNotice(""); }} placeholder={t.destinationPh} className="w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
-                <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white shadow-lg shadow-emerald-900/15 transition hover:-translate-y-0.5 hover:bg-[#870F16] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
+                <button type="submit" disabled={busy} className="mt-5 w-full rounded-xl bg-[#F1BF00] px-5 py-4 font-extrabold text-[#AA151B] shadow-lg shadow-amber-900/15 transition hover:-translate-y-0.5 hover:bg-[#FFD84D] disabled:cursor-wait disabled:opacity-60">{busy ? t.sending : t.search} <span aria-hidden="true">→</span></button>
                 <div className="mt-3 flex items-center justify-center gap-4 text-sm font-bold"><a href="/login" className="text-[#AA151B] hover:underline">{t.login}</a><a href="/register" className="text-[#AA151B] hover:underline">Crear cuenta / Register</a><a href="/trips" className="text-[#AA151B] hover:underline">{t.myTrips}</a><a href="/driver" className="text-[#AA151B] hover:underline">{language === "ru" ? "Кабинет водителя" : language === "fr" ? "Espace chauffeur" : language === "en" ? "Driver dashboard" : "Panel conductor"}</a></div>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </form>
@@ -288,7 +288,7 @@ export default function Home() {
                   <p className="text-lg font-extrabold">{t.driverTitle}</p>
                   <p className="mt-2 text-sm leading-6 text-[#64766f]">{t.driverText}</p>
                 </div>
-                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#AA151B] px-5 py-4 text-center font-extrabold text-white transition hover:bg-[#870F16]">{t.driverCta} →</a>
+                <a href="/register" className="mt-5 block w-full rounded-xl bg-[#F1BF00] px-5 py-4 text-center font-extrabold text-[#AA151B] transition hover:bg-[#FFD84D]">{t.driverCta} →</a>
                 <p className="mt-3 text-center text-xs text-[#8B7774]">{t.driverNote}</p>
                 {notice && <p role="status" className="mt-4 rounded-xl bg-[#FFF4C2] p-3 text-sm leading-6 text-[#870F16]">{notice}</p>}
               </div>
