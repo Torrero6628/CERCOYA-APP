@@ -619,7 +619,7 @@ test("Health endpoint reports legal and regional launch blockers instead of clai
     const response = await healthStatus();
     assert.equal(response.status, 200);
     const result = await response.json();
-    assert.equal(result.status, "ok");
+    assert.equal(result.status, "degraded");
     assert.equal(result.launchConfigurationComplete, false);
     assert.ok(result.launchBlockers.some((item) => item.includes("TAXIYA_LEGAL_ENTITY_NAME")));
     assert.ok(result.launchBlockers.some((item) => item.includes("TAXIYA_CANCELLATION_FEE_APPROVED")));
