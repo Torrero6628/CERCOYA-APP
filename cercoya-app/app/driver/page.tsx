@@ -334,11 +334,11 @@ export default function DriverPage() {
           </div>
           {loading && <p className="mt-8 text-sm text-[#625B5B]">{t.loading}</p>}
           {!loading && message && <p role="status" className="mt-7 rounded-xl bg-[#fff4e5] p-4 text-sm leading-6 text-[#80551b]">{message}</p>}
-          {!loading && vehicles.length === 0 && !message && <div className="mt-7 rounded-xl bg-[#FFF4C2] p-5"><p className="text-sm text-[#625B5B]">{t.empty}</p><Link href="/register" className="mt-4 inline-block text-sm font-bold text-[#AA151B] hover:underline">{t.register} →</Link></div>}
+          {!loading && vehicles.length === 0 && !message && <div className="mt-7 rounded-xl bg-[#F1BF00] p-5"><p className="text-sm text-[#625B5B]">{t.empty}</p><Link href="/register" className="mt-4 inline-block text-sm font-bold text-[#AA151B] hover:underline">{t.register} →</Link></div>}
           {!loading && vehicles.length > 0 && <div className="mt-7 space-y-4">
             {vehicles.map((vehicle) => <article key={vehicle.id} className="rounded-2xl border border-[#E5E5E5] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{vehicle.service_type === "taxi" ? t.taxi : t.vtc}</span>
+                <span className="rounded-full bg-[#F1BF00] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{vehicle.service_type === "taxi" ? t.taxi : t.vtc}</span>
                 <span className="text-xs font-bold text-[#625B5B]">{statusLabel(vehicle.verification_status)}</span>
               </div>
               <h2 className="mt-4 text-lg font-extrabold">{vehicle.make} {vehicle.model}</h2>
@@ -352,13 +352,13 @@ export default function DriverPage() {
           </div>}
           <div className="mt-10 border-t border-[#E5E5E5] pt-7">
             <h2 className="text-xl font-black">{t.openRequests}</h2>
-            {!loading && openTrips.length === 0 && <p className="mt-4 rounded-xl bg-[#FFF4C2] p-5 text-sm text-[#625B5B]">{t.noOpenRequests}</p>}
+            {!loading && openTrips.length === 0 && <p className="mt-4 rounded-xl bg-[#F1BF00] p-5 text-sm text-[#625B5B]">{t.noOpenRequests}</p>}
             <div className="mt-4 space-y-4">
               {openTrips.map((trip) => {
                 const matchingVehicle = vehicles.find((vehicle) => vehicle.id === trip.vehicle_id && vehicle.verification_status === "approved" && vehicle.is_online && vehicle.is_available);
                 return <article key={trip.offer_id} className="rounded-2xl border border-[#E5E5E5] p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
+                    <span className="rounded-full bg-[#F1BF00] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
                     <span className="text-xs font-semibold text-[#625B5B]">{new Date(trip.requested_at).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</span>
                   </div>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -376,12 +376,12 @@ export default function DriverPage() {
           </div>
           <div className="mt-10 border-t border-[#E5E5E5] pt-7">
             <h2 className="text-xl font-black">{t.trips}</h2>
-            <p className="mt-2 rounded-xl bg-[#FFF4C2] px-4 py-3 text-xs font-semibold text-[#870F16]" role="status">{gpsMessage || t.gpsWaiting}</p>
-            {!loading && trips.length === 0 && <p className="mt-4 rounded-xl bg-[#FFF4C2] p-5 text-sm text-[#625B5B]">{t.noTrips}</p>}
+            <p className="mt-2 rounded-xl bg-[#F1BF00] px-4 py-3 text-xs font-semibold text-[#870F16]" role="status">{gpsMessage || t.gpsWaiting}</p>
+            {!loading && trips.length === 0 && <p className="mt-4 rounded-xl bg-[#F1BF00] p-5 text-sm text-[#625B5B]">{t.noTrips}</p>}
             <div className="mt-4 space-y-4">
               {trips.map((trip) => <article key={trip.id} className="rounded-2xl border border-[#E5E5E5] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
+                  <span className="rounded-full bg-[#F1BF00] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
                   <span className="text-sm font-bold text-[#AA151B]">{tripStatus(trip.status)}</span>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
