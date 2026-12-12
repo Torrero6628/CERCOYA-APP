@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:api": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test:api": "node --experimental-strip-types --experimental-loader ./tests/node-loader.mjs --test tests/*.test.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
