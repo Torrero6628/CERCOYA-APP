@@ -125,7 +125,7 @@ export async function POST(request: Request) {
       const payments = await paymentResponse.json() as Array<{ id: string; amount_cents: number; payment_status: string }>;
       const payment = payments[0];
       if (!payment) return NextResponse.json({ received: true });
-      if (payment.amount_cents !== amount || !["paid", "refunded"].includes(payment.payment_status) || refundedAmount! > payment.amount_cents) {
+      if (payment.amount_cents !== amount || !["paid", "partially_refunded", "refunded"].includes(payment.payment_status) || refundedAmount! > payment.amount_cents) {
         return NextResponse.json({ error: "Stripe refund does not match the recorded payment." }, { status: 409 });
       }
 
