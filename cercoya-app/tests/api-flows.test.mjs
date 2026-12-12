@@ -510,3 +510,49 @@ test("Selecting VTC does not query or expose pre-contract live vehicle positions
     restoreEnv();
   }
 });
+
+
+test("Tampered or cross-passenger VTC quotes cannot create a trip", async () => {
+  configureEnv();
+  let tripCreated = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/profiles?select=role,stripe_customer_id")) {
+      return json([{ role: "passenger", stripe_customer_id: "cus_test_passenger", stripe_default_payment_method_id: "pm_test_card" }]);
+    }
+    if (url.includes("/rest/v1/trips?on_conflict=id") && init.method === "POST") tripCreated = true;
+    throw new Error("Quote verification must stop before trip creation: " + url);
+  };
+  try {
+    const response = await createTrip(request("https://taxiya.test/api/trips/book", {
+      action: "create", quote_token: "eyJmb28iOiJiYXIifQ.invalid-signature",
+    }, { authorization: "Bearer passenger-token" }));
+    assert.equal(response.status, 409);
+    assert.equal(tripCreated, false);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Taxi booking rejects coordinates outside the permitted geographic range", async () => {
+  configureEnv();
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/profiles?select=role,stripe_customer_id")) {
+      return json([{ role: "passenger", stripe_customer_id: "cus_test_passenger", stripe_default_payment_method_id: "pm_test_card" }]);
+    }
+    throw new Error("Invalid GPS coordinates must be rejected before writes");
+  };
+  try {
+    const response = await createTrip(request("https://taxiya.test/api/trips/book", {
+      action: "taxi_create", request_id: tripId, service_type: "taxi",
+      pickup_address: "Sevilla", destination_address: "Madrid",
+      pickup_province: "Sevilla", pickup_latitude: 95, pickup_longitude: -5,
+    }, { authorization: "Bearer passenger-token" }));
+    assert.equal(response.status, 400);
+  } finally {
+    restoreEnv();
+  }
+});
