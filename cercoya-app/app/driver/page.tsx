@@ -315,16 +315,16 @@ export default function DriverPage() {
       <div className="mx-auto max-w-3xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</Link>
-          <div className="flex items-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
+          <div className="flex items-center gap-1 rounded-full border border-[#E5E5E5] bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#625B5B]"}`}>{code}</button>)}
           </div>
         </header>
-        <section className="rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(135,15,22,0.16)] sm:p-9">
+        <section className="rounded-[2rem] border border-[#E5E5E5] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(135,15,22,0.16)] sm:p-9">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div><h1 className="text-3xl font-black tracking-tight">{t.title}</h1><p className="mt-2 text-sm text-[#625B5B]">{t.subtitle}</p></div>
-            <button type="button" onClick={() => void loadData()} disabled={loading} className="rounded-xl border border-[#E8D9D4] px-4 py-2.5 text-sm font-bold text-[#AA151B] disabled:opacity-50">{t.refresh}</button>
+            <button type="button" onClick={() => void loadData()} disabled={loading} className="rounded-xl border border-[#E5E5E5] px-4 py-2.5 text-sm font-bold text-[#AA151B] disabled:opacity-50">{t.refresh}</button>
           </div>
-          <div className="mt-7 rounded-2xl border border-[#E8D9D4] bg-white p-5">
+          <div className="mt-7 rounded-2xl border border-[#E5E5E5] bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div><h2 className="font-extrabold">{t.payouts}</h2><p className="mt-1 text-sm text-[#625B5B]">{t.payoutsText}</p></div>
               <button type="button" onClick={() => void setupPayouts()} disabled={payoutBusy} className="rounded-xl bg-[#AA151B] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{payoutBusy ? t.payoutsBusy : t.payouts} →</button>
@@ -336,7 +336,7 @@ export default function DriverPage() {
           {!loading && message && <p role="status" className="mt-7 rounded-xl bg-[#fff4e5] p-4 text-sm leading-6 text-[#80551b]">{message}</p>}
           {!loading && vehicles.length === 0 && !message && <div className="mt-7 rounded-xl bg-[#FFF4C2] p-5"><p className="text-sm text-[#625B5B]">{t.empty}</p><Link href="/register" className="mt-4 inline-block text-sm font-bold text-[#AA151B] hover:underline">{t.register} →</Link></div>}
           {!loading && vehicles.length > 0 && <div className="mt-7 space-y-4">
-            {vehicles.map((vehicle) => <article key={vehicle.id} className="rounded-2xl border border-[#F2E7E3] p-5">
+            {vehicles.map((vehicle) => <article key={vehicle.id} className="rounded-2xl border border-[#E5E5E5] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{vehicle.service_type === "taxi" ? t.taxi : t.vtc}</span>
                 <span className="text-xs font-bold text-[#625B5B]">{statusLabel(vehicle.verification_status)}</span>
@@ -350,13 +350,13 @@ export default function DriverPage() {
               </> : <p className="mt-4 text-sm text-[#80551b]">{statusLabel(vehicle.verification_status)}</p>}
             </article>)}
           </div>}
-          <div className="mt-10 border-t border-[#F2E7E3] pt-7">
+          <div className="mt-10 border-t border-[#E5E5E5] pt-7">
             <h2 className="text-xl font-black">{t.openRequests}</h2>
             {!loading && openTrips.length === 0 && <p className="mt-4 rounded-xl bg-[#FFF4C2] p-5 text-sm text-[#625B5B]">{t.noOpenRequests}</p>}
             <div className="mt-4 space-y-4">
               {openTrips.map((trip) => {
                 const matchingVehicle = vehicles.find((vehicle) => vehicle.id === trip.vehicle_id && vehicle.verification_status === "approved" && vehicle.is_online && vehicle.is_available);
-                return <article key={trip.offer_id} className="rounded-2xl border border-[#E8D9D4] p-5">
+                return <article key={trip.offer_id} className="rounded-2xl border border-[#E5E5E5] p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
                     <span className="text-xs font-semibold text-[#625B5B]">{new Date(trip.requested_at).toLocaleString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</span>
@@ -368,18 +368,18 @@ export default function DriverPage() {
                   <p className="mt-4 text-xs font-semibold text-[#80551b]">{t.offerExpires} {new Date(trip.expires_at).toLocaleTimeString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>
                   <div className="mt-4 flex flex-wrap gap-3">
                     {matchingVehicle ? <button type="button" disabled={saving === trip.id || trips.length > 0} onClick={() => void acceptTrip(trip)} className="rounded-xl bg-[#AA151B] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{saving === trip.id ? t.accepting : t.accept}</button> : <p className="self-center text-xs text-[#625B5B]">{t.unavailable}</p>}
-                    <button type="button" disabled={saving === trip.id} onClick={() => void declineTrip(trip)} className="rounded-xl border border-[#E8D9D4] px-4 py-3 text-sm font-bold text-[#625B5B] disabled:opacity-60">{t.decline}</button>
+                    <button type="button" disabled={saving === trip.id} onClick={() => void declineTrip(trip)} className="rounded-xl border border-[#E5E5E5] px-4 py-3 text-sm font-bold text-[#625B5B] disabled:opacity-60">{t.decline}</button>
                   </div>
                 </article>;
               })}
             </div>
           </div>
-          <div className="mt-10 border-t border-[#F2E7E3] pt-7">
+          <div className="mt-10 border-t border-[#E5E5E5] pt-7">
             <h2 className="text-xl font-black">{t.trips}</h2>
             <p className="mt-2 rounded-xl bg-[#FFF4C2] px-4 py-3 text-xs font-semibold text-[#870F16]" role="status">{gpsMessage || t.gpsWaiting}</p>
             {!loading && trips.length === 0 && <p className="mt-4 rounded-xl bg-[#FFF4C2] p-5 text-sm text-[#625B5B]">{t.noTrips}</p>}
             <div className="mt-4 space-y-4">
-              {trips.map((trip) => <article key={trip.id} className="rounded-2xl border border-[#E8D9D4] p-5">
+              {trips.map((trip) => <article key={trip.id} className="rounded-2xl border border-[#E5E5E5] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-extrabold uppercase text-[#AA151B]">{trip.service_type === "taxi" ? t.taxi : t.vtc}</span>
                   <span className="text-sm font-bold text-[#AA151B]">{tripStatus(trip.status)}</span>
