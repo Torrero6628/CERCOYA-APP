@@ -46,8 +46,10 @@ jobs:
           fi
           supabase link --project-ref "$SUPABASE_PROJECT_ID"
 
-          # This exact remote history version was confirmed orphaned.
-          # Confirm non-interactively; keep the actual fare migration untouched.
+          # These remote-only history entries have no matching local migration files.
+          # Their taximeter schema/function changes are already represented by the
+          # committed taximeter migrations (20261212020000 through 20261212040000).
           supabase migration repair 202612120001 --status reverted --remote --yes
+          supabase migration repair 20261212070800 --status reverted --remote --yes
 
           supabase db push --remote --yes
