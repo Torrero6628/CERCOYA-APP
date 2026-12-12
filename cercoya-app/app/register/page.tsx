@@ -113,7 +113,7 @@ export default function RegisterPage() {
           setMessage(t.cardLater);
           return;
         }
-        window.location.assign("/");
+        router.push("/");
         return;
       }
       setMessage(role === "driver" ? t.signed : t.success);
