@@ -16,7 +16,9 @@ begin
     if tg_op = 'INSERT' then
       update public.taximeter_devices
          set active_trip_id = new.id, updated_at = now()
-       where vehicle_id = new.assigned_vehicle_id and is_active = true;
+       where vehicle_id = new.assigned_vehicle_id
+         and is_active = true
+         and (active_trip_id is null or active_trip_id = new.id);
     elsif old.status is distinct from new.status
        or old.assigned_vehicle_id is distinct from new.assigned_vehicle_id then
       update public.taximeter_devices
@@ -70,7 +72,7 @@ begin
 
   perform pg_advisory_xact_lock(hashtext(p_provider), hashtext(p_provider_event_id));
 
-  select r.device_id, r.fare_cents, r.meter_ended_at
+  select r.device_id, r.trip_id, r.fare_cents, r.meter_ended_at
     into existing_row
     from public.taximeter_readings r
    where r.provider = p_provider
@@ -78,6 +80,7 @@ begin
 
   if found then
     if existing_row.device_id = p_device_id
+       and existing_row.trip_id = p_trip_id
        and existing_row.fare_cents = p_fare_cents
        and existing_row.meter_ended_at = p_meter_ended_at then
       return 'duplicate';
