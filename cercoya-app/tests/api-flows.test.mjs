@@ -638,6 +638,8 @@ test("Health endpoint only clears configuration gate when all 16 VTC tariffs and
     TAXIYA_LEGAL_REVIEW_APPROVED: "true",
     TAXIYA_CANCELLATION_FEE_APPROVED: "true",
     VERCEL_ENV: "preview",
+    NEXT_PUBLIC_MAP_TILE_URL: "https://tiles.example.test/{z}/{x}/{y}.png",
+    NEXT_PUBLIC_MAP_ATTRIBUTION: "Map provider attribution",
     VTC_TARIFFS_JSON: JSON.stringify(tariffs),
   });
   try {
