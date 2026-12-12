@@ -50,3 +50,18 @@ The CI workflow runs the test suite, ESLint, TypeScript and Next.js production b
 - GDPR/privacy/terms publication, processor agreements, retention/DPIA review and Spanish transport-law sign-off.
 
 A passing mocked test is not a real Stripe transaction or a live GPS field test. Keep those release gates separate.
+
+## Supabase security and performance advisor review
+
+The production security advisor currently reports eight authenticated-callable `SECURITY DEFINER` RPCs. These are intentional driver workflows, not public/anonymous functions. Each was inspected:
+- `accept_trip_request`: requires `auth.uid()`, a driver profile, a pending offer for that driver/vehicle, vehicle ownership, approval, online/available status, compatible service/province, fresh GPS and a 25 km limit.
+- `complete_driver_trip`: requires the assigned driver and an in-progress trip; Taxi completion requires verified taximeter data, VTC completion requires the server quote, and the 10/90 ledger is checked.
+- `decline_trip_offer`: requires the offer to belong to the authenticated driver.
+- `get_my_trip_offers`: requires a driver profile and returns only that driver's fresh, pending, compatible offers; it no longer runs the global dispatcher on every poll.
+- `set_vehicle_availability`: requires the authenticated vehicle owner and approved vehicle.
+- `update_driver_trip_location` and `update_driver_trip_status`: require the authenticated assigned driver and valid trip state.
+- `update_my_vehicle_location`: requires the authenticated vehicle owner, approved online vehicle and mainland launch coordinates.
+
+All use an empty `search_path`; privileged dispatch, refund, taximeter and maintenance functions are restricted to `service_role`. Re-run the advisor review after future RPC changes.
+
+The performance advisor reports unused indexes because the production business tables currently contain zero profiles, vehicles, documents, trips, payments and GPS rows. These indexes are retained for the expected dispatch, trip-history and review queries; do not remove them based on an empty-database usage sample.
