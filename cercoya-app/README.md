@@ -67,7 +67,7 @@ Añade las variables en Vercel para Production, Preview y Development según cor
 - Las posiciones VTC no se muestran en el mapa público antes de contratar el servicio; se revelan únicamente en el flujo del viaje asignado.
 - El GPS del conductor se actualiza mientras su panel permanece abierto y el vehículo está conectado. No hay seguimiento en segundo plano con la aplicación cerrada. La posición debe ser reciente (máximo 120 segundos) y el despacho acepta vehículos dentro de 25 km.
 - Al desconectar el vehículo se elimina su ubicación actual. Las ubicaciones obsoletas se purgan cada 15 minutos después de 24 horas y las coordenadas del conductor se limpian al finalizar o cancelar el viaje.
-- El mapa utiliza Leaflet y los mosaicos públicos de OpenStreetMap; antes de escalar el tráfico comercial debe contratarse o desplegarse un proveedor de mosaicos adecuado y respetar sus condiciones de uso.
+- El mapa utiliza Leaflet y un proveedor de mosaicos configurable. OpenStreetMap público es solo el fallback de desarrollo; para producción configura `NEXT_PUBLIC_MAP_TILE_URL` y `NEXT_PUBLIC_MAP_ATTRIBUTION` con un proveedor que permita uso comercial y el volumen previsto.
 
 ## Documentación de conductores
 
@@ -88,6 +88,8 @@ Añade las variables en Vercel para Production, Preview y Development según cor
 Variables legales obligatorias antes del lanzamiento:
 
 ```env
+NEXT_PUBLIC_MAP_TILE_URL=
+NEXT_PUBLIC_MAP_ATTRIBUTION=
 TAXIYA_LEGAL_ENTITY_NAME=
 TAXIYA_LEGAL_NIF=
 TAXIYA_LEGAL_ADDRESS=
