@@ -839,3 +839,73 @@ test("Cancellation remains available but does not charge the EUR 5 fee before ex
     restoreEnv();
   }
 });
+
+
+test("Vehicle map independently rejects stale GPS and vehicles outside the 15 km radius", async () => {
+  for (const mode of ["stale", "outside-radius"]) {
+    configureEnv();
+    let vehicleQueryCalled = false;
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+      if (url.includes("/rest/v1/profiles?select=role")) return json([{ role: "passenger" }]);
+      if (url.includes("/rest/v1/vehicle_locations?")) {
+        return json([{
+          vehicle_id: vehicleId, driver_id: driverId,
+          latitude: mode === "stale" ? 37.3891 : 37.54,
+          longitude: -5.9845,
+          updated_at: mode === "stale" ? new Date(Date.now() - 180_000).toISOString() : new Date().toISOString(),
+        }]);
+      }
+      if (url.includes("/rest/v1/vehicles?")) {
+        vehicleQueryCalled = true;
+        return json([{ id: vehicleId, driver_id: driverId, service_type: "taxi", make: "Test", model: "Taxi", service_province: "Sevilla" }]);
+      }
+      throw new Error("Unexpected request: " + url);
+    };
+    try {
+      const response = await nearbyVehicles(new Request(
+        "https://taxiya.test/api/vehicles/nearby?lat=37.3891&lng=-5.9845&province=Sevilla&service=all",
+        { headers: { authorization: "Bearer passenger-token" } },
+      ));
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).count, 0, mode);
+      assert.equal(vehicleQueryCalled, false, mode);
+    } finally {
+      restoreEnv();
+    }
+  }
+});
+
+test("Vehicle approval remains blocked when any required Taxi document is missing", async () => {
+  configureEnv({ TAXIYA_ADMIN_EMAILS: "admin@taxiya.test" });
+  let vehicleUpdated = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) {
+      return json({ id: "77777777-7777-4777-8777-777777777777", email: "admin@taxiya.test", email_confirmed_at: new Date().toISOString() });
+    }
+    if (url.includes("/rest/v1/vehicles?select=id,service_type,verification_status")) {
+      return json([{ id: vehicleId, service_type: "taxi", verification_status: "pending" }]);
+    }
+    if (url.includes("/rest/v1/documents?select=document_type")) return json([
+      { document_type: "driver_identity" },
+      { document_type: "driving_license" },
+      { document_type: "taxi_license" },
+      { document_type: "vehicle_registration" },
+      { document_type: "insurance" },
+    ]);
+    if (url.includes("/rest/v1/vehicles?id=eq.") && init.method === "PATCH") vehicleUpdated = true;
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const response = await reviewDriverVerification(request("https://taxiya.test/api/admin/driver-verification", {
+      action: "review_vehicle", vehicle_id: vehicleId, decision: "approved",
+      checklist: { local_compliance_verified: true },
+    }, { authorization: "Bearer admin-token" }));
+    assert.equal(response.status, 409);
+    assert.equal(vehicleUpdated, false);
+  } finally {
+    restoreEnv();
+  }
+});
