@@ -67,6 +67,10 @@ export default function RegisterPage() {
         code?: string;
         details?: string;
         hint?: string;
+        access_token?: string;
+        refresh_token?: string;
+        user?: { id?: string; [key: string]: unknown };
+        expires_at?: number;
       };
       if (!response.ok) {
         const diagnostic = [
