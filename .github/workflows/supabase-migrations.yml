@@ -1,13 +1,14 @@
-name: TAXIYA Supabase migrations
+name: TAXIYA Supabase production migrations
 
+# Production migrations are intentionally manual during the closed QA phase.
+# Every commit is first replayed against a clean local Supabase database in CI.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "cercoya-app/supabase/migrations/**"
-      - ".github/workflows/supabase-migrations.yml"
   workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Type APPLY_TO_PRODUCTION only after staging QA and approval"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -18,7 +19,9 @@ concurrency:
 
 jobs:
   deploy-migrations:
+    if: ${{ inputs.confirm_production == 'APPLY_TO_PRODUCTION' }}
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Download repository source
         env:
@@ -31,6 +34,13 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
+
+      - name: Require explicit production confirmation
+        run: |
+          if [ "${{ inputs.confirm_production }}" != "APPLY_TO_PRODUCTION" ]; then
+            echo "Production migration blocked. Complete closed staging QA first."
+            exit 1
+          fi
 
       - name: Link production project and apply migrations
         working-directory: cercoya-app
@@ -45,11 +55,5 @@ jobs:
             exit 1
           fi
           supabase link --project-ref "$SUPABASE_PROJECT_ID"
-
-          # These remote-only history entries have no matching local migration files.
-          # Their taximeter schema/function changes are already represented by the
-          # committed taximeter migrations (20261212020000 through 20261212040000).
-          supabase migration repair 202612120001 --status reverted --remote --yes
-          supabase migration repair 20261212070800 --status reverted --remote --yes
-
+          supabase migration list --remote
           supabase db push --remote --yes
