@@ -72,7 +72,7 @@ function validCoordinates(lat: unknown, lng: unknown) {
 }
 
 function normalizeProvince(value: string) {
-  return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase()
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase()
     .replace(/^provincia de /, "");
 }
 
