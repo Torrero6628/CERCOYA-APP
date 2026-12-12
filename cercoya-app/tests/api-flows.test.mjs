@@ -7,6 +7,7 @@ import { POST as stripeWebhook } from "../app/api/stripe/webhook/route.ts";
 import { GET as nearbyVehicles } from "../app/api/vehicles/nearby/route.ts";
 import { POST as uploadDriverDocument } from "../app/api/driver/documents/route.ts";
 import { POST as reviewDriverVerification } from "../app/api/admin/driver-verification/route.ts";
+import { GET as healthStatus } from "../app/api/health/route.ts";
 import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
 import { DRIVER_REQUIRED_DOCUMENTS, PLATFORM_COMMISSION_BPS, PUBLIC_MAP_SERVICE_TYPES } from "../lib/service-policy.ts";
 
@@ -600,4 +601,47 @@ test("TAXIYA commission and vehicle compliance policy are centralized", () => {
   assert.ok(!DRIVER_REQUIRED_DOCUMENTS.taxi.includes("vtc_authorization"));
   assert.ok(DRIVER_REQUIRED_DOCUMENTS.vtc.includes("vtc_authorization"));
   assert.ok(!DRIVER_REQUIRED_DOCUMENTS.vtc.includes("taxi_license"));
+});
+
+
+test("Health endpoint reports legal and regional launch blockers instead of claiming readiness", async () => {
+  configureEnv({ TAXIYA_ADMIN_EMAILS: "" });
+  try {
+    const response = await healthStatus();
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.status, "ok");
+    assert.equal(result.launchConfigurationComplete, false);
+    assert.ok(result.launchBlockers.some((item) => item.includes("TAXIYA_LEGAL_ENTITY_NAME")));
+    assert.ok(result.launchBlockers.some((item) => item.includes("VTC_TARIFFS_JSON")));
+    assert.equal(result.features.pickupProvinceVerification, true);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Health endpoint only clears configuration gate when all 16 VTC tariffs and legal sign-off are present", async () => {
+  const tariffs = Object.fromEntries(launchProvinces.map((province) => [province, {
+    base_fare_cents: 300, per_km_cents: 120, per_minute_cents: 20, minimum_fare_cents: 500,
+  }]));
+  configureEnv({
+    TAXIYA_ADMIN_EMAILS: "admin@taxiya.test",
+    TAXIYA_LEGAL_ENTITY_NAME: "TAXIYA TEST SL",
+    TAXIYA_LEGAL_NIF: "B12345678",
+    TAXIYA_LEGAL_ADDRESS: "Calle de prueba 1, Madrid, España",
+    TAXIYA_LEGAL_EMAIL: "legal@taxiya.test",
+    TAXIYA_PRIVACY_POLICY_VERSION: "1.0",
+    TAXIYA_TERMS_VERSION: "1.0",
+    TAXIYA_LEGAL_REVIEW_APPROVED: "true",
+    VTC_TARIFFS_JSON: JSON.stringify(tariffs),
+  });
+  try {
+    const response = await healthStatus();
+    const result = await response.json();
+    assert.equal(result.launchConfigurationComplete, true);
+    assert.deepEqual(result.launchBlockers, []);
+    assert.equal(result.configuredVtcProvinces.length, 16);
+  } finally {
+    restoreEnv();
+  }
 });
