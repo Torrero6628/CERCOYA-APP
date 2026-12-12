@@ -163,7 +163,15 @@ export async function POST(request: Request) {
         cache: "no-store",
       },
     );
-    if (!vehicleUpdate.ok) return fail("Document saved, but vehicle status could not be refreshed. Contact TAXIYA support.", 502);
+    if (!vehicleUpdate.ok) {
+      await fetch(cfg.supabaseUrl + "/storage/v1/object/" + BUCKET, {
+        method: "DELETE",
+        headers: { apikey: cfg.serviceKey, Authorization: "Bearer " + cfg.serviceKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ prefixes: [storagePath] }),
+        cache: "no-store",
+      }).catch(() => undefined);
+      return fail("Could not secure the vehicle for re-verification. The uploaded file was discarded.", 502);
+    }
 
     const record = await fetch(cfg.supabaseUrl + "/rest/v1/documents", {
       method: "POST",
