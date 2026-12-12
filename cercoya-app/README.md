@@ -66,7 +66,8 @@ Añade las variables en Vercel para Production, Preview y Development según cor
 - El panel administrativo de revisión está en `/admin/verification` y solo admite correos incluidos en `TAXIYA_ADMIN_EMAILS`.
 - El registro de taxímetros está en `/admin/taximeters`; el secreto HMAC se genera una sola vez y debe configurarse en un gateway compatible.
 - Los reembolsos completos están en `/admin/payments`; el backend solicita también la reversión de la transferencia Connect y la devolución proporcional de la comisión. Los reembolsos parciales externos se sincronizan mediante el webhook de Stripe.
-- Un vehículo Taxi requiere que se apruebe su documento `taxi_license`; un vehículo VTC requiere `vtc_authorization` antes de que el administrador pueda aprobar el vehículo.
+- Antes de activar un vehículo se deben aprobar identidad, permiso de conducir, permiso Taxi (`taxi_license`) o autorización VTC (`vtc_authorization`), permiso de circulación, seguro e ITV; además, el administrador confirma los requisitos territoriales aplicables.
+- Cada decisión guarda administrador, fecha, notas y lista de comprobación en la base de datos.
 - La aprobación administrativa no sustituye la comprobación legal de todos los documentos y requisitos específicos de cada provincia. El registro de un taxímetro no implica que exista una conexión física o certificada con el fabricante: esa integración debe probarse con el instalador autorizado.
 
 ## Verificación
