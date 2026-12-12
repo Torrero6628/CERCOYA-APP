@@ -39,9 +39,9 @@ jobs:
       - name: Install dependencies
         working-directory: cercoya-app
         run: npm ci
-      - name: Lint taximeter webhook
+      - name: Lint the complete application
         working-directory: cercoya-app
-        run: npx eslint app/api/taximeter/webhook/route.ts
+        run: npm run lint
       - name: Check TypeScript
         working-directory: cercoya-app
         run: npx tsc --noEmit
