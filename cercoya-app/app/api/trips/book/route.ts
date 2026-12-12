@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { allSpanishProvinces } from "@/lib/spanish-coverage";
+import { launchProvinces } from "@/lib/spanish-coverage";
 
 
 type BookingInput = {
@@ -32,7 +32,7 @@ type QuotePayload = {
   expires_at: number;
 };
 
-const provinces = new Set<string>(allSpanishProvinces);
+const provinces = new Set<string>(launchProvinces);
 
 
 
