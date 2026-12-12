@@ -11,6 +11,8 @@ import { GET as healthStatus } from "../app/api/health/route.ts";
 import { POST as taximeterWebhook } from "../app/api/taximeter/webhook/route.ts";
 import { POST as cancelTrip } from "../app/api/trips/cancel/route.ts";
 import { POST as createConnectAccount } from "../app/api/stripe/connect/route.ts";
+import { POST as betaAccess } from "../app/api/beta-access/route.ts";
+import { proxy as closedBetaProxy } from "../proxy.ts";
 import { GET as getConnectStatus } from "../app/api/stripe/connect/status/route.ts";
 import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
 import { DRIVER_REQUIRED_DOCUMENTS, PLATFORM_COMMISSION_BPS, PUBLIC_MAP_SERVICE_TYPES } from "../lib/service-policy.ts";
@@ -1062,6 +1064,54 @@ test("Stripe Connect status requires a driver and confirms both payouts and tran
     assert.deepEqual(await response.json(), {
       payouts_enabled: true, details_submitted: true, transfers_active: true,
     });
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("Closed beta gate rejects wrong access keys without setting a session cookie", async () => {
+  configureEnv({ TAXIYA_BETA_ACCESS_KEY: "test-beta-access-key-with-at-least-32-characters" });
+  process.env.NODE_ENV = "test";
+  delete process.env.TAXIYA_PUBLIC_LAUNCH_APPROVED;
+  try {
+    const response = await betaAccess(request("https://taxiya.test/api/beta-access", { access_key: "wrong-key" }));
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get("set-cookie"), null);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Closed beta gate grants an HttpOnly cookie and blocks uninvited page and API requests", async () => {
+  configureEnv({ TAXIYA_BETA_ACCESS_KEY: "test-beta-access-key-with-at-least-32-characters" });
+  process.env.NODE_ENV = "test";
+  delete process.env.TAXIYA_PUBLIC_LAUNCH_APPROVED;
+  try {
+    const access = await betaAccess(request("https://taxiya.test/api/beta-access", {
+      access_key: "test-beta-access-key-with-at-least-32-characters",
+    }));
+    assert.equal(access.status, 200);
+    const cookie = access.headers.get("set-cookie");
+    assert.ok(cookie?.includes("HttpOnly"));
+    assert.ok(cookie?.includes("SameSite=Strict"));
+    const cookiePair = cookie.split(";")[0];
+
+    const deniedPage = closedBetaProxy(new Request("https://taxiya.test/"));
+    assert.equal(deniedPage.status, 307);
+    assert.equal(deniedPage.headers.get("location"), "https://taxiya.test/beta-access");
+
+    const deniedApi = closedBetaProxy(new Request("https://taxiya.test/api/trips/book", { method: "POST" }));
+    assert.equal(deniedApi.status, 403);
+
+    const allowedPage = closedBetaProxy(new Request("https://taxiya.test/", {
+      headers: { cookie: cookiePair },
+    }));
+    assert.equal(allowedPage.status, 200);
+    assert.equal(allowedPage.headers.get("cache-control"), "no-store");
+
+    const signedWebhook = closedBetaProxy(new Request("https://taxiya.test/api/stripe/webhook", { method: "POST" }));
+    assert.equal(signedWebhook.status, 200);
   } finally {
     restoreEnv();
   }
