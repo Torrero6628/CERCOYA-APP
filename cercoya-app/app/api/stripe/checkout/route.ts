@@ -183,7 +183,7 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             trip_id: tripId, passenger_id: authUser.id, driver_id: trip.assigned_driver_id,
             currency: "EUR", amount_cents: amount, platform_fee_cents: fee,
-            driver_payout_cents: payout, commission_bps: 1000, payment_status: "pending",
+            driver_payout_cents: payout, commission_bps: PLATFORM_COMMISSION_BPS, payment_status: "pending",
             payment_provider: "stripe",
           }),
         },
