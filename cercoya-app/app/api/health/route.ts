@@ -87,7 +87,7 @@ export async function GET() {
     {
       app: "TAXIYA",
       country: "ES",
-      status: "ok",
+      status: launchBlockers.length === 0 ? "ok" : "degraded",
       deployment: process.env.VERCEL_ENV || process.env.NODE_ENV || "unknown",
       features: {
         passengerAndDriverAccounts: supabase,
