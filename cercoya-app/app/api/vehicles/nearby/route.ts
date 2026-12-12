@@ -96,9 +96,9 @@ export async function GET(request: Request) {
       cache: "no-store",
     });
     if (!vehiclesResponse.ok) return fail("Could not load available vehicles.", 502);
-    const vehicles = await vehiclesResponse.json() as Array<{
+    const vehicles = (await vehiclesResponse.json() as Array<{
       id: string; driver_id: string; service_type: "taxi" | "vtc"; make: string; model: string; service_province: string;
-    }>;
+    }>).filter((vehicle) => vehicle.service_type === "taxi");
     const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
     const freshLocations = locations
       .map((location) => ({ location, vehicle: vehicleById.get(location.vehicle_id) }))
