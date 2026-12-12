@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DRIVER_REQUIRED_DOCUMENTS, REQUIRE_LOCAL_COMPLIANCE_REVIEW } from "@/lib/service-policy";
 
 const BUCKET = "taxiya-driver-documents";
 type User = { id: string; email?: string; email_confirmed_at?: string | null; confirmed_at?: string | null };
@@ -139,10 +140,14 @@ export async function POST(request: Request) {
       const vehicle = vehicles[0];
       if (!vehicle) return fail("Vehicle not found.", 404);
 
-      const permitType = vehicle.service_type === "taxi" ? "taxi_license" : "vtc_authorization";
-      const requiredDocumentTypes = ["driver_identity", "driving_license", permitType, "vehicle_registration", "insurance", "itv"];
+      const requiredDocumentTypes = vehicle.service_type === "taxi"
+        ? [...DRIVER_REQUIRED_DOCUMENTS.taxi]
+        : vehicle.service_type === "vtc"
+          ? [...DRIVER_REQUIRED_DOCUMENTS.vtc]
+          : null;
+      if (!requiredDocumentTypes) return fail("Unknown vehicle service type.", 400);
       if (decision === "approved") {
-        if (body.checklist?.local_compliance_verified !== true) {
+        if (REQUIRE_LOCAL_COMPLIANCE_REVIEW && body.checklist?.local_compliance_verified !== true) {
           return fail("Confirm that the applicable province-specific requirements have been checked.", 409);
         }
         const documentsResponse = await fetch(
