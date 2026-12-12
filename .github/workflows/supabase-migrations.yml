@@ -44,5 +44,13 @@ jobs:
             echo "Missing GitHub Actions secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD"
             exit 1
           fi
-          supabase link --project-ref "$SUPABASE_PROJECT_ID" --password "$SUPABASE_DB_PASSWORD"
-          supabase db push --linked --yes
+          supabase link --project-ref "$SUPABASE_PROJECT_ID"
+
+          # Remove only the confirmed orphaned remote history entry.
+          # The actual fare migration remains recorded as 20261211231457.
+          migration_history="$(supabase migration list)"
+          if printf '%s\n' "$migration_history" | grep -Eq '(^|[[:space:]│])202612120001([[:space:]│]|$)'; then
+            supabase migration repair 202612120001 --status reverted
+          fi
+
+          supabase db push --yes
