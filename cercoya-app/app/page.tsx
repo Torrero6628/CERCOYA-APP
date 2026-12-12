@@ -4,6 +4,7 @@ import { getTaxiyaSession } from "@/lib/taxiya-session";
 import { launchProvinces as spanishProvinces } from "@/lib/spanish-coverage";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import SpainMap from "./components/SpainMap";
 
 type Service = "taxi" | "vtc";
@@ -212,7 +213,7 @@ export default function Home() {
       sessionStorage.removeItem("taxiya_taxi_request_id");
       setNotice(t.ready);
       setPickup(""); setDestination(""); setPickupCoordinates(null);
-      window.location.assign("/trips");
+      router.push("/trips");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : t.requestError);
     } finally { setBusy(false); }
