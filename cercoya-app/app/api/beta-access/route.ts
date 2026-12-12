@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   response.headers.append(
     "Set-Cookie",
     COOKIE_NAME + "=" + betaCookieValue(secret) +
-      "; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800" +
+      "; Path=/; HttpOnly; SameSite=Lax; Max-Age=28800" +
       (process.env.NODE_ENV === "production" ? "; Secure" : ""),
   );
   response.headers.set("Cache-Control", "no-store");
