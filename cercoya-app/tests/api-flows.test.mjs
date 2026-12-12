@@ -486,3 +486,27 @@ test("Unconfirmed or non-allowlisted users cannot approve driver vehicles", asyn
     restoreEnv();
   }
 });
+
+
+test("Selecting VTC does not query or expose pre-contract live vehicle positions", async () => {
+  configureEnv();
+  let locationsQueried = false;
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/profiles?select=role")) return json([{ role: "passenger" }]);
+    if (url.includes("/rest/v1/vehicle_locations?")) locationsQueried = true;
+    throw new Error("VTC map must not query vehicle locations: " + url);
+  };
+  try {
+    const response = await nearbyVehicles(new Request(
+      "https://taxiya.test/api/vehicles/nearby?lat=37.3891&lng=-5.9845&province=Sevilla&service=vtc",
+      { headers: { authorization: "Bearer passenger-token" } },
+    ));
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { vehicles: [], count: 0 });
+    assert.equal(locationsQueried, false);
+  } finally {
+    restoreEnv();
+  }
+});
