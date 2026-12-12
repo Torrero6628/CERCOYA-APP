@@ -3,6 +3,7 @@
 import { getTaxiyaSession } from "@/lib/taxiya-session";
 
 import Link from "next/link";
+import SpainMap from "../components/SpainMap";
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -178,14 +179,15 @@ export default function TripsPage() {
               {["accepted", "driver_arriving", "in_progress"].includes(trip.status) && <div className="mt-4 rounded-xl bg-[#FFF9E6] p-4">
                 <p className="text-xs font-extrabold uppercase tracking-wide text-[#870F16]">{t.driverLocation}</p>
                 {trip.driver_latitude !== null && trip.driver_longitude !== null ? <>
-                  <iframe
-                    title={t.driverLocation}
-                    className="mt-3 h-64 w-full rounded-xl border-0"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src={"https://www.openstreetmap.org/export/embed.html?bbox=" + (trip.driver_longitude - 0.012).toFixed(6) + "%2C" + (trip.driver_latitude - 0.008).toFixed(6) + "%2C" + (trip.driver_longitude + 0.012).toFixed(6) + "%2C" + (trip.driver_latitude + 0.008).toFixed(6) + "&layer=mapnik&marker=" + trip.driver_latitude + "%2C" + trip.driver_longitude}
-                  />
-                  <a className="mt-2 inline-flex text-sm font-bold text-[#AA151B] underline" href={"https://www.openstreetmap.org/?mlat=" + trip.driver_latitude + "&mlon=" + trip.driver_longitude + "#map=16/" + trip.driver_latitude + "/" + trip.driver_longitude} target="_blank" rel="noreferrer">{t.openMap} ↗</a>
+                  <div className="mt-3">
+                    <SpainMap
+                      pickup={{ latitude: trip.driver_latitude, longitude: trip.driver_longitude }}
+                      pickupLabel={t.driverLocation}
+                      title={"TAXIYA · " + t.driverLocation}
+                      showCities={false}
+                      showVehicleCount={false}
+                    />
+                  </div>
                   {trip.driver_location_updated_at && <p className="mt-1 text-xs text-[#8B7774]">{new Date(trip.driver_location_updated_at).toLocaleTimeString(language === "ru" ? "ru-RU" : language === "fr" ? "fr-FR" : language === "en" ? "en-GB" : "es-ES")}</p>}
                 </> : <p className="mt-2 text-sm text-[#64766f]">{t.gpsPending}</p>}
               </div>}
