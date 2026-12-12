@@ -4,6 +4,8 @@ import { createHmac } from "node:crypto";
 import { POST as createTrip } from "../app/api/trips/book/route.ts";
 import { POST as createCheckout } from "../app/api/stripe/checkout/route.ts";
 import { POST as stripeWebhook } from "../app/api/stripe/webhook/route.ts";
+import { GET as nearbyVehicles } from "../app/api/vehicles/nearby/route.ts";
+import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
 
 const passengerId = "11111111-1111-4111-8111-111111111111";
 const driverId = "22222222-2222-4222-8222-222222222222";
@@ -291,6 +293,73 @@ test("Stripe webhook verifies signatures and records a paid trip exactly once", 
     }));
     assert.equal(duplicate.status, 200);
     assert.equal(patchCalls, 1);
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("Launch map has exactly the 16 approved provinces and valid Spanish city coordinates", () => {
+  assert.equal(launchProvinces.length, 16);
+  assert.equal(launchCities.length, 16);
+  assert.deepEqual(new Set(launchCities.map((city) => city.province)), new Set(launchProvinces));
+  for (const city of launchCities) {
+    const [lat, lng] = city.point;
+    assert.ok(lat >= 35 && lat <= 44, city.name + " latitude outside Spain");
+    assert.ok(lng >= -10 && lng <= 5, city.name + " longitude outside Spain");
+  }
+});
+
+test("Nearby map only returns verified Taxi vehicles and never exposes pre-booking VTC positions", async () => {
+  configureEnv();
+  let vehicleQuery = "";
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/profiles?select=role")) return json([{ role: "passenger" }]);
+    if (url.includes("/rest/v1/vehicle_locations?")) {
+      return json([{
+        vehicle_id: vehicleId, driver_id: driverId,
+        latitude: 37.3891, longitude: -5.9845, updated_at: new Date().toISOString(),
+      }]);
+    }
+    if (url.includes("/rest/v1/vehicles?")) {
+      vehicleQuery = url;
+      return json([
+        { id: vehicleId, driver_id: driverId, service_type: "taxi", make: "Test", model: "Taxi", service_province: "Sevilla" },
+        { id: "55555555-5555-4555-8555-555555555555", driver_id: driverId, service_type: "vtc", make: "Test", model: "VTC", service_province: "Sevilla" },
+      ]);
+    }
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const response = await nearbyVehicles(new Request(
+      "https://taxiya.test/api/vehicles/nearby?lat=37.3891&lng=-5.9845&province=Sevilla&service=all",
+      { headers: { authorization: "Bearer passenger-token" } },
+    ));
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.count, 1);
+    assert.equal(result.vehicles[0].service_type, "taxi");
+    assert.ok(vehicleQuery.includes("service_type=eq.taxi"));
+    assert.equal(result.vehicles[0].latitude, 37.39);
+    assert.equal(result.vehicles[0].longitude, -5.98);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Nearby map rejects unsupported provinces before querying live locations", async () => {
+  configureEnv();
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("Should not query"); };
+  try {
+    const response = await nearbyVehicles(new Request(
+      "https://taxiya.test/api/vehicles/nearby?lat=37.3891&lng=-5.9845&province=Lisboa",
+      { headers: { authorization: "Bearer passenger-token" } },
+    ));
+    assert.equal(response.status, 400);
+    assert.equal(called, false);
   } finally {
     restoreEnv();
   }
