@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
     const intentResponse = await fetch(stripeApi + "/payment_intents", {
       method: "POST",
-      headers: { Authorization: "Bearer " + stripeKey, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": "taxiya-cancel-fee-" + body.trip_id },
+      headers: { Authorization: "Bearer " + stripeKey, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": "taxiya-cancel-fee-" + body.trip_id + "-" + profile.stripe_default_payment_method_id },
       body: new URLSearchParams({
         amount: "500",
         currency: "eur",
