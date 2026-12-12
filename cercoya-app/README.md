@@ -49,7 +49,7 @@ NEXT_PUBLIC_APP_URL=
 TAXIYA_ADMIN_EMAILS=
 ```
 
-Para habilitar cotizaciones VTC en producción, las tres variables siguientes son obligatorias:
+Para habilitar la verificación GPS de recogida y cotizaciones VTC en producción, las tres variables siguientes son obligatorias. La clave de Google debe tener habilitadas Geocoding API y Routes API:
 
 ```env
 TAXIYA_QUOTE_SIGNING_SECRET=
@@ -61,9 +61,12 @@ Añade las variables en Vercel para Production, Preview y Development según cor
 
 ## Mapas y disponibilidad
 
-- El mapa muestra las 16 capitales provinciales y, tras confirmar el GPS y la provincia, vehículos activos disponibles dentro de 15 km.
-- Las ubicaciones de vehículos se redondean antes de enviarse al pasajero para no revelar la posición exacta del conductor; los marcadores se actualizan cada 20 segundos.
-- El GPS del conductor se actualiza mientras su panel permanece abierto y el vehículo está conectado. No hay seguimiento en segundo plano con la aplicación cerrada.
+- El mapa muestra las 16 capitales provinciales y, tras confirmar el GPS y la provincia, taxis aprobados, activos y disponibles dentro de 15 km.
+- La API verifica por geocodificación inversa que el GPS de recogida pertenece a la provincia elegida antes de aceptar un viaje. Activa Google Geocoding API y Routes API en la clave de servidor.
+- Los marcadores Taxi se redondean antes de enviarse al pasajero para no revelar la posición exacta del conductor; se actualizan cada 20 segundos.
+- Las posiciones VTC no se muestran en el mapa público antes de contratar el servicio; se revelan únicamente en el flujo del viaje asignado.
+- El GPS del conductor se actualiza mientras su panel permanece abierto y el vehículo está conectado. No hay seguimiento en segundo plano con la aplicación cerrada. La posición debe ser reciente (máximo 120 segundos) y el despacho acepta vehículos dentro de 25 km.
+- Al desconectar el vehículo se elimina su ubicación actual. Las ubicaciones obsoletas se purgan cada 15 minutos después de 24 horas y las coordenadas del conductor se limpian al finalizar o cancelar el viaje.
 - El mapa utiliza Leaflet y los mosaicos públicos de OpenStreetMap; antes de escalar el tráfico comercial debe contratarse o desplegarse un proveedor de mosaicos adecuado y respetar sus condiciones de uso.
 
 ## Documentación de conductores
@@ -77,6 +80,12 @@ Añade las variables en Vercel para Production, Preview y Development según cor
 - Antes de activar un vehículo se deben aprobar identidad, permiso de conducir, permiso Taxi (`taxi_license`) o autorización VTC (`vtc_authorization`), permiso de circulación, seguro e ITV; además, el administrador confirma los requisitos territoriales aplicables.
 - Cada decisión guarda administrador, fecha, notas y lista de comprobación en la base de datos.
 - La aprobación administrativa no sustituye la comprobación legal de todos los documentos y requisitos específicos de cada provincia. El registro de un taxímetro no implica que exista una conexión física o certificada con el fabricante: esa integración debe probarse con el instalador autorizado.
+
+## Documentación de lanzamiento
+
+- Requisitos legales y regulatorios pendientes: `docs/LEGAL_AND_REGULATORY_READINESS.md`.
+- Matriz de pruebas y validación de producción: `docs/TECHNICAL_TEST_MATRIX.md`.
+- La lista de comprobación legal no es un dictamen jurídico. Antes de abrir viajes reales se deben completar los datos de la empresa, publicar avisos válidos y revisar Taxi/VTC para cada municipio/provincia.
 
 ## Verificación
 
