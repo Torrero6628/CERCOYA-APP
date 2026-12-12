@@ -87,7 +87,10 @@ export async function GET(request: Request) {
       is_online: "eq.true",
       is_available: "eq.true",
     });
-    if (serviceType !== "all") vehicleParams.set("service_type", "eq." + serviceType);
+    // Pre-booking maps must not reveal live VTC vehicle positions.
+    // VTC location is exposed only after a service contract is confirmed;
+    // regional rules can be stricter (notably Andalucía).
+    vehicleParams.set("service_type", "eq.taxi");
     const vehiclesResponse = await fetch(supabaseUrl + "/rest/v1/vehicles?" + vehicleParams.toString(), {
       headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
       cache: "no-store",
