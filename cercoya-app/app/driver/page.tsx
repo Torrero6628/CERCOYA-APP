@@ -404,6 +404,7 @@ export default function DriverPage() {
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <Link href="/" className="text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</Link>
             <Link href="/trips" className="text-sm font-bold text-[#AA151B] hover:underline">{language === "ru" ? "Мои поездки" : language === "fr" ? "Mes trajets" : language === "en" ? "My rides" : "Mis viajes"}</Link>
+            <Link href="/driver/documents" className="text-sm font-bold text-[#AA151B] hover:underline">{language === "ru" ? "Документы" : language === "fr" ? "Documents" : language === "en" ? "Documents" : "Documentos"}</Link>
           </div>
         </section>
       </div>
