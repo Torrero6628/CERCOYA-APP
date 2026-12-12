@@ -5,6 +5,7 @@ import { launchProvinces as spanishProvinces } from "@/lib/spanish-coverage";
 import Link from "next/link";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 type Role = "passenger" | "driver";
 type Service = "taxi" | "vtc";
@@ -16,6 +17,7 @@ const words = {
 } as const;
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [language, setLanguage] = useState<keyof typeof words>("es");
   const [role, setRole] = useState<Role>("passenger");
   const [service, setService] = useState<Service>("taxi");
@@ -102,7 +104,7 @@ export default function RegisterPage() {
               return;
             }
             if (card.ok && cardResult.card_ready) {
-              window.location.assign("/");
+              router.push("/");
               return;
             }
           } catch {
