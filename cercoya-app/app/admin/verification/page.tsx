@@ -81,6 +81,7 @@ export default function AdminVerificationPage() {
       <section className="mx-auto max-w-5xl rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
         <header className="mb-7 flex items-center justify-between gap-4">
           <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA · ADMIN</Link>
+          <Link href="/admin/taximeters" className="rounded-xl border border-[#E8D9D4] px-4 py-2 text-sm font-bold text-[#AA151B]">Taxímetros</Link>
           <button type="button" onClick={() => void load()} disabled={loading} className="rounded-xl border border-[#E8D9D4] px-4 py-2 text-sm font-bold text-[#AA151B]">Actualizar</button>
         </header>
         <h1 className="text-3xl font-black tracking-tight">Verificación de conductores y vehículos</h1>
