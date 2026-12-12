@@ -929,3 +929,56 @@ test("Vehicle approval remains blocked when any required Taxi document is missin
     restoreEnv();
   }
 });
+
+
+test("Taxi booking fails closed when Google reverse-geocoding is not configured", async () => {
+  configureEnv({ GOOGLE_MAPS_SERVER_API_KEY: "" });
+  let tripCreated = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/profiles?select=role,stripe_customer_id")) {
+      return json([{ role: "passenger", stripe_customer_id: "cus_test_passenger", stripe_default_payment_method_id: "pm_test_card" }]);
+    }
+    if (url.includes("/rest/v1/trips?on_conflict=id") && init.method === "POST") tripCreated = true;
+    throw new Error("GPS verification must fail closed without a Google key");
+  };
+  try {
+    const response = await createTrip(request("https://taxiya.test/api/trips/book", {
+      action: "taxi_create", request_id: tripId, service_type: "taxi",
+      pickup_address: "Puerta del Sol, Madrid", destination_address: "Atocha, Madrid",
+      pickup_province: "Madrid", pickup_latitude: 40.4168, pickup_longitude: -3.7038,
+    }, { authorization: "Bearer passenger-token" }));
+    assert.equal(response.status, 503);
+    assert.equal(tripCreated, false);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("VTC quotes are rejected when the pickup province has no approved tariff", async () => {
+  configureEnv({ VTC_TARIFFS_JSON: JSON.stringify({
+    Madrid: { base_fare_cents: 300, per_km_cents: 120, per_minute_cents: 20, minimum_fare_cents: 500 },
+  }) });
+  let externalMapsCalled = false;
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) return json({ id: passengerId });
+    if (url.includes("/rest/v1/profiles?select=role,stripe_customer_id")) {
+      return json([{ role: "passenger", stripe_customer_id: "cus_test_passenger", stripe_default_payment_method_id: "pm_test_card" }]);
+    }
+    if (url.includes("maps.googleapis.com")) externalMapsCalled = true;
+    throw new Error("No tariff means no route calculation");
+  };
+  try {
+    const response = await createTrip(request("https://taxiya.test/api/trips/book", {
+      action: "quote", service_type: "vtc",
+      pickup_address: "Alicante", destination_address: "Valencia",
+      pickup_province: "Alicante", pickup_latitude: 38.3452, pickup_longitude: -0.481,
+    }, { authorization: "Bearer passenger-token" }));
+    assert.equal(response.status, 503);
+    assert.equal(externalMapsCalled, false);
+  } finally {
+    restoreEnv();
+  }
+});
