@@ -53,12 +53,9 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
   const pickupMarker = useRef<LeafletMarker | null>(null);
   const userLocationMarker = useRef<LeafletMarker | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const [status, setStatus] = useState(showCities ? labels.coverage : labels.gps);
+  const [status, setStatus] = useState<"location" | "marked" | "denied" | "mapError" | null>(null);
   const [locating, setLocating] = useState(false);
 
-  useEffect(() => {
-    setStatus(showCities ? labels.coverage : labels.gps);
-  }, [labels.coverage, labels.gps, showCities]);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,7 +92,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
       }
       script.addEventListener("load", start);
       script.addEventListener("error", () => {
-        if (!cancelled) setStatus(labels.mapError);
+        if (!cancelled) setStatus("mapError");
       });
     }
     return () => {
@@ -136,7 +133,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
 
   function locate() {
     if (!navigator.geolocation || !map.current || !window.L) {
-      setStatus(labels.location);
+      setStatus("location");
       return;
     }
     setLocating(true);
@@ -151,11 +148,11 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
           }).addTo(map.current as LeafletMap).bindPopup(labels.marker);
           userLocationMarker.current.openPopup();
         }
-        setStatus(labels.marked);
+        setStatus("marked");
         setLocating(false);
       },
       () => {
-        setStatus(labels.denied);
+        setStatus("denied");
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 },
@@ -174,7 +171,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
         </button>
       </div>
       <div ref={element} className="h-[420px] w-full rounded-2xl bg-[#FFF4C2] sm:h-[520px]" aria-label={language === "ru" ? "Интерактивная карта Испании" : language === "fr" ? "Carte interactive de l’Espagne" : language === "en" ? "Interactive map of Spain" : "Mapa interactivo de España"} />
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#625B5B]" role="status">{status}</p>{showVehicleCount && <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#625B5B]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales · <span className="h-2.5 w-2.5 rounded-full bg-[#F1BF00]" /> {vehicles.length} {labels.nearby}</span>}</div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#625B5B]" role="status">{status ? labels[status] : showCities ? labels.coverage : labels.gps}</p>{showVehicleCount && <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#625B5B]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales · <span className="h-2.5 w-2.5 rounded-full bg-[#F1BF00]" /> {vehicles.length} {labels.nearby}</span>}</div>
     </section>
   );
 }
