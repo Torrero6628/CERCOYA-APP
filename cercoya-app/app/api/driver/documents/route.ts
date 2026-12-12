@@ -6,6 +6,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MIME_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const DOCUMENT_TYPES = new Set([
   "driver_identity",
+  "driving_license",
   "taxi_license",
   "vtc_authorization",
   "vehicle_registration",
@@ -185,7 +186,7 @@ export async function POST(request: Request) {
           Authorization: "Bearer " + cfg.serviceKey,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ verification_status: "pending", is_online: false, is_available: false, updated_at: new Date().toISOString() }),
+        body: JSON.stringify({ verification_status: "pending", is_online: false, is_available: false, verified_by: null, verified_at: null, verification_notes: "New documents submitted; re-verification required.", verification_checklist: {}, updated_at: new Date().toISOString() }),
         cache: "no-store",
       },
     );
