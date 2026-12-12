@@ -143,10 +143,9 @@ export default function DriverPage() {
       async (position) => {
         const now = Date.now();
         if (now - lastGpsSentAt.current < 15000) return;
-        const raw = localStorage.getItem("taxiya_session");
-        if (!raw) return;
-        let accessToken = "";
-        try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { return; }
+        const session = await getTaxiyaSession();
+        if (!session) return;
+        const accessToken = session.access_token;
         const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
         const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
         if (!accessToken || !url || !key) return;
