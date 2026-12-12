@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
 import SessionRefresh from "./components/SessionRefresh";
+import LegalFooter from "./components/LegalFooter";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ServiceWorkerRegister />
         <SessionRefresh />
         {children}
+        <LegalFooter />
       </body>
     </html>
   );
