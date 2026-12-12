@@ -55,7 +55,7 @@ export default function SpainMap() {
       }).addTo(instance);
       cities.forEach((city) => {
         leaflet.circleMarker(city.point, {
-          radius: 7, color: "#ffffff", fillColor: "#087b67", fillOpacity: 1,
+          radius: 7, color: "#ffffff", fillColor: "#AA151B", fillOpacity: 1,
         }).addTo(instance).bindPopup(city.name + " · Zona inicial TAXIYA");
       });
       map.current = instance;
@@ -91,7 +91,7 @@ export default function SpainMap() {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
         map.current?.setView(point, 14);
         window.L?.circleMarker(point, {
-          radius: 10, color: "#ffffff", fillColor: "#e06b35", fillOpacity: 1,
+          radius: 10, color: "#ffffff", fillColor: "#F1BF00", fillOpacity: 1,
         }).addTo(map.current as LeafletMap).bindPopup("Tu ubicación").openPopup();
         setStatus("Tu ubicación está marcada en el mapa.");
         setLocating(false);
@@ -108,15 +108,15 @@ export default function SpainMap() {
     <section className="relative overflow-hidden rounded-[2rem] border border-[#dce9e2] bg-white p-3 shadow-[0_25px_70px_-35px_rgba(13,54,46,0.35)]">
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#087b67]">TAXIYA · ESPAÑA</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#AA151B]">TAXIYA · ESPAÑA</p>
           <p className="text-sm font-extrabold text-[#172a25]">Cobertura inicial · 16 provincias</p>
         </div>
-        <button type="button" onClick={locate} disabled={locating} className="rounded-xl bg-[#087b67] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">
+        <button type="button" onClick={locate} disabled={locating} className="rounded-xl bg-[#AA151B] px-3 py-2 text-xs font-bold text-white disabled:opacity-60">
           {locating ? "Localizando…" : "◎ Mi ubicación"}
         </button>
       </div>
       <div ref={element} className="h-[420px] w-full rounded-2xl bg-[#e6efe9] sm:h-[520px]" aria-label="Mapa interactivo de España" />
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#64766f]" role="status">{status}</p><span className="inline-flex items-center gap-2 text-xs font-semibold text-[#64766f]"><span className="h-2.5 w-2.5 rounded-full bg-[#087b67]" /> 16 capitales provinciales · La disponibilidad depende de conductores activos</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#64766f]" role="status">{status}</p><span className="inline-flex items-center gap-2 text-xs font-semibold text-[#64766f]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales provinciales · La disponibilidad depende de conductores activos</span></div>
     </section>
   );
 }
