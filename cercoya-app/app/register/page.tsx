@@ -125,22 +125,22 @@ export default function RegisterPage() {
     }
   }
 
-  const field = "w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10";
+  const field = "w-full rounded-xl border border-[#E5E5E5] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10";
   return (
     <main className="min-h-screen bg-white px-5 py-8 text-[#28191A] sm:py-14">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</Link>
-          <div className="flex gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
-            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#8B7774]"}`}>{code}</button>)}
+          <div className="flex gap-1 rounded-full border border-[#E5E5E5] bg-white p-1">
+            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#625B5B]"}`}>{code}</button>)}
           </div>
         </div>
-        <section className="rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(135,15,22,0.16)] sm:p-9">
+        <section className="rounded-[2rem] border border-[#E5E5E5] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(135,15,22,0.16)] sm:p-9">
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#AA151B]">TAXIYA · España</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight">{t.title}</h1>
-          <p className="mt-2 text-sm leading-6 text-[#8B7774]">{t.subtitle}</p>
+          <p className="mt-2 text-sm leading-6 text-[#625B5B]">{t.subtitle}</p>
           <div className="mt-7 grid grid-cols-2 gap-2 rounded-2xl bg-[#FFF4C2] p-1.5">
-            {(["passenger", "driver"] as const).map((item) => <button key={item} type="button" onClick={() => { setRole(item); setMessage(""); }} className={`rounded-xl px-3 py-3 text-sm font-bold ${role === item ? "bg-[#AA151B] text-white shadow" : "text-[#8B7774]"}`}>{item === "passenger" ? t.passenger : t.driver}</button>)}
+            {(["passenger", "driver"] as const).map((item) => <button key={item} type="button" onClick={() => { setRole(item); setMessage(""); }} className={`rounded-xl px-3 py-3 text-sm font-bold ${role === item ? "bg-[#AA151B] text-white shadow" : "text-[#625B5B]"}`}>{item === "passenger" ? t.passenger : t.driver}</button>)}
           </div>
           <form onSubmit={submit} className="mt-6 space-y-4">
             <label className="block text-sm font-bold">{t.name}<input className={field + " mt-2"} name="fullName" autoComplete="name" required /></label>
@@ -149,10 +149,10 @@ export default function RegisterPage() {
             <label className="block text-sm font-bold">{t.password}<input className={field + " mt-2"} name="password" type="password" minLength={8} autoComplete="new-password" required /></label>
             <label className="block text-sm font-bold">{t.city}<input className={field + " mt-2"} name="city" autoComplete="address-level2" required /></label>
             {role === "driver" && <>
-              <div className="border-t border-[#F2E7E3] pt-4">
+              <div className="border-t border-[#E5E5E5] pt-4">
                 <p className="mb-3 text-sm font-extrabold">{t.service}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {(["taxi", "vtc"] as const).map((item) => <button key={item} type="button" onClick={() => setService(item)} className={`rounded-xl border px-4 py-3 text-sm font-bold ${service === item ? "border-[#AA151B] bg-[#FFF4C2] text-[#AA151B]" : "border-[#E8D9D4]"}`}>{item === "taxi" ? t.taxi : t.vtc}</button>)}
+                  {(["taxi", "vtc"] as const).map((item) => <button key={item} type="button" onClick={() => setService(item)} className={`rounded-xl border px-4 py-3 text-sm font-bold ${service === item ? "border-[#AA151B] bg-[#FFF4C2] text-[#AA151B]" : "border-[#E5E5E5]"}`}>{item === "taxi" ? t.taxi : t.vtc}</button>)}
                 </div>
               </div>
               <label className="block text-sm font-bold">{t.make}<input className={field + " mt-2"} name="make" required /></label>
