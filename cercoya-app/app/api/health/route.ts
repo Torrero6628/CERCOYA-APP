@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
-
 const has = (...names: string[]) => names.every((name) => Boolean(process.env[name]?.trim()));
 
 export async function GET() {
