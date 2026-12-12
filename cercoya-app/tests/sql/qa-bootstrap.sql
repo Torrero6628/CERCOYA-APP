@@ -16,7 +16,7 @@ create table public.profiles (
 
 create table public.vehicles (
   id uuid primary key default gen_random_uuid(),
-  driver_id uuid not null references public.profiles(id) on delete cascade,
+  driver_id uuid not null,
   service_type text not null check (service_type in ('taxi','vtc')),
   plate_number text not null,
   is_available boolean not null default false,
@@ -26,9 +26,9 @@ create table public.vehicles (
 
 create table public.trips (
   id uuid primary key default gen_random_uuid(),
-  passenger_id uuid not null references public.profiles(id),
-  assigned_driver_id uuid references public.profiles(id),
-  assigned_vehicle_id uuid references public.vehicles(id),
+  passenger_id uuid not null,
+  assigned_driver_id uuid,
+  assigned_vehicle_id uuid,
   service_type text not null default 'taxi',
   pickup_address text not null default 'Unknown',
   destination_address text not null default 'Unknown',
@@ -41,9 +41,9 @@ create table public.trips (
 
 create table public.trip_payments (
   id uuid primary key default gen_random_uuid(),
-  trip_id uuid not null references public.trips(id),
-  passenger_id uuid not null references public.profiles(id),
-  driver_id uuid references public.profiles(id),
+  trip_id uuid not null,
+  passenger_id uuid not null,
+  driver_id uuid,
   currency text not null default 'EUR',
   amount_cents integer not null default 0,
   payment_provider text,
