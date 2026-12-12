@@ -179,6 +179,10 @@ test("Stripe Checkout sends the 10% platform fee and 90% driver transfer", async
     if (url.includes("/rest/v1/trip_payments?select=id,payment_status")) return json([]);
     if (url.endsWith("/rest/v1/trip_payments") && init.method === "POST") {
       paymentCreated = true;
+      const paymentRecord = JSON.parse(init.body);
+      assert.equal(paymentRecord.commission_bps, 1000);
+      assert.equal(paymentRecord.platform_fee_cents, 1200);
+      assert.equal(paymentRecord.driver_payout_cents, 10800);
       return json([{ id: "payment_test_1" }], 201);
     }
     if (url.endsWith("/v1/checkout/sessions") && init.method === "POST") {
