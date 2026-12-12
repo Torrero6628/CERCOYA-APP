@@ -1,12 +1,57 @@
 import { NextResponse } from "next/server";
+import { launchProvinces } from "@/lib/spanish-coverage";
 
 const has = (...names: string[]) => names.every((name) => Boolean(process.env[name]?.trim()));
+
+function configuredVtcProvinces() {
+  try {
+    const tariffs = JSON.parse(process.env.VTC_TARIFFS_JSON || "") as Record<string, {
+      base_fare_cents?: number;
+      per_km_cents?: number;
+      per_minute_cents?: number;
+      minimum_fare_cents?: number;
+    }>;
+    return launchProvinces.filter((province) => {
+      const tariff = tariffs[province];
+      return Boolean(tariff) && [
+        tariff.base_fare_cents,
+        tariff.per_km_cents,
+        tariff.per_minute_cents,
+        tariff.minimum_fare_cents,
+      ].every((value) => Number.isSafeInteger(value) && (value as number) >= 0) &&
+        (tariff.minimum_fare_cents as number) > 0;
+    });
+  } catch {
+    return [];
+  }
+}
 
 export async function GET() {
   const supabase = has("NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY");
   const serviceAccess = has("NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY");
   const stripe = has("STRIPE_SECRET_KEY");
   const appUrl = has("NEXT_PUBLIC_APP_URL");
+  const googleMaps = has("GOOGLE_MAPS_SERVER_API_KEY");
+  const adminReview = has("TAXIYA_ADMIN_EMAILS");
+  const legalIdentity = has(
+    "TAXIYA_LEGAL_ENTITY_NAME",
+    "TAXIYA_LEGAL_NIF",
+    "TAXIYA_LEGAL_ADDRESS",
+    "TAXIYA_LEGAL_EMAIL",
+  );
+  const legalDocuments = has("TAXIYA_PRIVACY_POLICY_VERSION", "TAXIYA_TERMS_VERSION");
+  const legalSignoff = process.env.TAXIYA_LEGAL_REVIEW_APPROVED?.trim().toLowerCase() === "true";
+  const configuredVtc = configuredVtcProvinces();
+  const allVtcTariffs = configuredVtc.length === launchProvinces.length;
+
+  const launchBlockers = [
+    ...(!googleMaps ? ["GOOGLE_MAPS_SERVER_API_KEY (Geocoding API and Routes API)"] : []),
+    ...(!adminReview ? ["TAXIYA_ADMIN_EMAILS (verified driver-document reviewers)"] : []),
+    ...(!legalIdentity ? ["TAXIYA_LEGAL_ENTITY_NAME / NIF / ADDRESS / EMAIL"] : []),
+    ...(!legalDocuments ? ["TAXIYA_PRIVACY_POLICY_VERSION / TAXIYA_TERMS_VERSION"] : []),
+    ...(!legalSignoff ? ["TAXIYA_LEGAL_REVIEW_APPROVED (Spanish legal review sign-off)"] : []),
+    ...(!allVtcTariffs ? ["VTC_TARIFFS_JSON (valid tariffs for all 16 launch provinces)"] : []),
+  ];
 
   return NextResponse.json(
     {
@@ -20,11 +65,18 @@ export async function GET() {
         passengerCardSetup: supabase && serviceAccess && stripe && appUrl,
         tripPaymentsAndDriverPayouts: supabase && serviceAccess && stripe && appUrl,
         stripeWebhook: serviceAccess && stripe && has("STRIPE_WEBHOOK_SECRET"),
-        vtcRouteQuotes:
-          supabase &&
-          serviceAccess &&
-          has("TAXIYA_QUOTE_SIGNING_SECRET", "GOOGLE_MAPS_SERVER_API_KEY", "VTC_TARIFFS_JSON"),
+        pickupProvinceVerification: googleMaps,
+        driverDocumentReview: serviceAccess && adminReview,
+        vtcRouteQuotes: supabase && serviceAccess && googleMaps &&
+          has("TAXIYA_QUOTE_SIGNING_SECRET") && allVtcTariffs,
+        legalIdentityConfigured: legalIdentity,
+        legalDocumentsVersioned: legalDocuments,
+        legalReviewSignedOff: legalSignoff,
       },
+      launchConfigurationComplete: launchBlockers.length === 0,
+      launchBlockers,
+      configuredVtcProvinces: configuredVtc,
+      requiredVtcProvinces: launchProvinces,
       checkedAt: new Date().toISOString(),
     },
     {
