@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-export const runtime = "nodejs";
 type MeterEvent = { provider: "spartan_titan" | "taxitronic" | "hale" | "other"; event_id: string; trip_id?: string; state: "stopped"; fare_cents: number; currency: "EUR"; tariff_id?: string; distance_meters?: number; started_at?: string; ended_at: string; };
 type Device = { provider: MeterEvent["provider"]; webhook_secret: string; active_trip_id: string | null; };
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status });
