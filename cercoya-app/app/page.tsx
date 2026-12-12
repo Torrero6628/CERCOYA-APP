@@ -114,7 +114,7 @@ export default function Home() {
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       const session = await getTaxiyaSession();
-      if (!session) { setNearbyVehicles([]); return; }
+      if (!session) { if (!controller.signal.aborted) setNearbyVehicles([]); return; }
       try {
         const params = new URLSearchParams({
           lat: String(pickupCoordinates.latitude),
@@ -245,7 +245,7 @@ export default function Home() {
       if (!created.trip_id) throw new Error(t.requestError);
       sessionStorage.removeItem("taxiya_taxi_request_id");
       setNotice(t.ready);
-      setPickup(""); setDestination(""); setPickupCoordinates(null);
+      setPickup(""); setDestination(""); setPickupCoordinates(null); setNearbyVehicles([]);
       router.push("/trips");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : t.requestError);
@@ -305,7 +305,7 @@ export default function Home() {
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
                 <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNearbyVehicles([]); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
                 <label htmlFor="pickupProvince" className="mb-2 block text-sm font-bold">{t.pickupProvince}</label>
-                <select id="pickupProvince" required value={pickupProvince} onChange={(e) => { setPickupProvince(e.target.value); setPickupCoordinates(null); setNotice(""); }} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10"><option value="">{t.pickupProvincePh}</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select>
+                <select id="pickupProvince" required value={pickupProvince} onChange={(e) => { setPickupProvince(e.target.value); setPickupCoordinates(null); setNearbyVehicles([]); setNotice(""); }} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10"><option value="">{t.pickupProvincePh}</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select>
                 <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#E8C8A6] px-3 py-2 text-xs font-bold text-[#AA151B] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
                 {pickupCoordinates && <p className="mb-4 text-xs text-[#64766f]">GPS: {pickupCoordinates.latitude.toFixed(5)}, {pickupCoordinates.longitude.toFixed(5)}</p>}
                 <label htmlFor="destination" className="mb-2 block text-sm font-bold">{t.destination}</label>
