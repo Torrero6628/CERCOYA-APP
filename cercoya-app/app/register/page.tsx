@@ -139,7 +139,7 @@ export default function RegisterPage() {
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#AA151B]">TAXIYA · España</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight">{t.title}</h1>
           <p className="mt-2 text-sm leading-6 text-[#625B5B]">{t.subtitle}</p>
-          <div className="mt-7 grid grid-cols-2 gap-2 rounded-2xl bg-[#FFF4C2] p-1.5">
+          <div className="mt-7 grid grid-cols-2 gap-2 rounded-2xl bg-[#F1BF00] p-1.5">
             {(["passenger", "driver"] as const).map((item) => <button key={item} type="button" onClick={() => { setRole(item); setMessage(""); }} className={`rounded-xl px-3 py-3 text-sm font-bold ${role === item ? "bg-[#AA151B] text-white shadow" : "text-[#625B5B]"}`}>{item === "passenger" ? t.passenger : t.driver}</button>)}
           </div>
           <form onSubmit={submit} className="mt-6 space-y-4">
@@ -152,7 +152,7 @@ export default function RegisterPage() {
               <div className="border-t border-[#E5E5E5] pt-4">
                 <p className="mb-3 text-sm font-extrabold">{t.service}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {(["taxi", "vtc"] as const).map((item) => <button key={item} type="button" onClick={() => setService(item)} className={`rounded-xl border px-4 py-3 text-sm font-bold ${service === item ? "border-[#AA151B] bg-[#FFF4C2] text-[#AA151B]" : "border-[#E5E5E5]"}`}>{item === "taxi" ? t.taxi : t.vtc}</button>)}
+                  {(["taxi", "vtc"] as const).map((item) => <button key={item} type="button" onClick={() => setService(item)} className={`rounded-xl border px-4 py-3 text-sm font-bold ${service === item ? "border-[#AA151B] bg-[#F1BF00] text-[#AA151B]" : "border-[#E5E5E5]"}`}>{item === "taxi" ? t.taxi : t.vtc}</button>)}
                 </div>
               </div>
               <label className="block text-sm font-bold">{t.make}<input className={field + " mt-2"} name="make" required /></label>
@@ -162,7 +162,7 @@ export default function RegisterPage() {
               <label className="block text-sm font-bold">{t.serviceProvince}<select className={field + " mt-2"} name="serviceProvince" autoComplete="address-level1" required defaultValue=""><option value="" disabled>—</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select></label>
             </>}
             <button disabled={busy} type="submit" className="w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white transition hover:bg-[#870F16] disabled:cursor-wait disabled:opacity-60">{busy ? "…" : t.submit} →</button>
-            {message && <p role="status" className="rounded-xl bg-[#FFF4C2] p-4 text-sm leading-6 text-[#870F16]">{message}</p>}
+            {message && <p role="status" className="rounded-xl bg-[#F1BF00] p-4 text-sm leading-6 text-[#870F16]">{message}</p>}
           </form>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><Link href="/" className="text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</Link><Link href="/login" className="text-sm font-bold text-[#AA151B] hover:underline">{t.signIn}</Link></div>
         </section>
