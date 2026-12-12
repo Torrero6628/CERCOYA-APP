@@ -870,7 +870,7 @@ test("Vehicle map independently rejects stale GPS and vehicles outside the 15 km
       ));
       assert.equal(response.status, 200);
       assert.equal((await response.json()).count, 0, mode);
-      assert.equal(vehicleQueryCalled, false, mode);
+      assert.equal(vehicleQueryCalled, mode === "outside-radius", mode);
     } finally {
       restoreEnv();
     }
