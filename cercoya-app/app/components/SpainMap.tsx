@@ -79,6 +79,8 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
       if (!existing) {
         script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
         script.async = true;
+        script.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
+        script.crossOrigin = "anonymous";
         script.dataset.taxiyaLeaflet = "true";
         document.head.appendChild(script);
       }
