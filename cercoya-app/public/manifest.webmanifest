@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "TAXIYA — Taxi y VTC en España",
+  "short_name": "TAXIYA",
+  "description": "Solicita taxi o VTC y conecta con conductores en toda España.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFBF2",
+  "theme_color": "#AA151B",
+  "icons": [
+    {
+      "src": "/taxiya-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
