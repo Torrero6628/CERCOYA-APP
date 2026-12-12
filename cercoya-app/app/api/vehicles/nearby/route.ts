@@ -62,12 +62,11 @@ export async function GET(request: Request) {
     const locationParams = new URLSearchParams({
       select: "vehicle_id,driver_id,latitude,longitude,updated_at",
       updated_at: "gte." + cutoff,
-      latitude: "gte." + (latitude - latDelta),
+      and: "(latitude.gte." + (latitude - latDelta) + ",latitude.lte." + (latitude + latDelta) +
+        ",longitude.gte." + (longitude - lonDelta) + ",longitude.lte." + (longitude + lonDelta) + ")",
+      order: "updated_at.desc",
+      limit: "500",
     });
-    locationParams.append("latitude", "lte." + (latitude + latDelta));
-    locationParams.append("longitude", "gte." + (longitude - lonDelta));
-    locationParams.append("longitude", "lte." + (longitude + lonDelta));
-    locationParams.set("limit", "100");
     const locationsResponse = await fetch(supabaseUrl + "/rest/v1/vehicle_locations?" + locationParams.toString(), {
       headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
       cache: "no-store",
