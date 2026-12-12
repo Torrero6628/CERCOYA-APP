@@ -72,6 +72,11 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
+      - name: Add CI-only baseline for the original legacy schema
+        working-directory: cercoya-app
+        run: |
+          set -euo pipefail
+          cp tests/sql/qa-bootstrap.sql supabase/migrations/20261211125500_qa_bootstrap.sql
       - name: Start clean local Supabase stack
         working-directory: cercoya-app
         run: supabase start
