@@ -1,9 +1,9 @@
 export async function resolve(specifier, context, nextResolve) {
   if (specifier === "next/server") {
-    return nextResolve("next/server.js", context);
+    return nextResolve(new URL("./next-server-shim.mjs", import.meta.url).href, context);
   }
-  if (specifier === "../../../lib/spanish-coverage") {
-    return nextResolve("../../../lib/spanish-coverage.ts", context);
+  if (specifier === "@/lib/spanish-coverage") {
+    return nextResolve(new URL("../lib/spanish-coverage.ts", import.meta.url).href, context);
   }
   return nextResolve(specifier, context);
 }
