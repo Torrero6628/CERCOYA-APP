@@ -170,7 +170,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel, ti
           {locating ? labels.locating : labels.locate}
         </button>
       </div>
-      <div ref={element} className="h-[420px] w-full rounded-2xl bg-[#FFF4C2] sm:h-[520px]" aria-label={language === "ru" ? "Интерактивная карта Испании" : language === "fr" ? "Carte interactive de l’Espagne" : language === "en" ? "Interactive map of Spain" : "Mapa interactivo de España"} />
+      <div ref={element} className="h-[420px] w-full rounded-2xl bg-[#F1BF00] sm:h-[520px]" aria-label={language === "ru" ? "Интерактивная карта Испании" : language === "fr" ? "Carte interactive de l’Espagne" : language === "en" ? "Interactive map of Spain" : "Mapa interactivo de España"} />
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3"><p className="text-xs text-[#625B5B]" role="status">{status ? labels[status] : showCities ? labels.coverage : labels.gps}</p>{showVehicleCount && <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#625B5B]"><span className="h-2.5 w-2.5 rounded-full bg-[#AA151B]" /> 16 capitales · <span className="h-2.5 w-2.5 rounded-full bg-[#F1BF00]" /> {vehicles.length} {labels.nearby}</span>}</div>
     </section>
   );
