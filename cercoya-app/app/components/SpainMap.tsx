@@ -47,6 +47,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
   const map = useRef<LeafletMap | null>(null);
   const vehicleMarkers = useRef<LeafletMarker[]>([]);
   const pickupMarker = useRef<LeafletMarker | null>(null);
+  const userLocationMarker = useRef<LeafletMarker | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [status, setStatus] = useState(showCities ? "TAXIYA · 16 provincias de lanzamiento" : "GPS del conductor");
   const [locating, setLocating] = useState(false);
@@ -85,6 +86,9 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
         document.head.appendChild(script);
       }
       script.addEventListener("load", start);
+      script.addEventListener("error", () => {
+        if (!cancelled) setStatus("No se pudo cargar el mapa. Comprueba la conexión e inténtalo de nuevo.");
+      });
     }
     return () => {
       cancelled = true;
@@ -92,6 +96,8 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
       map.current = null;
       vehicleMarkers.current = [];
       pickupMarker.current = null;
+      userLocationMarker.current?.remove();
+      userLocationMarker.current = null;
     };
   }, []);
 
@@ -130,9 +136,11 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
       (position) => {
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
         map.current?.setView(point, 14);
-        window.L?.circleMarker(point, {
+        userLocationMarker.current?.remove();
+        userLocationMarker.current = window.L?.circleMarker(point, {
           radius: 10, color: "#ffffff", fillColor: "#F1BF00", fillOpacity: 1,
-        }).addTo(map.current as LeafletMap).bindPopup("Tu ubicación").openPopup();
+        }).addTo(map.current as LeafletMap).bindPopup("Tu ubicación");
+        userLocationMarker.current?.openPopup();
         setStatus("Tu ubicación está marcada en el mapa.");
         setLocating(false);
       },
