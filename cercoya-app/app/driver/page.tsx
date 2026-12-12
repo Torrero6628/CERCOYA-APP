@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Vehicle = {
@@ -75,7 +77,7 @@ export default function DriverPage() {
     finally { if (showLoading) setLoading(false); }
   }, [t]);
 
-  useEffect(() => { void loadData(); }, [loadData]);
+  useEffect(() => { void Promise.resolve().then(() => loadData()); }, [loadData]);
 
   useEffect(() => {
     let active = true;
@@ -134,7 +136,6 @@ export default function DriverPage() {
   useEffect(() => {
     const activeTrip = trips[0];
     if (!activeTrip) {
-      setGpsMessage(t.gpsWaiting);
       return;
     }
     if (!navigator.geolocation) {
@@ -322,7 +323,7 @@ export default function DriverPage() {
     <main className="min-h-screen bg-[#FFFBF2] px-5 py-8 text-[#28191A] sm:py-14">
       <div className="mx-auto max-w-3xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-          <a href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</a>
+          <Link href="/" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</Link>
           <div className="flex items-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} className={`rounded-full px-3 py-2 text-xs font-extrabold uppercase ${language === code ? "bg-[#AA151B] text-white" : "text-[#64766f]"}`}>{code}</button>)}
           </div>
@@ -342,7 +343,7 @@ export default function DriverPage() {
           </div>
           {loading && <p className="mt-8 text-sm text-[#64766f]">{t.loading}</p>}
           {!loading && message && <p role="status" className="mt-7 rounded-xl bg-[#fff4e5] p-4 text-sm leading-6 text-[#80551b]">{message}</p>}
-          {!loading && vehicles.length === 0 && !message && <div className="mt-7 rounded-xl bg-[#FFF9E6] p-5"><p className="text-sm text-[#64766f]">{t.empty}</p><a href="/register" className="mt-4 inline-block text-sm font-bold text-[#AA151B] hover:underline">{t.register} →</a></div>}
+          {!loading && vehicles.length === 0 && !message && <div className="mt-7 rounded-xl bg-[#FFF9E6] p-5"><p className="text-sm text-[#64766f]">{t.empty}</p><Link href="/register" className="mt-4 inline-block text-sm font-bold text-[#AA151B] hover:underline">{t.register} →</Link></div>}
           {!loading && vehicles.length > 0 && <div className="mt-7 space-y-4">
             {vehicles.map((vehicle) => <article key={vehicle.id} className="rounded-2xl border border-[#F2E7E3] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -401,8 +402,8 @@ export default function DriverPage() {
             </div>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            <a href="/" className="text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</a>
-            <a href="/trips" className="text-sm font-bold text-[#AA151B] hover:underline">{language === "ru" ? "Мои поездки" : language === "fr" ? "Mes trajets" : language === "en" ? "My rides" : "Mis viajes"}</a>
+            <Link href="/" className="text-sm font-bold text-[#AA151B] hover:underline">← {t.back}</Link>
+            <Link href="/trips" className="text-sm font-bold text-[#AA151B] hover:underline">{language === "ru" ? "Мои поездки" : language === "fr" ? "Mes trajets" : language === "en" ? "My rides" : "Mis viajes"}</Link>
           </div>
         </section>
       </div>
