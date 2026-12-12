@@ -6,6 +6,7 @@ import { launchProvinces as spanishProvinces } from "@/lib/spanish-coverage";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import SpainMap, { type NearbyVehicleMarker } from "./components/SpainMap";
+import { useTaxiyaLanguage } from "@/lib/use-taxiya-language";
 
 type Service = "taxi" | "vtc";
 type Tab = "ride" | "driver";
@@ -98,7 +99,7 @@ export default function Home() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("ride");
   const [service, setService] = useState<Service>("taxi");
-  const [language, setLanguage] = useState<Language>("es");
+  const [language, setLanguage] = useTaxiyaLanguage();
   const [pickup, setPickup] = useState("");
   const [pickupProvince, setPickupProvince] = useState("");
   const [destination, setDestination] = useState("");
@@ -264,7 +265,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FFFBF2] text-[#28191A]">
+    <main className="min-h-screen bg-white text-[#28191A]">\n      <div aria-hidden="true" className="h-2 w-full bg-[linear-gradient(to_right,#AA151B_0%,#AA151B_33.33%,#F1BF00_33.33%,#F1BF00_66.66%,#AA151B_66.66%,#AA151B_100%)]" />
       <header className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
         <a href="#" className="flex items-center gap-3" aria-label="TAXIYA">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F1BF00] text-2xl font-black text-[#AA151B]">T</span>
@@ -272,12 +273,12 @@ export default function Home() {
         </a>
         <div className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[#E8D9D4] bg-white p-1 sm:order-none sm:w-auto">
           {(["es", "en", "ru", "fr"] as const).map((code) => (
-            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#F1BF00] text-[#AA151B]" : "text-[#64766f] hover:bg-[#FFF4C2]"}`}>
+            <button key={code} type="button" onClick={() => { setLanguage(code); setNotice(""); }} aria-pressed={language === code} className={`min-w-10 rounded-full px-3 py-2 text-xs font-extrabold uppercase transition ${language === code ? "bg-[#F1BF00] text-[#AA151B]" : "text-[#625B5B] hover:bg-[#FFF4C2]"}`}>
               {code}
             </button>
           ))}
         </div>
-        <nav className="hidden gap-8 text-sm font-semibold text-[#61736c] md:flex">
+        <nav className="hidden gap-8 text-sm font-semibold text-[#625B5B] md:flex">
           <a href="#como-funciona" className="hover:text-[#AA151B]">{t.navHow}</a>
           <a href="#conductores" className="hover:text-[#AA151B]">{t.navDrivers}</a>
         </nav>
@@ -297,7 +298,7 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg leading-8 text-[#64766f]">{t.intro}</p>
 
           <div className="mt-9 max-w-xl rounded-[2rem] border border-[#F2E7E3] bg-white p-5 shadow-[0_24px_70px_-35px_rgba(170,21,27,0.22)] sm:p-7">
-            <div className="mb-6 flex rounded-2xl bg-[#FFF9E6] p-1.5">
+            <div className="mb-6 flex rounded-2xl bg-[#FFF4C2] p-1.5">
               <button onClick={() => { setTab("ride"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "ride" ? "bg-[#F1BF00] text-[#AA151B] shadow" : "text-[#64766f]"}`}>{t.rideTab}</button>
               <button onClick={() => { setTab("driver"); setNotice(""); }} className={`flex-1 rounded-xl px-3 py-3 text-sm font-bold transition ${tab === "driver" ? "bg-[#F1BF00] text-[#AA151B] shadow" : "text-[#64766f]"}`}>{t.driverTab}</button>
             </div>
@@ -314,7 +315,7 @@ export default function Home() {
                   </button>
                 </div>
                 <label htmlFor="pickup" className="mb-2 block text-sm font-bold">{t.pickup}</label>
-                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNearbyVehicles([]); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
+                <input id="pickup" required maxLength={300} autoComplete="street-address" value={pickup} onChange={(e) => { setPickup(e.target.value); setPickupCoordinates(null); setNearbyVehicles([]); setNotice(""); }} placeholder={t.pickupPh} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10" />
                 <label htmlFor="pickupProvince" className="mb-2 block text-sm font-bold">{t.pickupProvince}</label>
                 <select id="pickupProvince" required value={pickupProvince} onChange={(e) => { setPickupProvince(e.target.value); setPickupCoordinates(null); setNearbyVehicles([]); setNotice(""); }} className="mb-3 w-full rounded-xl border border-[#E8D9D4] bg-[#FFFCF5] px-4 py-3.5 text-sm outline-none focus:border-[#AA151B] focus:ring-4 focus:ring-[#AA151B]/10"><option value="">{t.pickupProvincePh}</option>{spanishProvinces.map((province) => <option key={province} value={province}>{province}</option>)}</select>
                 <button type="button" onClick={capturePickupLocation} disabled={locationBusy} className="mb-4 rounded-lg border border-[#E8C8A6] px-3 py-2 text-xs font-bold text-[#AA151B] disabled:opacity-50">{locationBusy ? (language === "ru" ? "Определяем…" : language === "fr" ? "Localisation…" : language === "en" ? "Locating…" : "Localizando…") : (language === "ru" ? "Уточнить точку подачи по GPS" : language === "fr" ? "Préciser le départ par GPS" : language === "en" ? "Pin pickup with GPS" : "Precisar recogida con GPS")}</button>
@@ -343,7 +344,7 @@ export default function Home() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[590px]">
-          <SpainMap vehicles={nearbyVehicles} pickup={pickupCoordinates} />
+          <SpainMap vehicles={nearbyVehicles} pickup={pickupCoordinates} language={language} />
         </div>
       </section>
 
