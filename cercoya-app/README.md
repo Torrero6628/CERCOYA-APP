@@ -46,6 +46,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 NEXT_PUBLIC_APP_URL=
+TAXIYA_ADMIN_EMAILS=
 ```
 
 Algunas funciones avanzadas de cotización VTC también requieren:
@@ -56,7 +57,15 @@ GOOGLE_MAPS_SERVER_API_KEY=
 VTC_TARIFFS_JSON=
 ```
 
-Añade las variables en Vercel para Production, Preview y Development según corresponda. Nunca publiques claves secretas en Git ni en el navegador. `SUPABASE_SERVICE_ROLE_KEY`, las claves de Stripe y los secretos de firma son exclusivamente del servidor.
+Añade las variables en Vercel para Production, Preview y Development según corresponda. `TAXIYA_ADMIN_EMAILS` es una lista separada por comas de correos verificados autorizados para revisar documentos y vehículos. Nunca publiques claves secretas en Git ni en el navegador. `SUPABASE_SERVICE_ROLE_KEY`, las claves de Stripe y los secretos de firma son exclusivamente del servidor.
+
+## Documentación de conductores
+
+- El conductor puede enviar documentos desde `/driver/documents`.
+- Los archivos se guardan en el bucket privado `taxiya-driver-documents` (máximo 10 MB; PDF, JPG, PNG o WebP).
+- El panel administrativo de revisión está en `/admin/verification` y solo admite correos incluidos en `TAXIYA_ADMIN_EMAILS`.
+- Un vehículo Taxi requiere que se apruebe su documento `taxi_license`; un vehículo VTC requiere `vtc_authorization` antes de que el administrador pueda aprobar el vehículo.
+- La aprobación administrativa no sustituye la comprobación legal de todos los documentos y requisitos específicos de cada provincia.
 
 ## Verificación
 
