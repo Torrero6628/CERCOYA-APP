@@ -1,4 +1,4 @@
-const CACHE_NAME = "taxiya-shell-v1";
+const CACHE_NAME = "taxiya-shell-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/taxiya-icon-192.svg", "/taxiya-icon-512.svg"];
 
 self.addEventListener("install", (event) => {
@@ -27,30 +27,32 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     if (url.pathname !== "/") return;
-    event.respondWith(
-      fetch(request).then((response) => {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
         if (response.ok && !response.headers.has("set-cookie") &&
             !/private|no-store/i.test(response.headers.get("cache-control") || "")) {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put("/", copy)));
+          await (await caches.open(CACHE_NAME)).put("/", response.clone());
         }
         return response;
-      }).catch(() => caches.match("/"))
-    );
+      } catch {
+        return (await caches.match("/")) || Response.error();
+      }
+    })());
     return;
   }
 
   if (url.pathname.startsWith("/_next/static/") ||
       url.pathname === "/manifest.webmanifest" ||
       url.pathname.startsWith("/taxiya-icon-")) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
-        }
-        return response;
-      }))
-    );
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) {
+        await (await caches.open(CACHE_NAME)).put(request, response.clone());
+      }
+      return response;
+    })());
   }
 });
