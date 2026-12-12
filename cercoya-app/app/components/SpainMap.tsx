@@ -124,7 +124,7 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
       pickupMarker.current?.remove();
       pickupMarker.current = null;
     }
-  }, [mapReady, vehicles, pickup, pickupLabel]);
+  }, [mapReady, vehicles, pickup, pickupLabel, showCities]);
 
   function locate() {
     if (!navigator.geolocation || !map.current || !window.L) {
@@ -137,10 +137,12 @@ export default function SpainMap({ vehicles = [], pickup = null, pickupLabel = "
         const point: [number, number] = [position.coords.latitude, position.coords.longitude];
         map.current?.setView(point, 14);
         userLocationMarker.current?.remove();
-        userLocationMarker.current = window.L?.circleMarker(point, {
-          radius: 10, color: "#ffffff", fillColor: "#F1BF00", fillOpacity: 1,
-        }).addTo(map.current as LeafletMap).bindPopup("Tu ubicación");
-        userLocationMarker.current?.openPopup();
+        if (window.L) {
+          userLocationMarker.current = window.L.circleMarker(point, {
+            radius: 10, color: "#ffffff", fillColor: "#F1BF00", fillOpacity: 1,
+          }).addTo(map.current as LeafletMap).bindPopup("Tu ubicación");
+          userLocationMarker.current.openPopup();
+        }
         setStatus("Tu ubicación está marcada en el mapa.");
         setLocating(false);
       },
