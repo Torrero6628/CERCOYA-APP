@@ -66,8 +66,44 @@ function readToken(token: string, secret: string): QuotePayload | null {
 }
 
 function validCoordinates(lat: unknown, lng: unknown) {
-  return typeof lat === "number" && Number.isFinite(lat) && lat >= -90 && lat <= 90 &&
-    typeof lng === "number" && Number.isFinite(lng) && lng >= -180 && lng <= 180;
+  // Launch coverage is mainland Spain; reject coordinates outside that territory.
+  return typeof lat === "number" && Number.isFinite(lat) && lat >= 35 && lat <= 44 &&
+    typeof lng === "number" && Number.isFinite(lng) && lng >= -10 && lng <= 5;
+}
+
+function normalizeProvince(value: string) {
+  return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase()
+    .replace(/^provincia de /, "");
+}
+
+async function verifyPickupProvince(latitude: number, longitude: number, expectedProvince: string) {
+  const mapsKey = process.env.GOOGLE_MAPS_SERVER_API_KEY;
+  if (!mapsKey) return { ok: false, status: 503, error: "Google Geocoding is not configured for pickup verification." };
+  const params = new URLSearchParams({
+    latlng: latitude + "," + longitude,
+    key: mapsKey,
+    language: "es",
+    result_type: "administrative_area_level_2",
+  });
+  const response = await fetch("https://maps.googleapis.com/maps/api/geocode/json?" + params.toString(), {
+    cache: "no-store",
+  });
+  if (!response.ok) return { ok: false, status: 502, error: "Could not verify the pickup province." };
+  const result = await response.json() as {
+    status?: string;
+    results?: Array<{ address_components?: Array<{ long_name?: string; short_name?: string; types?: string[] }> }>;
+  };
+  if (result.status !== "OK" || !result.results?.length) {
+    return { ok: false, status: 422, error: "The pickup GPS position could not be matched to a Spanish province." };
+  }
+  const components = result.results.flatMap((entry) => entry.address_components || []);
+  const country = components.find((component) => component.types?.includes("country"));
+  const province = components.find((component) => component.types?.includes("administrative_area_level_2"));
+  if (country?.short_name !== "ES" || !province ||
+      normalizeProvince(province.long_name || province.short_name || "") !== normalizeProvince(expectedProvince)) {
+    return { ok: false, status: 422, error: "The selected province does not match the pickup GPS position." };
+  }
+  return { ok: true as const };
 }
 
 type PassengerAccess =
@@ -159,6 +195,8 @@ export async function POST(request: Request) {
           !validCoordinates(body.pickup_latitude, body.pickup_longitude)) {
         return fail("Check the pickup, destination, province and GPS position.", 400);
       }
+      const provinceCheck = await verifyPickupProvince(body.pickup_latitude!, body.pickup_longitude!, body.pickup_province);
+      if (!provinceCheck.ok) return fail(provinceCheck.error, provinceCheck.status);
       const trip = await insertTrip(passenger.supabaseUrl, passenger.serviceKey, {
         id: body.request_id,
         passenger_id: passenger.userId,
@@ -205,6 +243,9 @@ export async function POST(request: Request) {
       ) || tariff.minimum_fare_cents < 1) {
         return fail("There is no approved VTC tariff configured for this province yet.", 503);
       }
+
+      const provinceCheck = await verifyPickupProvince(body.pickup_latitude!, body.pickup_longitude!, body.pickup_province!);
+      if (!provinceCheck.ok) return fail(provinceCheck.error, provinceCheck.status);
 
       const routeResponse = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
         method: "POST",
