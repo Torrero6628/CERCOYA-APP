@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { connection } from "next/server";
 
-export const dynamic = "force-dynamic";
-
-export default function TermsPage() {
+export default async function TermsPage() {
+  await connection();
   const entity = process.env.TAXIYA_LEGAL_ENTITY_NAME?.trim();
   const nif = process.env.TAXIYA_LEGAL_NIF?.trim();
   const address = process.env.TAXIYA_LEGAL_ADDRESS?.trim();
