@@ -1,14 +1,13 @@
 "use client";
 
+import { launchProvinces as spanishProvinces } from "@/lib/spanish-coverage";
+
 import Link from "next/link";
 
 import { useState, type FormEvent } from "react";
 
 type Role = "passenger" | "driver";
 type Service = "taxi" | "vtc";
-const spanishProvinces = ["Alicante","Almería","Barcelona","Cádiz","Castellón","Córdoba","Girona","Granada","Huelva","Jaén","Lleida","Madrid","Málaga","Sevilla","Tarragona","Valencia"];
-
-
 const words = {
   es: { title: "Únete a TAXIYA", subtitle: "Una cuenta para moverte o conducir por España.", passenger: "Pasajero", driver: "Conductor", name: "Nombre completo", phone: "Teléfono", email: "Correo electrónico", password: "Contraseña (mínimo 8 caracteres)", city: "Ciudad", service: "Tipo de servicio", taxi: "Taxi", vtc: "VTC", make: "Marca del vehículo", model: "Modelo", plate: "Matrícula", permit: "Referencia de licencia / autorización", serviceProvince: "Provincia donde está autorizada la licencia", submit: "Crear cuenta", back: "Volver al inicio", missing: "Completa todos los campos obligatorios.", config: "Falta configurar Supabase. Añade NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local.", success: "Cuenta creada. Revisa tu correo para confirmar el registro.", signed: "Cuenta creada y vehículo enviado para verificación.", error: "No se pudo completar el registro.", cardLater: "Tu cuenta se ha creado, pero no se pudo abrir ahora la configuración de la tarjeta. Puedes continuar e iniciar sesión; podrás añadir la tarjeta más tarde." },
   en: { title: "Join TAXIYA", subtitle: "One account to ride or drive across Spain.", passenger: "Passenger", driver: "Driver", name: "Full name", phone: "Phone", email: "Email address", password: "Password (at least 8 characters)", city: "City", service: "Service type", taxi: "Taxi", vtc: "VTC", make: "Vehicle make", model: "Model", plate: "License plate", permit: "Licence / permit reference", serviceProvince: "Province covered by the vehicle permit", submit: "Create account", back: "Back to home", missing: "Please complete all required fields.", config: "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.", success: "Account created. Check your email to confirm registration.", signed: "Account created and vehicle submitted for verification.", error: "Registration could not be completed.", cardLater: "Your account was created, but card setup could not be opened now. You can continue and sign in; you can add a card later." },
