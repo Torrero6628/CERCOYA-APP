@@ -6,7 +6,6 @@ declare
   missing_table text;
   unsafe_table text;
   bad_function text;
-  bad_bucket text;
   commission_default text;
 begin
   select required.name into missing_table
@@ -57,6 +56,14 @@ begin
 
   if bad_function is not null then
     raise exception 'Authenticated SECURITY DEFINER function lacks auth.uid() ownership check: %', bad_function;
+  end if;
+
+  if has_function_privilege('anon', 'public.update_driver_trip_location(uuid,double precision,double precision)', 'execute') then
+    raise exception 'Trip GPS update RPC must not be executable by anon';
+  end if;
+
+  if not has_function_privilege('authenticated', 'public.update_driver_trip_location(uuid,double precision,double precision)', 'execute') then
+    raise exception 'Authenticated drivers must retain access to the trip GPS update RPC';
   end if;
 
   if not exists (
