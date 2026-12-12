@@ -10,6 +10,7 @@ type Document = { id: string; owner_id: string; vehicle_id: string; document_typ
 
 const names: Record<string, string> = {
   driver_identity: "Documento de identidad",
+  driving_license: "Permiso de conducir",
   taxi_license: "Licencia de taxi",
   vtc_authorization: "Autorización VTC",
   vehicle_registration: "Permiso de circulación",
@@ -24,6 +25,7 @@ export default function AdminVerificationPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [localChecks, setLocalChecks] = useState<Record<string, boolean>>({});
 
   const getToken = useCallback(async () => {
     const session = await getTaxiyaSession();
@@ -52,7 +54,7 @@ export default function AdminVerificationPage() {
     return () => window.cancelAnimationFrame(frame);
   }, [load]);
 
-  async function review(action: "review_document" | "review_vehicle", id: string, decision: "approved" | "rejected") {
+  async function review(action: "review_document" | "review_vehicle", id: string, decision: "approved" | "rejected", checklist?: { local_compliance_verified?: boolean }) {
     const token = await getToken();
     if (!token) { setMessage("Inicia sesión con la cuenta administradora."); return; }
     setBusy(id);
@@ -63,7 +65,7 @@ export default function AdminVerificationPage() {
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
         body: JSON.stringify(action === "review_document"
           ? { action, document_id: id, decision, notes: "" }
-          : { action, vehicle_id: id, decision }),
+          : { action, vehicle_id: id, decision, checklist }),
       });
       const result = await response.json() as { error?: string };
       if (!response.ok) throw new Error(result.error || "No se pudo guardar la revisión.");
@@ -92,7 +94,10 @@ export default function AdminVerificationPage() {
           {vehicles.map((vehicle) => {
             const vehicleDocs = documents.filter((document) => document.vehicle_id === vehicle.id);
             const permitType = vehicle.service_type === "taxi" ? "taxi_license" : "vtc_authorization";
-            const permitApproved = vehicleDocs.some((document) => document.document_type === permitType && document.review_status === "approved");
+            const requiredTypes = ["driver_identity", "driving_license", permitType, "vehicle_registration", "insurance", "itv"];
+            const missingTypes = requiredTypes.filter((type) => !vehicleDocs.some((document) => document.document_type === type && document.review_status === "approved"));
+            const documentsComplete = missingTypes.length === 0;
+            const localComplianceVerified = localChecks[vehicle.id] === true;
             return <article key={vehicle.id} className="rounded-2xl border border-[#E8D9D4] p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -102,11 +107,15 @@ export default function AdminVerificationPage() {
                   <p className="mt-1 text-xs text-[#8B7774]">ID del conductor: {vehicle.driver_id}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" disabled={busy === vehicle.id || !permitApproved} onClick={() => void review("review_vehicle", vehicle.id, "approved")} className="rounded-xl bg-[#AA151B] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40">Aprobar vehículo</button>
+                  <button type="button" disabled={busy === vehicle.id || !documentsComplete || !localComplianceVerified} onClick={() => void review("review_vehicle", vehicle.id, "approved", { local_compliance_verified: true })} className="rounded-xl bg-[#AA151B] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40">Aprobar vehículo</button>
                   <button type="button" disabled={busy === vehicle.id} onClick={() => void review("review_vehicle", vehicle.id, "rejected")} className="rounded-xl border border-[#AA151B] px-4 py-2.5 text-sm font-bold text-[#AA151B] disabled:opacity-40">Rechazar</button>
                 </div>
               </div>
-              {!permitApproved && <p className="mt-3 text-xs font-semibold text-[#870F16]">Primero aprueba el documento de licencia / autorización.</p>}
+              {!documentsComplete && <p className="mt-3 text-xs font-semibold text-[#870F16]">Documentos pendientes de aprobar: {missingTypes.join(", ")}.</p>}
+              <label className="mt-4 flex items-start gap-3 text-xs leading-5 text-[#64766f]">
+                <input type="checkbox" checked={localComplianceVerified} onChange={(event) => setLocalChecks((current) => ({ ...current, [vehicle.id]: event.target.checked }))} className="mt-1" />
+                He comprobado los requisitos legales y territoriales adicionales aplicables a esta licencia en la provincia indicada.
+              </label>
               <div className="mt-5 border-t border-[#F2E7E3] pt-4">
                 <h3 className="text-sm font-extrabold">Documentos ({vehicleDocs.length})</h3>
                 {vehicleDocs.length === 0 ? <p className="mt-2 text-sm text-[#8B7774]">No se han enviado documentos.</p> : <div className="mt-3 space-y-3">
