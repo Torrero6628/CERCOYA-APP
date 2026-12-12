@@ -55,6 +55,9 @@ export async function GET(request: Request) {
     if (!profileResponse.ok) return fail("Could not verify passenger account.", 502);
     const profiles = await profileResponse.json() as Array<{ role: string }>;
     if (profiles[0]?.role !== "passenger") return fail("Passenger account required.", 403);
+    if (serviceType === "vtc") {
+      return NextResponse.json({ vehicles: [], count: 0 }, { headers: { "Cache-Control": "no-store" } });
+    }
 
     const latDelta = RADIUS_KM / 110.574;
     const lonDelta = RADIUS_KM / (111.320 * Math.max(Math.cos(latitude * Math.PI / 180), 0.2));
