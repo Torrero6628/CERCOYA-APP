@@ -88,7 +88,8 @@ export async function POST(request: Request) {
     }
 
     const amount = Math.round(trip.final_fare_cents);
-    const fee = Math.round(amount * 0.05);
+    const PLATFORM_COMMISSION_BPS = 1000;
+    const fee = Math.round(amount * PLATFORM_COMMISSION_BPS / 10000);
     const payout = amount - fee;
     if (trip.platform_fee_cents !== null && trip.platform_fee_cents !== fee) {
       return jsonError("The stored platform commission does not match the fare. Contact support.", 409);
@@ -182,7 +183,7 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             trip_id: tripId, passenger_id: authUser.id, driver_id: trip.assigned_driver_id,
             currency: "EUR", amount_cents: amount, platform_fee_cents: fee,
-            driver_payout_cents: payout, commission_bps: 500, payment_status: "pending",
+            driver_payout_cents: payout, commission_bps: 1000, payment_status: "pending",
             payment_provider: "stripe",
           }),
         },
