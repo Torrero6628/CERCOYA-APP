@@ -47,8 +47,7 @@ jobs:
           supabase link --project-ref "$SUPABASE_PROJECT_ID"
 
           # This exact remote history version was confirmed orphaned.
-          # Repair it directly; parsing the CLI's formatted table is unreliable.
-          # The applied fare migration 20261211231457 is intentionally untouched.
-          supabase migration repair 202612120001 --status reverted --remote
+          # Confirm non-interactively; keep the actual fare migration untouched.
+          supabase migration repair 202612120001 --status reverted --remote --yes
 
           supabase db push --remote --yes
