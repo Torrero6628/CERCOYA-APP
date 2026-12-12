@@ -41,6 +41,7 @@ export async function GET() {
   );
   const legalDocuments = has("TAXIYA_PRIVACY_POLICY_VERSION", "TAXIYA_TERMS_VERSION");
   const legalSignoff = process.env.TAXIYA_LEGAL_REVIEW_APPROVED?.trim().toLowerCase() === "true";
+  const cancellationFeeApproved = process.env.TAXIYA_CANCELLATION_FEE_APPROVED?.trim().toLowerCase() === "true";
   const configuredVtc = configuredVtcProvinces();
   const allVtcTariffs = configuredVtc.length === launchProvinces.length;
 
@@ -50,6 +51,7 @@ export async function GET() {
     ...(!legalIdentity ? ["TAXIYA_LEGAL_ENTITY_NAME / NIF / ADDRESS / EMAIL"] : []),
     ...(!legalDocuments ? ["TAXIYA_PRIVACY_POLICY_VERSION / TAXIYA_TERMS_VERSION"] : []),
     ...(!legalSignoff ? ["TAXIYA_LEGAL_REVIEW_APPROVED (Spanish legal review sign-off)"] : []),
+    ...(!cancellationFeeApproved ? ["TAXIYA_CANCELLATION_FEE_APPROVED (owner and legal approval of the current EUR 5 cancellation fee)"] : []),
     ...(!allVtcTariffs ? ["VTC_TARIFFS_JSON (valid tariffs for all 16 launch provinces)"] : []),
   ];
 
