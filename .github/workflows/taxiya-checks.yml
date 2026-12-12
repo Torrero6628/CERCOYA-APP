@@ -17,10 +17,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the tested commit
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Download the exact tested source archive
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \
+            --output /tmp/taxiya-source.zip
+          mkdir -p /tmp/taxiya-source
+          unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
+          source_root="$(find /tmp/taxiya-source -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$source_root"
+          cp -a "$source_root/." "$GITHUB_WORKSPACE/"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
