@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { launchProvinces } from "@/lib/spanish-coverage";
+import { PUBLIC_MAP_SERVICE_TYPES } from "@/lib/service-policy";
 
 const RADIUS_KM = 15;
 const MAX_LOCATION_AGE_SECONDS = 120;
@@ -93,7 +94,7 @@ export async function GET(request: Request) {
     // Pre-booking maps must not reveal live VTC vehicle positions.
     // VTC location is exposed only after a service contract is confirmed;
     // regional rules can be stricter (notably Andalucía).
-    vehicleParams.set("service_type", "eq.taxi");
+    vehicleParams.set("service_type", "in.(" + PUBLIC_MAP_SERVICE_TYPES.join(",") + ")");
     const vehiclesResponse = await fetch(supabaseUrl + "/rest/v1/vehicles?" + vehicleParams.toString(), {
       headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
       cache: "no-store",
@@ -101,7 +102,7 @@ export async function GET(request: Request) {
     if (!vehiclesResponse.ok) return fail("Could not load available vehicles.", 502);
     const vehicles = (await vehiclesResponse.json() as Array<{
       id: string; driver_id: string; service_type: "taxi" | "vtc"; make: string; model: string; service_province: string;
-    }>).filter((vehicle) => vehicle.service_type === "taxi");
+    }>).filter((vehicle) => PUBLIC_MAP_SERVICE_TYPES.includes(vehicle.service_type as (typeof PUBLIC_MAP_SERVICE_TYPES)[number]));
     const vehicleById = new Map(vehicles.map((vehicle) => [vehicle.id, vehicle]));
     const freshLocations = locations
       .map((location) => ({ location, vehicle: vehicleById.get(location.vehicle_id) }))
