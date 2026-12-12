@@ -2,7 +2,7 @@
 
 import { getTaxiyaSession } from "@/lib/taxiya-session";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Vehicle = { id: string; driver_id: string; service_type: "taxi" | "vtc"; make: string; model: string; plate_number: string; permit_reference: string; service_province: string; verification_status: string };
@@ -25,12 +25,12 @@ export default function AdminVerificationPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
-  async function getToken() {
+  const getToken = useCallback(async () => {
     const session = await getTaxiyaSession();
     return session?.access_token || "";
-  }
+  }, []);
 
-  async function load() {
+  const load = useCallback(async () => {
     const token = await getToken();
     if (!token) { setMessage("Inicia sesión con la cuenta administradora."); setLoading(false); return; }
     try {
@@ -45,12 +45,12 @@ export default function AdminVerificationPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [getToken]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => { void load(); });
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [load]);
 
   async function review(action: "review_document" | "review_vehicle", id: string, decision: "approved" | "rejected") {
     const token = await getToken();
