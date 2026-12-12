@@ -95,6 +95,7 @@ const copy = {
 } as const;
 
 export default function Home() {
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("ride");
   const [service, setService] = useState<Service>("taxi");
   const [language, setLanguage] = useState<Language>("es");
