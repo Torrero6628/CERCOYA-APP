@@ -1,6 +1,7 @@
 "use client";
 
 import { getTaxiyaSession } from "@/lib/taxiya-session";
+import { launchProvinces as spanishProvinces } from "@/lib/spanish-coverage";
 
 import { useState, type FormEvent } from "react";
 import SpainMap from "./components/SpainMap";
@@ -8,8 +9,6 @@ import SpainMap from "./components/SpainMap";
 type Service = "taxi" | "vtc";
 type Tab = "ride" | "driver";
 type Language = "es" | "en" | "ru" | "fr";
-const spanishProvinces = ["Alicante","Almería","Barcelona","Cádiz","Castellón","Córdoba","Girona","Granada","Huelva","Jaén","Lleida","Madrid","Málaga","Sevilla","Tarragona","Valencia"];
-
 
 const copy = {
   es: {
