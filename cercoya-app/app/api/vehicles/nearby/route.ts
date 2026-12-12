@@ -76,9 +76,9 @@ export async function GET(request: Request) {
       cache: "no-store",
     });
     if (!locationsResponse.ok) return fail("Could not load live vehicle locations.", 502);
-    const locations = await locationsResponse.json() as Array<{
+    const locations = (await locationsResponse.json() as Array<{
       vehicle_id: string; driver_id: string; latitude: number; longitude: number; updated_at: string;
-    }>;
+    }>).filter((location) => Date.parse(location.updated_at) >= Date.now() - 120_000);
     if (locations.length === 0) return NextResponse.json({ vehicles: [], count: 0 }, { headers: { "Cache-Control": "no-store" } });
 
     const ids = [...new Set(locations.map((location) => location.vehicle_id))];
