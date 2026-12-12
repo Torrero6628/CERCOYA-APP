@@ -1,5 +1,7 @@
 "use client";
 
+import { getTaxiyaSession } from "@/lib/taxiya-session";
+
 import Link from "next/link";
 
 import { useCallback, useEffect, useState } from "react";
@@ -40,10 +42,8 @@ export default function TripsPage() {
     if (showLoading) setLoading(true);
     setMessage("");
     try {
-      const raw = localStorage.getItem("taxiya_session");
-      if (!raw) { setMessage(t.login); setTrips([]); return; }
-      const session = JSON.parse(raw) as { access_token?: string; user_id?: string };
-      if (!session.access_token || !session.user_id) { setMessage(t.login); setTrips([]); return; }
+      const session = await getTaxiyaSession();
+      if (!session) { setMessage(t.login); setTrips([]); return; }
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       if (!url || !key) throw new Error(t.error);
@@ -87,10 +87,8 @@ export default function TripsPage() {
 
 
   async function cancelTrip(trip: Trip) {
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setMessage(t.login); return; }
-    let accessToken = "";
-    try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { /* invalid local session */ }
+    const session = await getTaxiyaSession();
+    const accessToken = session?.access_token || "";
     if (!accessToken) { setMessage(t.login); return; }
     setCancelBusy(trip.id);
     setMessage("");
@@ -115,10 +113,8 @@ export default function TripsPage() {
   }
 
   async function payTrip(trip: Trip) {
-    const raw = localStorage.getItem("taxiya_session");
-    if (!raw) { setMessage(t.login); return; }
-    let accessToken = "";
-    try { accessToken = (JSON.parse(raw) as { access_token?: string }).access_token || ""; } catch { /* invalid local session */ }
+    const session = await getTaxiyaSession();
+    const accessToken = session?.access_token || "";
     if (!accessToken) { setMessage(t.login); return; }
     setPaymentBusy(trip.id);
     setMessage("");
