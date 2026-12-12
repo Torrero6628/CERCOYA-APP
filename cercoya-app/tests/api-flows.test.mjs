@@ -8,6 +8,7 @@ import { GET as nearbyVehicles } from "../app/api/vehicles/nearby/route.ts";
 import { POST as uploadDriverDocument } from "../app/api/driver/documents/route.ts";
 import { POST as reviewDriverVerification } from "../app/api/admin/driver-verification/route.ts";
 import { GET as healthStatus } from "../app/api/health/route.ts";
+import { POST as taximeterWebhook } from "../app/api/taximeter/webhook/route.ts";
 import { launchCities, launchProvinces } from "../lib/spanish-coverage.ts";
 import { DRIVER_REQUIRED_DOCUMENTS, PLATFORM_COMMISSION_BPS, PUBLIC_MAP_SERVICE_TYPES } from "../lib/service-policy.ts";
 
@@ -641,6 +642,119 @@ test("Health endpoint only clears configuration gate when all 16 VTC tariffs and
     assert.equal(result.launchConfigurationComplete, true);
     assert.deepEqual(result.launchBlockers, []);
     assert.equal(result.configuredVtcProvinces.length, 16);
+  } finally {
+    restoreEnv();
+  }
+});
+
+
+test("Stripe partial refund webhook records cumulative refund and tolerates retries", async () => {
+  configureEnv();
+  const recordedAmounts = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("/rest/v1/trip_payments?select=id,amount_cents,payment_status&provider_payment_id=")) {
+      return json([{ id: "payment_test_1", amount_cents: 12000, payment_status: "paid" }]);
+    }
+    if (url.includes("/rest/v1/rpc/record_stripe_refund") && init.method === "POST") {
+      recordedAmounts.push(JSON.parse(init.body).p_amount_refunded);
+      return json(true);
+    }
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const event = {
+      type: "charge.refunded",
+      data: { object: {
+        id: "ch_test_refund", object: "charge", payment_intent: "pi_test_refund",
+        amount: 12000, amount_refunded: 3000, currency: "eur",
+      } },
+    };
+    const payload = JSON.stringify(event);
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHmac("sha256", process.env.STRIPE_WEBHOOK_SECRET)
+      .update(timestamp + "." + payload, "utf8").digest("hex");
+    const makeRequest = () => new Request("https://taxiya.test/api/stripe/webhook", {
+      method: "POST",
+      headers: { "content-type": "application/json", "stripe-signature": "t=" + timestamp + ",v1=" + signature },
+      body: payload,
+    });
+    const first = await stripeWebhook(makeRequest());
+    const retry = await stripeWebhook(makeRequest());
+    assert.equal(first.status, 200);
+    assert.equal(retry.status, 200);
+    assert.deepEqual(recordedAmounts, [3000, 3000]);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Taximeter webhook accepts a valid signed event and delegates replay protection to the database", async () => {
+  configureEnv();
+  const meterSecret = "taxiya-test-meter-secret-with-more-than-32-characters";
+  let rpcPayload;
+  let replay = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    if (url.includes("/rest/v1/taximeter_devices?")) {
+      return json([{ provider: "spartan_titan", webhook_secret: meterSecret, active_trip_id: tripId }]);
+    }
+    if (url.includes("/rest/v1/rpc/record_verified_taximeter_reading")) {
+      rpcPayload = JSON.parse(init.body);
+      if (replay) return new Response("event already used", { status: 409 });
+      return json("accepted");
+    }
+    throw new Error("Unexpected request: " + url);
+  };
+  try {
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const event = {
+      provider: "spartan_titan", event_id: "meter-event-0001", trip_id: tripId,
+      state: "stopped", fare_cents: 1234, currency: "EUR",
+      started_at: new Date(Date.now() - 600000).toISOString(),
+      ended_at: new Date().toISOString(),
+    };
+    const payload = JSON.stringify(event);
+    const signature = createHmac("sha256", meterSecret).update(timestamp + "." + payload).digest("hex");
+    const makeRequest = (sig = signature) => new Request("https://taxiya.test/api/taximeter/webhook", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-taxiya-device-id": "meter-001",
+        "x-taxiya-timestamp": timestamp,
+        "x-taxiya-signature": sig,
+      },
+      body: payload,
+    });
+    const accepted = await taximeterWebhook(makeRequest());
+    assert.equal(accepted.status, 200);
+    assert.equal(rpcPayload.p_provider_event_id, "meter-event-0001");
+    assert.equal(rpcPayload.p_fare_cents, 1234);
+    replay = true;
+    const duplicate = await taximeterWebhook(makeRequest());
+    assert.equal(duplicate.status, 409);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("Taximeter webhook rejects expired signatures before accessing the device registry", async () => {
+  configureEnv();
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("Device registry must not be queried"); };
+  try {
+    const stale = String(Math.floor(Date.now() / 1000) - 600);
+    const response = await taximeterWebhook(new Request("https://taxiya.test/api/taximeter/webhook", {
+      method: "POST",
+      headers: {
+        "x-taxiya-device-id": "meter-001",
+        "x-taxiya-timestamp": stale,
+        "x-taxiya-signature": "0".repeat(64),
+      },
+      body: "{}",
+    }));
+    assert.equal(response.status, 401);
+    assert.equal(called, false);
   } finally {
     restoreEnv();
   }
