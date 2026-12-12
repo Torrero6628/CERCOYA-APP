@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Only one clean Supabase stack may run for this branch at a time.
+concurrency:
+  group: taxiya-qa-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -54,6 +59,7 @@ jobs:
 
   database-integration:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Download the exact tested source archive
         env:
