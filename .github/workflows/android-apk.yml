@@ -16,9 +16,6 @@ permissions:
 jobs:
   build-android:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: cercoya-app
     steps:
       - name: Download source archive (avoid Git SHA checkout incompatibility)
         env:
@@ -41,12 +38,16 @@ jobs:
           distribution: temurin
           java-version: "21"
       - name: Install dependencies
+        working-directory: cercoya-app
         run: npm install
       - name: Generate Android project
+        working-directory: cercoya-app
         run: npx cap add android
       - name: Sync Capacitor
+        working-directory: cercoya-app
         run: npx cap sync android
       - name: Build debug APK
+        working-directory: cercoya-app
         run: |
           cd android
           chmod +x gradlew
