@@ -13,7 +13,6 @@ on:
 permissions:
   contents: read
 
-# Only one clean Supabase stack may run for this branch at a time.
 concurrency:
   group: taxiya-qa-${{ github.ref }}
   cancel-in-progress: true
@@ -27,9 +26,7 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error \\
-            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \\
-            --output /tmp/taxiya-source.zip
+          curl --fail --location --silent --show-error "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" --output /tmp/taxiya-source.zip
           mkdir -p /tmp/taxiya-source
           unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
           source_root="$(find /tmp/taxiya-source -mindepth 1 -maxdepth 1 -type d -print -quit)"
@@ -66,9 +63,7 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error \\
-            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \\
-            --output /tmp/taxiya-source.zip
+          curl --fail --location --silent --show-error "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" --output /tmp/taxiya-source.zip
           mkdir -p /tmp/taxiya-source
           unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
           source_root="$(find /tmp/taxiya-source -mindepth 1 -maxdepth 1 -type d -print -quit)"
