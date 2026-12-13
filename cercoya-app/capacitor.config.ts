@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "TAXIYA-APP",
   webDir: "mobile-shell",
   server: {
-    url: "https://taxiya-app-vddq.vercel.app",
+    url: "https://taxiya-app-git-security-http-only-a-b6e6a2-mundocarsexport-9725.vercel.app",
     cleartext: false,
     androidScheme: "https",
   },
