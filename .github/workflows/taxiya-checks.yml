@@ -27,8 +27,8 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error \
-            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \
+          curl --fail --location --silent --show-error \\
+            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \\
             --output /tmp/taxiya-source.zip
           mkdir -p /tmp/taxiya-source
           unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
@@ -43,7 +43,7 @@ jobs:
           cache-dependency-path: cercoya-app/package-lock.json
       - name: Install dependencies
         working-directory: cercoya-app
-        run: npm ci
+        run: npm install
       - name: Test taxi, VTC and Stripe API flows with mocked services
         working-directory: cercoya-app
         run: npm run test:api
@@ -66,8 +66,8 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error \
-            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \
+          curl --fail --location --silent --show-error \\
+            "https://codeload.github.com/Torrero6628/CERCOYA-APP/zip/${SOURCE_SHA}" \\
             --output /tmp/taxiya-source.zip
           mkdir -p /tmp/taxiya-source
           unzip -q /tmp/taxiya-source.zip -d /tmp/taxiya-source
