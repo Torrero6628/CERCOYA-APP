@@ -114,7 +114,7 @@ export default function RegisterPage() {
           setMessage(t.cardLater);
           return;
         }
-        router.push("/");
+        router.push(role === "driver" ? "/driver" : "/");
         return;
       }
       setMessage(role === "driver" ? t.signed : t.success);
