@@ -11,7 +11,7 @@ on:
       - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -59,3 +59,14 @@ jobs:
           path: cercoya-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="taxiya-android-${GITHUB_RUN_NUMBER}"
+          APK="cercoya-app/android/app/build/outputs/apk/debug/app-debug.apk"
+          gh release create "$TAG" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "TAXIYA-APP Android test ${GITHUB_RUN_NUMBER}" \
+            --notes "Installable Android test APK. Built automatically from main."
