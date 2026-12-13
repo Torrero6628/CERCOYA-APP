@@ -1,3 +1,4 @@
+// Trigger a fresh Vercel production deployment after the previous production URL returned 404.
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
