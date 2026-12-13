@@ -3,6 +3,7 @@
 import { getTaxiyaSession } from "@/lib/taxiya-session";
 
 import Link from "next/link";
+import { useTaxiyaLanguage } from "@/lib/use-taxiya-language";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 type Vehicle = { id: string; service_type: "taxi" | "vtc"; make: string; model: string; plate_number: string; verification_status: string };
@@ -19,6 +20,16 @@ const labels = {
     back: "Volver al panel", note: "Los documentos se guardan en un almacenamiento privado. Solo tú y el personal autorizado pueden revisarlos.",
     types: { driver_identity: "Documento de identidad", driving_license: "Permiso de conducir", taxi_license: "Licencia de taxi", vtc_authorization: "Autorización VTC", vehicle_registration: "Permiso de circulación", insurance: "Seguro del vehículo", itv: "ITV", other: "Otro documento" },
   },
+  en: {
+    title: "Driver documents", subtitle: "Upload documents for each vehicle so TAXIYA can verify its permits.",
+    login: "Sign in to manage your documents.", loading: "Loading…", vehicle: "Vehicle", type: "Document type",
+    file: "File (PDF, JPG, PNG or WebP; maximum 10 MB)", upload: "Submit for review", uploading: "Uploading…",
+    empty: "Register a vehicle first.", noDocs: "You haven't submitted any documents yet.",
+    pending: "Pending review", approved: "Approved", rejected: "Rejected", error: "The operation could not be completed.",
+    success: "Document uploaded securely. The vehicle remains pending until TAXIYA reviews the documents.",
+    back: "Back to dashboard", note: "Documents are stored privately. Only you and authorised staff can review them.",
+    types: { driver_identity: "Identity document", driving_license: "Driving licence", taxi_license: "Taxi licence", vtc_authorization: "VTC authorisation", vehicle_registration: "Vehicle registration", insurance: "Vehicle insurance", itv: "Vehicle inspection (ITV)", other: "Other document" },
+  },
   ru: {
     title: "Документы водителя", subtitle: "Загрузи документы на каждый автомобиль для проверки разрешений TAXIYA.",
     login: "Войди в аккаунт, чтобы управлять документами.", loading: "Загрузка…", vehicle: "Автомобиль", type: "Тип документа",
@@ -29,10 +40,20 @@ const labels = {
     back: "Назад в кабинет", note: "Документы хранятся в закрытом хранилище. Доступ есть только у тебя и уполномоченных сотрудников.",
     types: { driver_identity: "Документ личности", driving_license: "Водительское удостоверение", taxi_license: "Лицензия такси", vtc_authorization: "Разрешение VTC", vehicle_registration: "Регистрация автомобиля", insurance: "Страховка автомобиля", itv: "Техосмотр ITV", other: "Другой документ" },
   },
+  fr: {
+    title: "Documents du chauffeur", subtitle: "Téléversez les documents de chaque véhicule afin que TAXIYA puisse vérifier ses autorisations.",
+    login: "Connectez-vous pour gérer vos documents.", loading: "Chargement…", vehicle: "Véhicule", type: "Type de document",
+    file: "Fichier (PDF, JPG, PNG ou WebP ; 10 Mo maximum)", upload: "Envoyer pour vérification", uploading: "Envoi…",
+    empty: "Enregistrez d'abord un véhicule.", noDocs: "Vous n'avez pas encore envoyé de documents.",
+    pending: "En attente de vérification", approved: "Approuvé", rejected: "Refusé", error: "L'opération n'a pas pu être effectuée.",
+    success: "Document envoyé de manière sécurisée. Le véhicule reste en attente jusqu'à la vérification par TAXIYA.",
+    back: "Retour au tableau de bord", note: "Les documents sont conservés dans un espace privé. Seuls vous et le personnel autorisé pouvez les consulter.",
+    types: { driver_identity: "Pièce d'identité", driving_license: "Permis de conduire", taxi_license: "Licence de taxi", vtc_authorization: "Autorisation VTC", vehicle_registration: "Carte grise", insurance: "Assurance du véhicule", itv: "Contrôle technique ITV", other: "Autre document" },
+  },
 } as const;
 
 export default function DriverDocumentsPage() {
-  const [language, setLanguage] = useState<"es" | "ru">("es");
+  const [language, setLanguage] = useTaxiyaLanguage();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [documents, setDocuments] = useState<DriverDocument[]>([]);
   const [vehicleId, setVehicleId] = useState("");
@@ -102,18 +123,17 @@ export default function DriverDocumentsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FFFBF2] px-5 py-8 text-[#28191A] sm:py-14">
-      <section className="mx-auto max-w-3xl rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(13,54,46,0.28)] sm:p-9">
+    <main className="min-h-screen bg-white px-5 py-8 text-[#28191A] sm:py-14">
+      <section className="mx-auto max-w-3xl rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(170,21,27,0.20)] sm:p-9">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <Link href="/driver" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</Link>
           <div className="flex gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
-            <button type="button" onClick={() => setLanguage("es")} className={language === "es" ? "rounded-full bg-[#AA151B] px-3 py-2 text-xs font-bold text-white" : "rounded-full px-3 py-2 text-xs font-bold"}>ES</button>
-            <button type="button" onClick={() => setLanguage("ru")} className={language === "ru" ? "rounded-full bg-[#AA151B] px-3 py-2 text-xs font-bold text-white" : "rounded-full px-3 py-2 text-xs font-bold"}>RU</button>
+            {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} aria-pressed={language === code} className={language === code ? "rounded-full bg-[#AA151B] px-3 py-2 text-xs font-bold text-white" : "rounded-full px-3 py-2 text-xs font-bold text-[#625B5B]"}>{code.toUpperCase()}</button>)}
           </div>
         </header>
         <h1 className="text-3xl font-black tracking-tight">{t.title}</h1>
-        <p className="mt-2 text-sm leading-6 text-[#64766f]">{t.subtitle}</p>
-        <p className="mt-4 rounded-xl bg-[#FFF9E6] p-4 text-xs leading-5 text-[#6D5140]">{t.note}</p>
+        <p className="mt-2 text-sm leading-6 text-[#625B5B]">{t.subtitle}</p>
+        <p className="mt-4 rounded-xl bg-[#F1BF00] p-4 text-xs leading-5 text-[#6D5140]">{t.note}</p>
         {loading ? <p className="mt-7 text-sm">{t.loading}</p> : vehicles.length === 0 ? <p className="mt-7 text-sm">{t.empty}</p> : <>
           <form onSubmit={submit} className="mt-7 space-y-4">
             <label className="block text-sm font-bold">{t.vehicle}
