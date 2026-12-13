@@ -123,44 +123,44 @@ export default function DriverDocumentsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white px-5 py-8 text-[#28191A] sm:py-14">
-      <section className="mx-auto max-w-3xl rounded-[2rem] border border-[#F2E7E3] bg-white p-6 shadow-[0_24px_70px_-35px_rgba(170,21,27,0.20)] sm:p-9">
+    <main className="min-h-screen bg-white px-5 py-8 text-[#AA151B] sm:py-14">
+      <section className="mx-auto max-w-3xl rounded-[2rem] border border-[#AA151B]/20 bg-white p-6 shadow-[0_24px_70px_-35px_rgba(170,21,27,0.20)] sm:p-9">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <Link href="/driver" className="text-lg font-black tracking-[0.17em] text-[#AA151B]">TAXIYA</Link>
-          <div className="flex gap-1 rounded-full border border-[#E8D9D4] bg-white p-1">
+          <div className="flex gap-1 rounded-full border border-[#AA151B]/20 bg-white p-1">
             {(["es", "en", "ru", "fr"] as const).map((code) => <button key={code} type="button" onClick={() => setLanguage(code)} aria-pressed={language === code} className={language === code ? "rounded-full bg-[#AA151B] px-3 py-2 text-xs font-bold text-white" : "rounded-full px-3 py-2 text-xs font-bold text-[#625B5B]"}>{code.toUpperCase()}</button>)}
           </div>
         </header>
         <h1 className="text-3xl font-black tracking-tight">{t.title}</h1>
         <p className="mt-2 text-sm leading-6 text-[#625B5B]">{t.subtitle}</p>
-        <p className="mt-4 rounded-xl bg-[#F1BF00] p-4 text-xs leading-5 text-[#6D5140]">{t.note}</p>
+        <p className="mt-4 rounded-xl bg-[#F1BF00] p-4 text-xs leading-5 text-[#AA151B]">{t.note}</p>
         {loading ? <p className="mt-7 text-sm">{t.loading}</p> : vehicles.length === 0 ? <p className="mt-7 text-sm">{t.empty}</p> : <>
           <form onSubmit={submit} className="mt-7 space-y-4">
             <label className="block text-sm font-bold">{t.vehicle}
-              <select value={vehicleId} onChange={(event) => { setVehicleId(event.target.value); setDocumentType("driver_identity"); }} className="mt-2 w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm">
+              <select value={vehicleId} onChange={(event) => { setVehicleId(event.target.value); setDocumentType("driver_identity"); }} className="mt-2 w-full rounded-xl border border-[#AA151B]/20 bg-white px-4 py-3.5 text-sm">
                 {vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.service_type.toUpperCase()} · {vehicle.make} {vehicle.model} · {vehicle.plate_number}</option>)}
               </select>
             </label>
             <label className="block text-sm font-bold">{t.type}
-              <select value={documentType} onChange={(event) => setDocumentType(event.target.value)} className="mt-2 w-full rounded-xl border border-[#E8D9D4] bg-white px-4 py-3.5 text-sm">
+              <select value={documentType} onChange={(event) => setDocumentType(event.target.value)} className="mt-2 w-full rounded-xl border border-[#AA151B]/20 bg-white px-4 py-3.5 text-sm">
                 {availableTypes.map((type) => <option key={type} value={type}>{t.types[type as keyof typeof t.types]}</option>)}
               </select>
             </label>
             <label className="block text-sm font-bold">{t.file}
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] || null)} required className="mt-2 block w-full rounded-xl border border-[#E8D9D4] bg-white p-3 text-sm" />
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] || null)} required className="mt-2 block w-full rounded-xl border border-[#AA151B]/20 bg-white p-3 text-sm" />
             </label>
             <button type="submit" disabled={busy || !file} className="w-full rounded-xl bg-[#AA151B] px-5 py-4 font-extrabold text-white disabled:opacity-60">{busy ? t.uploading : t.upload}</button>
             {message && <p role="status" className="rounded-xl bg-[#FFF4C2] p-4 text-sm leading-6 text-[#870F16]">{message}</p>}
           </form>
-          <div className="mt-9 border-t border-[#F2E7E3] pt-6">
+          <div className="mt-9 border-t border-[#AA151B]/20 pt-6">
             <h2 className="text-lg font-extrabold">{language === "ru" ? "Отправленные документы" : "Documentos enviados"}</h2>
-            {documents.length === 0 ? <p className="mt-3 text-sm text-[#64766f]">{t.noDocs}</p> : <ul className="mt-4 space-y-3">
-              {documents.map((document) => <li key={document.id} className="rounded-xl border border-[#E8D9D4] p-4">
+            {documents.length === 0 ? <p className="mt-3 text-sm text-[#AA151B]">{t.noDocs}</p> : <ul className="mt-4 space-y-3">
+              {documents.map((document) => <li key={document.id} className="rounded-xl border border-[#AA151B]/20 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-bold">{t.types[document.document_type as keyof typeof t.types] || document.document_type}</p>
                   <span className="rounded-full bg-[#FFF4C2] px-3 py-1 text-xs font-bold">{document.review_status === "approved" ? t.approved : document.review_status === "rejected" ? t.rejected : t.pending}</span>
                 </div>
-                {document.review_notes && <p className="mt-2 text-xs text-[#8B7774]">{document.review_notes}</p>}
+                {document.review_notes && <p className="mt-2 text-xs text-[#AA151B]">{document.review_notes}</p>}
               </li>)}
             </ul>}
           </div>
